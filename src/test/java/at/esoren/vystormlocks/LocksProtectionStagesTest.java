@@ -63,6 +63,7 @@ class LocksProtectionStagesTest {
     private final Plugin feature = EventStageTesting.plugin("AFeaturePlugin");
     private final World world = mock(World.class);
     private EventStageTesting stages;
+    private final LocksFlags flags = mock(LocksFlags.class, CALLS_REAL_METHODS);
     private LocksPlugin locks;
     private LockStore store;
     private Lang lang;
@@ -73,7 +74,7 @@ class LocksProtectionStagesTest {
         store = new LockStore(dir.resolve("locks.yml"), AtomicFilesInterface.DEFAULT);
         lang = mock(Lang.class);
         locks = mock(LocksPlugin.class, CALLS_REAL_METHODS);
-        for (var entry : Map.of("store", store, "lang", lang, "core", mock(API.class, RETURNS_DEEP_STUBS),
+        for (var entry : Map.of("flags", flags, "store", store, "lang", lang, "core", mock(API.class, RETURNS_DEEP_STUBS),
                 "patterns", LocksPlugin.Patterns.of(List.of("CHEST")), "unlocked", new java.util.HashMap<UUID, java.util.Set<String>>()).entrySet()) {
             Field field = LocksPlugin.class.getDeclaredField(entry.getKey());
             field.setAccessible(true);
@@ -116,6 +117,31 @@ class LocksProtectionStagesTest {
 
     private PlayerInteractEvent opening(Player player) {
         return new PlayerInteractEvent(player, Action.RIGHT_CLICK_BLOCK, mock(ItemStack.class), chest, BlockFace.UP, EquipmentSlot.HAND);
+    }
+
+    @Test
+    void deniedContainerLocksLetsAStrangerOpenTheChest() {
+        aFeaturePluginHandles(PlayerInteractEvent.class);
+        Player stranger = player(STRANGER);
+        doReturn(false).when(flags).containerLocks(stranger, chest);
+
+        assertFalse(stages.fire(opening(stranger)).isCancelled());
+        assertEquals(List.of("ADJUST", "ACT", "OBSERVE"), calls);
+        assertTrue(store.get(LocksPlugin.key(chest)).isPresent());
+        org.mockito.Mockito.verifyNoInteractions(lang);
+    }
+
+    @Test
+    void explosionChecksWorldProtectionAtEachLockedContainer() throws Exception {
+        Block exposed = block(Material.CHEST, 12);
+        store.put(LocksPlugin.key(exposed), new LockStore.Lock(OWNER, null, null));
+        doReturn(false).when(flags).worldProtection(exposed);
+        locks.handleProtectionEvents(stages.stages());
+
+        EntityExplodeEvent event = stages.fire(new EntityExplodeEvent(mock(Entity.class), new Location(null, 0, 64, 0),
+                new ArrayList<>(List.of(exposed, chest)), 1f, ExplosionResult.DESTROY));
+
+        assertEquals(List.of(exposed), event.blockList());
     }
 
     @Test

@@ -28,6 +28,13 @@ buddy-none: "<gray>No chest buddies yet. /chestbuddy add NAME"
 buddy-list: "<gold>Chest buddies: <white>{players}"
 save-failed: "<red>Saving failed; see the server log."
 feature-off: "<red>This feature is switched off on this server."
+area-flag:
+  container-locks: "Container locks"
+  container-locks-desc: "Denying this flag lets players open or break locked containers and join chests to them."
+  auto-lock: "Automatic locking"
+  auto-lock-desc: "Denying this flag leaves newly placed containers unlocked."
+  lock-world-protection: "Container protection from world effects"
+  lock-world-protection-desc: "Denying this flag allows explosions, pistons, withers and fire to affect locked containers and hoppers to extract their items."
 commands:
   vlock:
     description: "Protect containers, set a password, unlock with a password"

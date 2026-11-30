@@ -17,6 +17,7 @@ import org.bukkit.OfflinePlayer;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockState;
 import org.bukkit.block.DoubleChest;
+import org.bukkit.block.data.BlockData;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -45,6 +46,7 @@ public final class LocksPlugin extends JavaPlugin implements Listener {
     /** The Core hub; set first thing in onEnable. */
     private API core;
     private Lang lang;
+    private LocksFlags flags;
     private LockStore store;
     private Patterns patterns = Patterns.NONE;
     /** Containers a player unlocked with the password this session. */
@@ -95,6 +97,7 @@ public final class LocksPlugin extends JavaPlugin implements Listener {
         saveDefaultConfig();
         loadSettings();
         lang = core.lang().register(this);
+        flags = LocksFlags.create(CoreApi.has("area-flags"), this, core, lang);
         registerSettings();
         // tutorial.enabled is read once: Core lists tutorials when a plugin starts
         if (on(Feature.TUTORIAL)) try { core.registerTutorial(this); } catch (RuntimeException noTutorial) { getLogger().fine("Tutorial not registered: " + noTutorial); }
@@ -110,6 +113,13 @@ public final class LocksPlugin extends JavaPlugin implements Listener {
         getServer().getPluginManager().registerEvents(this, this);
         handleBlockEvents(core.priority().stages());
         handleProtectionEvents(core.priority().stages());
+        // bulk edits announce their cells with BlocksEditedEvent (Core 0.69.0); LocksEdits names it, so it is only reached here
+        if (CoreApi.atLeast(LocksEdits.MIN_CORE)) {
+            try { LocksEdits.register(this, core.priority().stages()); }
+            catch (LinkageError | RuntimeException failure) { getLogger().log(java.util.logging.Level.WARNING, "Bulk edits are not watched", failure); }
+        }
+        getServer().getServicesManager().register(at.esoren.vystormlocks.api.LocksService.class, new LocksServiceImpl(this), this,
+                org.bukkit.plugin.ServicePriority.Normal);
         try { registerPlaceholders(core.placeholders()); }
         catch (RuntimeException failure) { getLogger().log(java.util.logging.Level.WARNING, "Placeholders not registered", failure); }
         // names of the owners for the ranking, looked up once here so the ranking itself never reads a player file
@@ -355,7 +365,7 @@ public final class LocksPlugin extends JavaPlugin implements Listener {
         for (Block n : neighbours) {
             if (n.getLocation().equals(block.getLocation())) continue;
             Optional<LockStore.Lock> lock = store.get(key(n));
-            if (lock.isPresent() && foreign(player, lock.get())) {
+            if (lock.isPresent() && foreign(player, lock.get()) && flags.containerLocks(player, n)) {
                 event.setCancelled(true);
                 lang.send(player, "locked", "owner", name(lock.get().owner()));
                 return;
@@ -373,6 +383,7 @@ public final class LocksPlugin extends JavaPlugin implements Listener {
             boolean partnerLocked = false;
             for (Block n : joinCandidates(block)) partnerLocked |= store.get(key(n)).isPresent();
             if (partnerLocked || !live(Feature.AUTO_PROTECT) || !player.hasPermission(USE)) return;
+            if (!flags.autoLock(player, block)) return;
             store.put(key(block), new LockStore.Lock(player.getUniqueId(), null, null));
             lang.send(player, "auto-protected");
         } catch (IOException failure) { fail(player, failure); }
@@ -386,6 +397,7 @@ public final class LocksPlugin extends JavaPlugin implements Listener {
         // every lock of a double chest must allow it
         for (Map.Entry<String, LockStore.Lock> entry : locks(block)) {
             if (mayOpen(event.getPlayer(), entry.getKey(), entry.getValue())) continue;
+            if (!flags.containerLocks(event.getPlayer(), block)) return;
             event.setCancelled(true);
             lang.send(event.getPlayer(), entry.getValue().hasPassword() ? "locked-password" : "locked", "owner", name(entry.getValue().owner()));
             return;
@@ -399,6 +411,7 @@ public final class LocksPlugin extends JavaPlugin implements Listener {
         if (!protectable(block)) return;
         for (Map.Entry<String, LockStore.Lock> entry : locks(block)) {
             if (!foreign(event.getPlayer(), entry.getValue())) continue;
+            if (!flags.containerLocks(event.getPlayer(), block)) return;
             event.setCancelled(true);
             lang.send(event.getPlayer(), "locked", "owner", name(entry.getValue().owner()));
             return;
@@ -419,34 +432,93 @@ public final class LocksPlugin extends JavaPlugin implements Listener {
         } catch (IOException failure) { fail(event.getPlayer(), failure); }
     }
 
+    /**
+     * Stage OBSERVE of Core's BlocksEditedEvent (see {@link LocksEdits}, Core 0.69.0 or newer): a bulk edit wrote the
+     * cells of one chunk without a BlockBreakEvent. A lock whose cell is among them stays only when the cell is still
+     * the same kind of protected container; otherwise it is removed, and a double chest moves it to the remaining half
+     * like {@link #broken}. Only the locks of this chunk are looked at, no chunk is loaded, and an edit that comes back
+     * (undo) does not bring a removed lock back.
+     */
+    void edited(CellEdit edit) {
+        List<String> keys = store.keysIn(edit.world(), edit.chunkX(), edit.chunkZ());
+        if (keys.isEmpty()) return;
+        Map<Long, String> byCell = new HashMap<>();
+        for (String k : keys) {
+            String[] p = k.split(":");
+            try { byCell.put(cellKey(Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3])), k); }
+            catch (RuntimeException broken) { /* not a block key */ }
+        }
+        try {
+            for (int i = 0, n = edit.size(); i < n && !byCell.isEmpty(); i++) {
+                String k = byCell.get(cellKey(edit.x(i), edit.y(i), edit.z(i)));
+                if (k == null) continue;
+                byCell.remove(cellKey(edit.x(i), edit.y(i), edit.z(i)));
+                BlockData before = edit.before(i), after = edit.after(i);
+                if (after.getMaterial() == before.getMaterial() && patterns.matches(after.getMaterial().name())) continue;
+                Optional<LockStore.Lock> lock = store.get(k);
+                if (lock.isEmpty()) continue;
+                store.remove(k);
+                moveToPartner(edit, edit.x(i), edit.y(i), edit.z(i), before, lock.get());
+            }
+        } catch (IOException failure) {
+            if (getLogger() != null) getLogger().warning("Cannot save locks.yml: " + failure.getMessage());
+        }
+    }
+
+    /** A removed half of a double chest hands its lock to the other half when that is still a protected container. */
+    private void moveToPartner(CellEdit edit, int x, int y, int z, BlockData before, LockStore.Lock lock) throws IOException {
+        if (!(before instanceof org.bukkit.block.data.type.Chest chest) || chest.getType() == org.bukkit.block.data.type.Chest.Type.SINGLE) return;
+        org.bukkit.block.BlockFace side = chest.getType() == org.bukkit.block.data.type.Chest.Type.LEFT ? clockwise(chest.getFacing()) : clockwise(clockwise(clockwise(chest.getFacing())));
+        int px = x + side.getModX(), pz = z + side.getModZ();
+        Material now = edit.peek(px, y, pz);
+        if (now == null || !patterns.matches(now.name())) return;
+        String partner = LockStore.key(edit.world(), px, y, pz);
+        if (store.get(partner).isEmpty()) store.put(partner, lock);
+    }
+
+    private static org.bukkit.block.BlockFace clockwise(org.bukkit.block.BlockFace face) {
+        return switch (face) {
+            case NORTH -> org.bukkit.block.BlockFace.EAST;
+            case EAST -> org.bukkit.block.BlockFace.SOUTH;
+            case SOUTH -> org.bukkit.block.BlockFace.WEST;
+            default -> org.bukkit.block.BlockFace.NORTH;
+        };
+    }
+
+    private static long cellKey(int x, int y, int z) { return ((long) x & 0x3FFFFFFL) << 38 | ((long) z & 0x3FFFFFFL) << 12 | ((long) y & 0xFFFL); }
+
+    private boolean worldProtected(Block block) {
+        return protectable(block) && lockOf(block).isPresent() && flags.worldProtection(block);
+    }
+
     /** Stage PROTECT, registered in {@link #handleProtectionEvents}. */
     public void pistonExtend(BlockPistonExtendEvent event) {
-        if (on(Feature.PISTONS)) for (Block b : event.getBlocks()) if (protectable(b) && lockOf(b).isPresent()) { event.setCancelled(true); return; }
+        if (on(Feature.PISTONS)) for (Block b : event.getBlocks()) if (worldProtected(b)) { event.setCancelled(true); return; }
     }
 
     /** Stage PROTECT, registered in {@link #handleProtectionEvents}. */
     public void pistonRetract(BlockPistonRetractEvent event) {
-        if (on(Feature.PISTONS)) for (Block b : event.getBlocks()) if (protectable(b) && lockOf(b).isPresent()) { event.setCancelled(true); return; }
+        if (on(Feature.PISTONS)) for (Block b : event.getBlocks()) if (worldProtected(b)) { event.setCancelled(true); return; }
     }
 
     /** Withers (and other entities) breaking blocks. Stage PROTECT, registered in {@link #handleProtectionEvents}. */
     public void entityChange(EntityChangeBlockEvent event) {
-        if (on(Feature.WITHERS) && protectable(event.getBlock()) && lockOf(event.getBlock()).isPresent()) event.setCancelled(true);
+        if (on(Feature.WITHERS) && worldProtected(event.getBlock())) event.setCancelled(true);
     }
 
     /** Stage PROTECT, registered in {@link #handleProtectionEvents}. */
     public void burn(BlockBurnEvent event) {
-        if (on(Feature.FIRE) && protectable(event.getBlock()) && lockOf(event.getBlock()).isPresent()) event.setCancelled(true);
+        if (on(Feature.FIRE) && worldProtected(event.getBlock())) event.setCancelled(true);
     }
 
     /** Stage PROTECT, registered in {@link #handleProtectionEvents}. */
     public void entityExplode(EntityExplodeEvent event) {
-        if (live(Feature.EXPLOSIONS)) event.blockList().removeIf(b -> protectable(b) && lockOf(b).isPresent());
+        if (live(Feature.EXPLOSIONS)) event.blockList().removeIf(this::worldProtected);
     }
 
     /** Stage PROTECT, registered in {@link #handleProtectionEvents}. */
     public void blockExplode(BlockExplodeEvent event) {
-        if (live(Feature.EXPLOSIONS)) event.blockList().removeIf(b -> protectable(b) && lockOf(b).isPresent());
+        if (live(Feature.EXPLOSIONS)) event.blockList().removeIf(this::worldProtected);
     }
 
     /** Stage PROTECT, registered in {@link #handleProtectionEvents}. */
@@ -460,7 +532,7 @@ public final class LocksPlugin extends JavaPlugin implements Listener {
         if (lock.isEmpty()) return;
         Location to = event.getDestination().getLocation();
         UUID destinationOwner = to == null ? null : lockOf(to.getBlock()).map(e -> e.getValue().owner()).orElse(null);
-        if (!lock.get().getValue().owner().equals(destinationOwner)) event.setCancelled(true);
+        if (!lock.get().getValue().owner().equals(destinationOwner) && flags.worldProtection(source)) event.setCancelled(true);
     }
 
     @EventHandler

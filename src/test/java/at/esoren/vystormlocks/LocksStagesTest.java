@@ -50,6 +50,7 @@ class LocksStagesTest {
     @TempDir Path dir;
     private final List<String> calls = new ArrayList<>();
     private final Plugin feature = EventStageTesting.plugin("AFeaturePlugin");
+    private final LocksFlags flags = mock(LocksFlags.class, CALLS_REAL_METHODS);
     private LocksPlugin locks;
     private LockStore store;
     private Lang lang;
@@ -61,7 +62,7 @@ class LocksStagesTest {
         store = new LockStore(dir.resolve("locks.yml"), AtomicFilesInterface.DEFAULT);
         lang = mock(Lang.class);
         locks = mock(LocksPlugin.class, CALLS_REAL_METHODS);
-        for (var entry : Map.of("store", store, "lang", lang, "core", mock(API.class, RETURNS_DEEP_STUBS),
+        for (var entry : Map.of("flags", flags, "store", store, "lang", lang, "core", mock(API.class, RETURNS_DEEP_STUBS),
                 "patterns", LocksPlugin.Patterns.of(List.of("CHEST"))).entrySet()) {
             Field field = LocksPlugin.class.getDeclaredField(entry.getKey());
             field.setAccessible(true);
@@ -106,6 +107,19 @@ class LocksStagesTest {
         stages.handle(feature, BlockBreakEvent.class, EventStage.OBSERVE, true, event -> calls.add("observe wanting cancelled events, cancelled: " + event.isCancelled()));
         locks.handleBlockEvents(stages.stages());
         return stages;
+    }
+
+    @Test
+    void deniedAutoLockLeavesPlacementUnlockedAndSilent() {
+        EventStageTesting stages = EventStageTesting.detached();
+        locks.handleBlockEvents(stages.stages());
+        Player owner = player(OWNER);
+        doReturn(false).when(flags).autoLock(owner, chest);
+
+        assertFalse(stages.fire(placing(owner)).isCancelled());
+        assertTrue(store.get(key).isEmpty());
+        verify(flags).autoLock(owner, chest);
+        org.mockito.Mockito.verifyNoInteractions(lang);
     }
 
     @Test

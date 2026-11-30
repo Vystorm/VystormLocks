@@ -28,6 +28,13 @@ buddy-none: "<gray>Pas encore d'amis de coffre. /chestbuddy add NOM"
 buddy-list: "<gold>Amis de coffre : <white>{players}"
 save-failed: "<red>Échec de l'enregistrement ; voir le journal du serveur."
 feature-off: "<red>Cette fonction est désactivée sur ce serveur."
+area-flag:
+  container-locks: "Verrouillage des conteneurs"
+  container-locks-desc: "Si cette option est refusée, les joueurs peuvent ouvrir ou casser les conteneurs verrouillés et y accoler des coffres."
+  auto-lock: "Verrouillage automatique"
+  auto-lock-desc: "Si cette option est refusée, les conteneurs nouvellement placés restent déverrouillés."
+  lock-world-protection: "Protection contre les effets du monde"
+  lock-world-protection-desc: "Si cette option est refusée, les explosions, les pistons, les Withers et le feu peuvent affecter les conteneurs verrouillés et les entonnoirs peuvent en extraire les objets."
 commands:
   vlock:
     description: "Protéger des conteneurs, définir un mot de passe, ouvrir avec un mot de passe"

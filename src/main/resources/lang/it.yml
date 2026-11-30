@@ -28,6 +28,13 @@ buddy-none: "<gray>Ancora nessun amico di forziere. /chestbuddy add NOME"
 buddy-list: "<gold>Amici di forziere: <white>{players}"
 save-failed: "<red>Salvataggio non riuscito; vedi il log del server."
 feature-off: "<red>Questa funzione è disattivata su questo server."
+area-flag:
+  container-locks: "Serrature dei contenitori"
+  container-locks-desc: "Se la regola viene negata, i giocatori possono aprire o rompere i contenitori chiusi a chiave e unirvi dei bauli."
+  auto-lock: "Chiusura automatica"
+  auto-lock-desc: "Se la regola viene negata, i contenitori appena posizionati restano aperti."
+  lock-world-protection: "Protezione dagli effetti del mondo"
+  lock-world-protection-desc: "Se la regola viene negata, esplosioni, pistoni, Wither e fuoco possono agire sui contenitori chiusi a chiave e le tramogge possono estrarne gli oggetti."
 commands:
   vlock:
     description: "Proteggi contenitori, imposta una password, apri con la password"

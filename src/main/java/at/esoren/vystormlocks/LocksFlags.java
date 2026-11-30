@@ -1,0 +1,49 @@
+package at.esoren.vystormlocks;
+
+import Vystorm.vystorm_core.API;
+import Vystorm.vystorm_core.lang.Lang;
+import Vystorm.vystorm_core.region.AreaFlag;
+import Vystorm.vystorm_core.region.AreaFlags;
+import org.bukkit.block.Block;
+import org.bukkit.entity.Player;
+import org.bukkit.plugin.Plugin;
+
+/** The Core-backed implementation is loaded only when Core advertises area flags. */
+interface LocksFlags {
+    LocksFlags NONE = new LocksFlags() {};
+
+    default boolean containerLocks(Player player, Block container) { return true; }
+    default boolean autoLock(Player player, Block container) { return true; }
+    default boolean worldProtection(Block container) { return true; }
+
+    static LocksFlags create(boolean supported, Plugin plugin, API core, Lang lang) {
+        return supported ? new Registered(plugin, core.area().flags(), lang) : NONE;
+    }
+
+    final class Registered implements LocksFlags {
+        private final AreaFlag containers, automatic, world;
+
+        Registered(Plugin plugin, AreaFlags flags, Lang lang) {
+            containers = register(plugin, flags, lang, "container-locks", AreaFlag.Kind.PLAYER);
+            automatic = register(plugin, flags, lang, "auto-lock", AreaFlag.Kind.PLAYER);
+            world = register(plugin, flags, lang, "lock-world-protection", AreaFlag.Kind.WORLD);
+        }
+
+        private static AreaFlag register(Plugin plugin, AreaFlags flags, Lang lang, String id, AreaFlag.Kind kind) {
+            String key = "area-flag." + id;
+            return flags.register(plugin, id, kind, lang.ref(key), lang.ref(key + "-desc"));
+        }
+
+        @Override public boolean containerLocks(Player player, Block container) {
+            return containers.allowedOrTell(player, container.getLocation());
+        }
+
+        @Override public boolean autoLock(Player player, Block container) {
+            return automatic.allowedOrTell(player, container.getLocation());
+        }
+
+        @Override public boolean worldProtection(Block container) {
+            return world.allowed(container.getLocation());
+        }
+    }
+}

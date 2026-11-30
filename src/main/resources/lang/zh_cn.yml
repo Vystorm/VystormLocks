@@ -28,6 +28,13 @@ buddy-none: "<gray>还没有箱子好友。/chestbuddy add 名字"
 buddy-list: "<gold>箱子好友：<white>{players}"
 save-failed: "<red>保存失败；请查看服务器日志。"
 feature-off: "<red>此功能在本服务器已关闭。"
+area-flag:
+  container-locks: "容器锁"
+  container-locks-desc: "禁用后，玩家可以打开或破坏上锁的容器，也可以将箱子与上锁的箱子相连。"
+  auto-lock: "自动上锁"
+  auto-lock-desc: "禁用后，新放置的容器不会自动上锁。"
+  lock-world-protection: "容器环境保护"
+  lock-world-protection-desc: "禁用后，爆炸、活塞、凋灵和火焰可以影响上锁的容器，漏斗也可以从中抽取物品。"
 commands:
   vlock:
     description: "保护容器、设置密码、用密码打开"

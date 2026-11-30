@@ -23,6 +23,16 @@ Every feature has an on/off switch, all on by default, listed in Core's `/vadmin
 - `tutorial.enabled`.
 - `rankings.enabled`: the ranking `locks:containers` (needs Vystorm Core 0.67.0 or newer).
 
+## Area flags
+
+With Vystorm Core 0.74.0 or newer and Vystorm Protect, open **Plugins** in Protect's area menu to set these flags for an area.
+
+- `container-locks` controls whether a lock stops a player from opening or breaking the container or joining another chest to it.
+- `auto-lock` controls whether placing a container automatically locks it for the player.
+- `lock-world-protection` controls whether locked containers resist explosions, pistons, withers, fire and hopper extraction.
+
+The server-wide switches still apply. Without area rules, locks work as before.
+
 ## Placeholders
 
 Namespace `locks`, listed by `/vadmin placeholders locks`: `%vystorm_locks_locks_count%` (containers the player protected), `%vystorm_locks_buddies_count%` and `%vystorm_locks_locks_total%`. Short form in Vystorm texts: `{locks:locks_count}`.
@@ -45,6 +55,17 @@ elements:
 | `%vystorm_locks_value_containers%` | The viewer's containers, `-` if none |
 
 Short form in Vystorm texts: `{locks:top_containers:1:name}`, `{locks:rank_containers}`. `/vadmin placeholders rankings` lists the ranking. Switch: `rankings.enabled`. With an older Core the plugin offers no ranking and works as before.
+
+## For other plugins (1.5.1)
+
+Ask Locks through the Bukkit services manager; the answer is null while Locks is not running. Server thread only; a double chest answers for both halves.
+
+```java
+LocksService locks = Bukkit.getServicesManager().load(at.esoren.vystormlocks.api.LocksService.class);
+if (locks != null && locks.isLocked(block)) { Optional<UUID> owner = locks.owner(block); }
+```
+
+Bulk edits that write blocks without a break event (Vystorm Build over 512 cells, anything using Vystorm Core's block writer, Core 0.69.0 or newer) are watched through Core's `BlocksEditedEvent`: a lock whose container the edit removed is deleted (a double chest hands it to the remaining half). Undoing the edit does not bring the lock back.
 
 ## Build
 `./gradlew build -PvystormCoreJar=/path/to/Vystorm_Core.jar`

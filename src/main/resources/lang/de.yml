@@ -28,6 +28,13 @@ buddy-none: "<gray>Noch keine Kisten-Buddies. /chestbuddy add NAME"
 buddy-list: "<gold>Kisten-Buddies: <white>{players}"
 save-failed: "<red>Speichern fehlgeschlagen; siehe Server-Log."
 feature-off: "<red>Diese Funktion ist auf diesem Server ausgeschaltet."
+area-flag:
+  container-locks: "Behältersperren"
+  container-locks-desc: "Bei verweigerter Freigabe können Spieler gesperrte Behälter öffnen oder abbauen und Truhen mit ihnen verbinden."
+  auto-lock: "Automatische Sperre"
+  auto-lock-desc: "Bei verweigerter Freigabe bleiben neu platzierte Behälter ungesperrt."
+  lock-world-protection: "Behälterschutz vor Umwelteinflüssen"
+  lock-world-protection-desc: "Bei verweigerter Freigabe können Explosionen, Kolben, Wither und Feuer auf gesperrte Behälter einwirken und Trichter Gegenstände entnehmen."
 commands:
   vlock:
     description: "Behälter schützen, Passwort setzen, mit Passwort öffnen"

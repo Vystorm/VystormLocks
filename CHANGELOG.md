@@ -1,3 +1,16 @@
+## 1.6.0 — 2026-11-29
+
+- With Vystorm Core 0.74.0 or newer and Vystorm Protect, the **Plugins** section of Protect's area menu lets you turn off three features independently in each area. You can let players open or break locked containers, leave newly placed containers unlocked, or let explosions, hoppers, pistons, withers and fire affect locked containers.
+- Without these area rules, protection works as before. Vystorm Locks still runs with Core 0.65.0 or newer.
+
+## 1.5.1 — 2026-11-29
+
+- Fixed: a locked container that a big edit removed (for example a `//set` or `//replace` over more than 512 blocks in Vystorm Build, or any plugin that writes blocks through Vystorm Core's block writer) left its lock behind in `locks.yml`. A chest placed on that spot later was then locked to the old owner. Locks now listens to Vystorm Core's "blocks edited" message: when the edit removed the container (or turned it into another kind of block), its lock is deleted, and when one half of a locked double chest was removed the lock moves to the remaining half, as it does when a player breaks it. A container that is still there after the edit keeps its lock. Only the locks of the edited chunk are checked, and no chunk is loaded for it.
+- An undo of such an edit brings the container back but does not bring its lock back: the container is unprotected until its owner locks it again (`/vlock on`) or places it anew.
+- This needs Vystorm Core 0.69.0 or newer. The plugin itself still runs with Vystorm Core 0.65.0 or newer; with an older Core bulk edits are not watched, as before.
+- New for plugin developers: other plugins can ask whether a block is protected and by whom through the Bukkit services manager (`LocksService`, see the README). Nothing changes for players.
+- `locks.yml` and `config.yml` are unchanged.
+
 ## 1.5.0 — 2026-11-27
 
 - New menu: plain `/vlock` (or `/lock`) now opens it, and it is listed in Core's main menu `/vmenu`. It shows the container you look at (owner, whether it has a password) with buttons to protect it, remove the protection, set or remove a password, or enter the password of someone else's container, and your chest buddies with a remove button each and "Add buddy". Nobody has to type `/chestbuddy add NAME` or `/vlock password WORD` any more; the buttons run the same code, with the same limits and messages.

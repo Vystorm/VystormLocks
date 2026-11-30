@@ -47,6 +47,8 @@ final class LockStore {
     private final AtomicFilesInterface files;
     private final Map<String, Lock> locks = new HashMap<>();
     private final Map<UUID, Set<UUID>> buddies = new HashMap<>();
+    /** The keys of the locks per chunk ({@code worldUUID:chunkX:chunkZ}), so a bulk edit looks at one chunk's locks only (1.5.1). */
+    private final Map<String, Set<String>> chunks = new HashMap<>();
 
     /** @param files Core's file part, {@code api.data().files()} */
     LockStore(Path file, AtomicFilesInterface files) { this(file, files, null); }
@@ -71,7 +73,11 @@ final class LockStore {
         if (l != null) for (String key : l.getKeys(false)) {
             ConfigurationSection s = l.getConfigurationSection(key);
             if (s == null) continue;
-            try { locks.put(key.replace('|', ':'), new Lock(UUID.fromString(s.getString("owner", "")), s.getString("salt"), s.getString("hash"))); }
+            try {
+                String plain = key.replace('|', ':');
+                locks.put(plain, new Lock(UUID.fromString(s.getString("owner", "")), s.getString("salt"), s.getString("hash")));
+                index(plain);
+            }
             catch (IllegalArgumentException broken) { /* skip */ }
         }
         ConfigurationSection b = yaml.getConfigurationSection("buddies");
@@ -102,11 +108,37 @@ final class LockStore {
         return current;
     }
 
-    void put(String key, Lock lock) throws IOException { locks.put(key, lock); owners = null; changed(); }
+    void put(String key, Lock lock) throws IOException { locks.put(key, lock); index(key); owners = null; changed(); }
     boolean remove(String key) throws IOException {
         if (locks.remove(key) == null) return false;
+        unindex(key);
         owners = null;
         changed(); return true;
+    }
+
+    /** Chunk key of a block key, or null when the key is not {@code world:x:y:z}. */
+    private static String chunkOf(String key) {
+        String[] p = key.split(":");
+        if (p.length != 4) return null;
+        try { return p[0] + ":" + (Integer.parseInt(p[1]) >> 4) + ":" + (Integer.parseInt(p[3]) >> 4); }
+        catch (NumberFormatException broken) { return null; }
+    }
+
+    private void index(String key) {
+        String chunk = chunkOf(key);
+        if (chunk != null) chunks.computeIfAbsent(chunk, c -> new HashSet<>()).add(key);
+    }
+
+    private void unindex(String key) {
+        String chunk = chunkOf(key);
+        Set<String> set = chunk == null ? null : chunks.get(chunk);
+        if (set != null && set.remove(key) && set.isEmpty()) chunks.remove(chunk);
+    }
+
+    /** The keys of the locks inside one chunk, a copy (empty for most chunks); no world access. */
+    List<String> keysIn(UUID world, int chunkX, int chunkZ) {
+        Set<String> set = chunks.get(world + ":" + chunkX + ":" + chunkZ);
+        return set == null ? List.of() : List.copyOf(set);
     }
 
     Set<UUID> buddies(UUID owner) { return Collections.unmodifiableSet(buddies.getOrDefault(owner, Set.of())); }

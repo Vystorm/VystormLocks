@@ -28,6 +28,13 @@ buddy-none: "<gray>Nenhum amigo de baú ainda. /chestbuddy add NOME"
 buddy-list: "<gold>Amigos de baú: <white>{players}"
 save-failed: "<red>Falha ao salvar; veja o log do servidor."
 feature-off: "<red>Este recurso está desligado neste servidor."
+area-flag:
+  container-locks: "Trancas de contêineres"
+  container-locks-desc: "Ao negar esta opção, os jogadores podem abrir ou quebrar contêineres trancados e conectar baús a eles."
+  auto-lock: "Trancamento automático"
+  auto-lock-desc: "Ao negar esta opção, os contêineres recém-colocados ficam destrancados."
+  lock-world-protection: "Proteção contra efeitos do mundo"
+  lock-world-protection-desc: "Ao negar esta opção, explosões, pistões, Withers e fogo podem afetar contêineres trancados e funis podem retirar os itens deles."
 commands:
   vlock:
     description: "Proteger contêineres, definir senha, abrir com senha"

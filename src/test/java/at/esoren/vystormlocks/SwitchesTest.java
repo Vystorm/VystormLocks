@@ -250,7 +250,7 @@ class SwitchesTest {
         LockStore store = new LockStore(dir.resolve(UUID.randomUUID() + ".yml"), AtomicFilesInterface.DEFAULT);
         store.put(LocksPlugin.key(chest), new LockStore.Lock(OWNER, null, null));
         LocksPlugin locks = mock(LocksPlugin.class, CALLS_REAL_METHODS);
-        for (var entry : Map.of("store", store, "lang", mock(Lang.class), "core", mock(API.class, RETURNS_DEEP_STUBS),
+        for (var entry : Map.of("flags", LocksFlags.NONE, "store", store, "lang", mock(Lang.class), "core", mock(API.class, RETURNS_DEEP_STUBS),
                 "patterns", LocksPlugin.Patterns.of(List.of("CHEST")), "unlocked", new HashMap<UUID, Set<String>>(),
                 "switches", Feature.Switches.without(off)).entrySet()) {
             Field field = LocksPlugin.class.getDeclaredField(entry.getKey());
