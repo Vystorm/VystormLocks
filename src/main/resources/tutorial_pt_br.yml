@@ -1,8 +1,18 @@
 title: 'Trancas'
 pages:
   - title: 'Protegido automaticamente'
+    feature: AUTO_PROTECT
     text: |
-      Baús, barris, caixas de shulker, fornalhas e funis que você coloca ficam protegidos na hora. Só você pode abri-los ou quebrá-los. /vlock mostra de quem é o contêiner; /vlock off remove a proteção.
-  - title: 'Amigos e senhas'
+      Baús, barris, caixas de shulker, fornalhas e funis que você coloca ficam protegidos na hora.
+  - title: '/vlock'
+    feature: MANUAL
     text: |
-      /chestbuddy add NOME deixa um amigo abrir todos os seus contêineres protegidos. /vlock password PALAVRA coloca uma senha em um contêiner: outros abrem com /vlock unlock PALAVRA até saírem do jogo.
+      /vlock mostra de quem é o contêiner; /vlock off remove a proteção.
+  - title: '/chestbuddy'
+    feature: BUDDIES
+    text: |
+      Escolha “Adicionar amigo” para permitir que um amigo abra todos os seus contêineres protegidos.
+  - title: '/vlock'
+    feature: PASSWORDS
+    text: |
+      Olhe para o seu contêiner e escolha “Definir senha”. Visitantes podem escolher “Digitar a senha” para ter acesso até saírem do jogo.

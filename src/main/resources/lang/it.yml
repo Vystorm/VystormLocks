@@ -1,16 +1,38 @@
+public-remaining: "Posa pubblica · {seconds} s"
+auto-both: "Protetto. Usa /vlock per condividere tramite amici o password."
+auto-password: "Protetto. Usa /vlock per impostare una password."
+repair-required: "Lo staff deve riparare i dati delle serrature."
+reserved: "Riservato all’uso pubblico."
+remembered: "Sbloccato per {minutes} minuti."
+remember-setting: "Durata in minuti (0 = sessione): {minutes}"
+selected: "Serrature selezionate: {count}. /vlock select"
+share-result: "Serrature selezionate: {count}. {player}: {allowed}"
+transfer-title: "Trasferire queste serrature?"
+hopper-output: "Uscita tramoggia {from} → {to}: {allowed} È consentita una destinazione pubblica o dello stesso proprietario."
+store-status: "Serrature: {count}. Salvataggio: {state}"
+material-preview: "Fuori lista: {count}. Non caricati o sconosciuti: {unknown}."
+repair-part-preview: "Ripristina {count} serrature da {part}."
+repair-preview: "Sostituisci serrature e amici con locks.repaired.yml ({count} serrature)."
+restore-title: "Ripristinare le serrature verificate?"
+placement-count: "Contenitori protetti: {count}"
+public-placement: "Posa pubblica per cinque minuti. /vlock public per terminare."
+public-ended: "Protezione automatica ripristinata."
+shared-by: "Condivisi con te: {players}"
+unsaved: "Ci sono modifiche da salvare."
+area-inactive: "Blocco salvato. Le regole della zona consentono di aprire o rompere questo contenitore."
 auto-protected: "<gray>🔒 Protetto. Solo tu e i tuoi amici di forziere potete aprirlo. <dark_gray>(/vlock)"
 protected: "<green>🔒 Questo contenitore ora è protetto."
 unprotected: "<yellow>🔓 Protezione rimossa."
 already-yours: "<gray>Questo contenitore è già protetto da te."
 locked: "<red>🔒 Bloccato da <yellow>{owner}</yellow>."
-locked-password: "<red>🔒 Bloccato da <yellow>{owner}</yellow>. <gray>Conosci la password? /vlock unlock PASSWORD"
+locked-password: "<red>🔒 Bloccato da <yellow>{owner}</yellow>. <gray>Apri /vlock e scegli «Inserisci la password»."
 not-yours: "<red>Questo contenitore appartiene a <yellow>{owner}</yellow>."
 no-target: "<red>Guarda un forziere o un altro contenitore (max. 6 blocchi)."
-info-free: "<gray>Questo contenitore non è protetto. <dark_gray>/vlock on"
+info-free: "<gray>Questo contenitore non è protetto. <dark_gray>{command}"
 info: "<gold>🔒 Proprietario: <yellow>{owner}</yellow> <gray>· Password: {password} · Amici di forziere: {buddies}"
 "yes": "sì"
 "no": "no"
-password-set: "<green>Password impostata. Gli altri lo aprono con /vlock unlock PASSWORD fino alla disconnessione."
+password-set: "<green>Password impostata. Gli altri lo aprono con {command} fino alla disconnessione."
 password-cleared: "<yellow>Password rimossa."
 password-length: "<red>La password deve avere da 3 a 64 caratteri."
 no-password: "<red>Questo contenitore non ha una password."
@@ -24,11 +46,21 @@ buddy-added-you: "<green>{player} ti ha aggiunto come amico di forziere: puoi ap
 buddy-already: "<gray>{player} è già tuo amico di forziere."
 buddy-removed: "<yellow>{player} non è più tuo amico di forziere."
 buddy-missing: "<red>{player} non è tuo amico di forziere."
-buddy-none: "<gray>Ancora nessun amico di forziere. /chestbuddy add NOME"
+buddy-none: "<gray>Ancora nessun amico di forziere. {command}"
 buddy-list: "<gold>Amici di forziere: <white>{players}"
 save-failed: "<red>Salvataggio non riuscito; vedi il log del server."
 feature-off: "<red>Questa funzione è disattivata su questo server."
 area-flag:
+  lock-explosions: "Protezione dalle esplosioni"
+  lock-explosions-desc: "Eredita la protezione del mondo salvo modifica locale."
+  lock-pistons: "Protezione dai pistoni"
+  lock-pistons-desc: "Eredita la protezione del mondo salvo modifica locale."
+  lock-fire: "Protezione dal fuoco"
+  lock-fire-desc: "Eredita la protezione del mondo salvo modifica locale."
+  lock-mobs: "Protezione dalle creature"
+  lock-mobs-desc: "Eredita la protezione del mondo salvo modifica locale."
+  lock-hoppers: "Protezione dalle tramogge"
+  lock-hoppers-desc: "Eredita la protezione del mondo salvo modifica locale."
   container-locks: "Serrature dei contenitori"
   container-locks-desc: "Se la regola viene negata, i giocatori possono aprire o rompere i contenitori chiusi a chiave e unirvi dei bauli."
   auto-lock: "Chiusura automatica"
@@ -36,10 +68,44 @@ area-flag:
   lock-world-protection: "Protezione dagli effetti del mondo"
   lock-world-protection-desc: "Se la regola viene negata, esplosioni, pistoni, Wither e fuoco possono agire sui contenitori chiusi a chiave e le tramogge possono estrarne gli oggetti."
 commands:
+  vlockadmin:
+    description: "Amministrazione serrature"
+    sub:
+      status:
+        description: "Mostra lo stato dei dati delle serrature"
+      materials:
+        description: "Mostra materiali corrispondenti e serrature"
+      review:
+        description: "Trova contenitori liberi nelle vicinanze"
+      assign:
+        description: "Assegna il contenitore"
+      reserve:
+        description: "Riserva o libera il sito pubblico"
+      history:
+        description: "Cerca nella cronologia"
+      find:
+        description: "Trova contenitori per proprietario"
+      transfer:
+        description: "Trasferisci i contenitori trovati"
+      validate:
+        description: "Verifica locks.repaired.yml"
+      restore:
+        description: "Ripristina i dati verificati"
   vlock:
-    description: "Proteggi contenitori, imposta una password, apri con la password"
+    description: "Apri le serrature per gestire il contenitore e gli amici"
     aliases: []
     sub:
+      remember:
+        description: "Ricorda temporaneamente la password"
+      select:
+        description: "Seleziona o deseleziona il contenitore"
+      grant:
+        description: "Condividi i contenitori selezionati"
+      revoke:
+        description: "Revoca l’accesso ai contenitori selezionati"
+      public:
+        name: public
+        description: "Posa pubblica per cinque minuti. /vlock public per terminare."
       info:
         name: info
         aliases: []
@@ -51,11 +117,11 @@ commands:
       "off":
         name: "off"
         aliases: []
-        description: "Rimuovi la tua protezione"
+        description: "Conferma la rimozione del blocco e della password"
       password:
         name: password
         aliases: []
-        description: "Imposta una password (clear = rimuovila)"
+        description: "Apri il campo password, imposta una password o rimuovila con clear"
         args:
           password: PASSWORD
       unlock:
@@ -65,7 +131,7 @@ commands:
         args:
           password: PASSWORD
   chestbuddy:
-    description: "Amici che possono aprire tutti i tuoi contenitori protetti"
+    description: "Gestisci gli amici, concedi accesso o visualizza la lista"
     aliases: []
     sub:
       add:
@@ -86,6 +152,7 @@ commands:
         description: "I tuoi amici di forziere"
 feature-needs: "<red>Questo richiede «{name}» ({switch}), che è disattivato su questo server."
 switches:
+  listed-only: "Disattiva per conservare i blocchi sui materiali rimossi."
   locks: "Tutto il plugin: protezione dei contenitori"
   auto-protect: "Proteggere i contenitori quando vengono piazzati"
   manual: "Proteggere e liberare a mano con /vlock"
@@ -97,12 +164,13 @@ switches:
   withers: "Wither e mob non rompono i contenitori protetti"
   fire: "Il fuoco non brucia i contenitori protetti"
   rankings: "Classifica locks:containers per tavole e segnaposto (richiede Vystorm Core 0.67.0)"
-  tutorial: "Tutorial nel menu principale (serve un riavvio)"
+  tutorial: "Guida nel menu principale"
 placeholder:
   buddies_count: "Amici della cassa del giocatore"
   locks_count: "Contenitori protetti dal giocatore"
   locks_total: "Blocchi protetti sul server"
 switch-names:
+  listed-only: "Applica la lista dei materiali"
   locks: "Protezione dei contenitori"
   auto-protect: "Protezione automatica"
   manual: "Controllo manuale"
@@ -130,7 +198,7 @@ menu:
   protect: "Proteggi"
   unprotect: "Rimuovi protezione"
   unprotect-title: "Rimuovere la protezione?"
-  unprotect-text: "Chiunque potrà aprire questo contenitore."
+  unprotect-text: "Rimuovere il blocco da {target}? Bloccarlo di nuovo non ripristinerà la password."
   password: "Imposta password"
   password-hint: "Da 3 a 64 caratteri. Gli altri lo aprono con la password finché non escono."
   clear-password: "Rimuovi la password"
@@ -151,7 +219,12 @@ menu:
   chest-title: "Lucchetti"
   chest-buddy: "Clicca per rimuovere {player}"
   chest-buddy-armed: "Clicca di nuovo per rimuovere {player}"
-  chest-more: "Altri {count}: /chestbuddy list"
+  area-inactive: "Qui le regole consentono di aprire o rompere i contenitori bloccati."
+  owner-only: "Proprietario: {owner}"
+  back: "Torna a /vmenu"
+  previous: "Pagina precedente"
+  next: "Pagina successiva"
+  unavailable: "Menu non disponibile. {commands}"
   entry-add: "Aggiungi {player} come amico dei bauli"
   entry-add-lore: "{player} potrà aprire tutti i tuoi contenitori protetti"
   entry-remove: "Rimuovi {player} dagli amici dei bauli"

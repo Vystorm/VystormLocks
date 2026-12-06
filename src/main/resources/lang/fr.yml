@@ -1,16 +1,38 @@
+public-remaining: "Pose publique · {seconds} s"
+auto-both: "Protégé. Utilisez /vlock pour partager par ami ou mot de passe."
+auto-password: "Protégé. Utilisez /vlock pour définir un mot de passe."
+repair-required: "Les données des verrous doivent être réparées."
+reserved: "Réservé au public."
+remembered: "Déverrouillé pour {minutes} minutes."
+remember-setting: "Durée en minutes (0 = session) : {minutes}"
+selected: "Verrous sélectionnés : {count}. /vlock select"
+share-result: "Verrous sélectionnés : {count}. {player} : {allowed}"
+transfer-title: "Transférer ces verrous ?"
+hopper-output: "Sortie de l’entonnoir {from} → {to}: {allowed} Une sortie publique ou du même propriétaire est autorisée."
+store-status: "Verrous : {count}. Enregistrement : {state}"
+material-preview: "Hors liste : {count}. Non chargés ou inconnus : {unknown}."
+repair-part-preview: "Restaurer {count} verrous depuis {part}."
+repair-preview: "Remplacer les verrous et les amis par locks.repaired.yml ({count} verrous)."
+restore-title: "Restaurer les verrous vérifiés ?"
+placement-count: "Conteneurs protégés : {count}"
+public-placement: "Pose publique pendant cinq minutes. /vlock public pour terminer."
+public-ended: "Protection automatique réactivée."
+shared-by: "Partagé avec vous : {players}"
+unsaved: "Des modifications restent à enregistrer."
+area-inactive: "Verrou enregistré. Les règles de la zone permettent d’ouvrir ou de casser ce conteneur."
 auto-protected: "<gray>🔒 Protégé. Seuls toi et tes amis de coffre peuvent l'ouvrir. <dark_gray>(/vlock)"
 protected: "<green>🔒 Ce conteneur est maintenant protégé."
 unprotected: "<yellow>🔓 Protection retirée."
 already-yours: "<gray>Ce conteneur est déjà protégé par toi."
 locked: "<red>🔒 Verrouillé par <yellow>{owner}</yellow>."
-locked-password: "<red>🔒 Verrouillé par <yellow>{owner}</yellow>. <gray>Tu connais le mot de passe ? /vlock unlock MOT_DE_PASSE"
+locked-password: "<red>🔒 Verrouillé par <yellow>{owner}</yellow>. <gray>Ouvre /vlock et choisis « Entrer le mot de passe »."
 not-yours: "<red>Ce conteneur appartient à <yellow>{owner}</yellow>."
 no-target: "<red>Regarde un coffre ou un autre conteneur (6 blocs max.)."
-info-free: "<gray>Ce conteneur n'est pas protégé. <dark_gray>/vlock on"
+info-free: "<gray>Ce conteneur n'est pas protégé. <dark_gray>{command}"
 info: "<gold>🔒 Propriétaire : <yellow>{owner}</yellow> <gray>· Mot de passe : {password} · Amis de coffre : {buddies}"
 "yes": "oui"
 "no": "non"
-password-set: "<green>Mot de passe défini. Les autres l'ouvrent avec /vlock unlock MOT_DE_PASSE jusqu'à leur déconnexion."
+password-set: "<green>Mot de passe défini. Les autres l'ouvrent avec {command} jusqu'à leur déconnexion."
 password-cleared: "<yellow>Mot de passe retiré."
 password-length: "<red>Le mot de passe doit faire 3 à 64 caractères."
 no-password: "<red>Ce conteneur n'a pas de mot de passe."
@@ -24,11 +46,21 @@ buddy-added-you: "<green>{player} t'a ajouté comme ami de coffre : tu peux ouvr
 buddy-already: "<gray>{player} est déjà ton ami de coffre."
 buddy-removed: "<yellow>{player} n'est plus ton ami de coffre."
 buddy-missing: "<red>{player} n'est pas ton ami de coffre."
-buddy-none: "<gray>Pas encore d'amis de coffre. /chestbuddy add NOM"
+buddy-none: "<gray>Pas encore d'amis de coffre. {command}"
 buddy-list: "<gold>Amis de coffre : <white>{players}"
 save-failed: "<red>Échec de l'enregistrement ; voir le journal du serveur."
 feature-off: "<red>Cette fonction est désactivée sur ce serveur."
 area-flag:
+  lock-explosions: "Protection contre les explosions"
+  lock-explosions-desc: "Hérite de la protection du monde sauf dérogation ici."
+  lock-pistons: "Protection contre les pistons"
+  lock-pistons-desc: "Hérite de la protection du monde sauf dérogation ici."
+  lock-fire: "Protection contre le feu"
+  lock-fire-desc: "Hérite de la protection du monde sauf dérogation ici."
+  lock-mobs: "Protection contre les créatures"
+  lock-mobs-desc: "Hérite de la protection du monde sauf dérogation ici."
+  lock-hoppers: "Protection contre les entonnoirs"
+  lock-hoppers-desc: "Hérite de la protection du monde sauf dérogation ici."
   container-locks: "Verrouillage des conteneurs"
   container-locks-desc: "Si cette option est refusée, les joueurs peuvent ouvrir ou casser les conteneurs verrouillés et y accoler des coffres."
   auto-lock: "Verrouillage automatique"
@@ -36,10 +68,44 @@ area-flag:
   lock-world-protection: "Protection contre les effets du monde"
   lock-world-protection-desc: "Si cette option est refusée, les explosions, les pistons, les Withers et le feu peuvent affecter les conteneurs verrouillés et les entonnoirs peuvent en extraire les objets."
 commands:
+  vlockadmin:
+    description: "Administration des verrous"
+    sub:
+      status:
+        description: "Afficher l’état du stockage des verrous"
+      materials:
+        description: "Afficher les blocs correspondants et les verrous"
+      review:
+        description: "Trouver les conteneurs libres à proximité"
+      assign:
+        description: "Attribuer ce conteneur"
+      reserve:
+        description: "Réserver ou libérer ce site public"
+      history:
+        description: "Rechercher dans l’historique"
+      find:
+        description: "Trouver les conteneurs du propriétaire"
+      transfer:
+        description: "Transférer les conteneurs correspondants"
+      validate:
+        description: "Vérifier locks.repaired.yml"
+      restore:
+        description: "Restaurer les données vérifiées"
   vlock:
-    description: "Protéger des conteneurs, définir un mot de passe, ouvrir avec un mot de passe"
+    description: "Ouvrir les verrous pour gérer le conteneur et les amis"
     aliases: []
     sub:
+      remember:
+        description: "Mémoriser temporairement un mot de passe"
+      select:
+        description: "Sélectionner ou désélectionner ce conteneur"
+      grant:
+        description: "Partager les conteneurs sélectionnés"
+      revoke:
+        description: "Retirer l’accès aux conteneurs sélectionnés"
+      public:
+        name: public
+        description: "Pose publique pendant cinq minutes. /vlock public pour terminer."
       info:
         name: info
         aliases: []
@@ -51,11 +117,11 @@ commands:
       "off":
         name: "off"
         aliases: []
-        description: "Retirer ta protection"
+        description: "Confirmer le retrait du verrou et du mot de passe"
       password:
         name: password
         aliases: []
-        description: "Définir un mot de passe (clear = le retirer)"
+        description: "Ouvrir le champ de saisie, définir un mot de passe ou le retirer avec clear"
         args:
           password: MOT_DE_PASSE
       unlock:
@@ -65,7 +131,7 @@ commands:
         args:
           password: MOT_DE_PASSE
   chestbuddy:
-    description: "Amis qui peuvent ouvrir tous tes conteneurs protégés"
+    description: "Gérer les amis, accorder un accès ou afficher la liste"
     aliases: []
     sub:
       add:
@@ -86,6 +152,7 @@ commands:
         description: "Tes amis de coffre"
 feature-needs: "<red>Cela nécessite « {name} » ({switch}), qui est désactivé sur ce serveur."
 switches:
+  listed-only: "Désactiver pour maintenir les verrous des matériaux retirés."
   locks: "Tout le plugin : protection des conteneurs"
   auto-protect: "Protéger les conteneurs à la pose"
   manual: "Protéger et libérer à la main avec /vlock"
@@ -97,12 +164,13 @@ switches:
   withers: "Withers et monstres ne cassent pas les conteneurs protégés"
   fire: "Le feu ne brûle pas les conteneurs protégés"
   rankings: "Classement locks:containers pour les tableaux et les placeholders (nécessite Vystorm Core 0.67.0)"
-  tutorial: "Tutoriel dans le menu principal (redémarrage nécessaire)"
+  tutorial: "Tutoriel du menu principal"
 placeholder:
   buddies_count: "Amis de coffre du joueur"
   locks_count: "Conteneurs protégés par le joueur"
   locks_total: "Blocs protégés sur le serveur"
 switch-names:
+  listed-only: "Appliquer la liste de matériaux"
   locks: "Protection des conteneurs"
   auto-protect: "Protection automatique"
   manual: "Contrôle manuel"
@@ -130,7 +198,7 @@ menu:
   protect: "Le protéger"
   unprotect: "Retirer la protection"
   unprotect-title: "Retirer la protection ?"
-  unprotect-text: "Tout le monde pourra ouvrir ce conteneur."
+  unprotect-text: "Retirer le verrou de {target} ? Verrouiller à nouveau le conteneur ne rétablira pas son mot de passe."
   password: "Définir un mot de passe"
   password-hint: "3 à 64 caractères. Les autres l'ouvrent avec le mot de passe jusqu'à leur déconnexion."
   clear-password: "Retirer le mot de passe"
@@ -151,7 +219,12 @@ menu:
   chest-title: "Verrous"
   chest-buddy: "Clique pour retirer {player}"
   chest-buddy-armed: "Clique encore pour retirer {player}"
-  chest-more: "{count} de plus : /chestbuddy list"
+  area-inactive: "Ici, les règles permettent d’ouvrir ou de casser les conteneurs verrouillés."
+  owner-only: "Propriétaire : {owner}"
+  back: "Retour à /vmenu"
+  previous: "Page précédente"
+  next: "Page suivante"
+  unavailable: "Menu indisponible. {commands}"
   entry-add: "Ajouter {player} comme ami de coffre"
   entry-add-lore: "{player} pourra ouvrir tous tes conteneurs protégés"
   entry-remove: "Retirer {player} des amis de coffre"

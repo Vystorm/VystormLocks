@@ -1,8 +1,18 @@
 title: 'Schlösser'
 pages:
   - title: 'Automatisch geschützt'
+    feature: AUTO_PROTECT
     text: |
-      Kisten, Fässer, Shulkerkisten, Öfen und Trichter, die du platzierst, sind sofort geschützt. Nur du kannst sie öffnen oder abbauen. /vlock zeigt, wem der Behälter gehört; /vlock aus entfernt den Schutz.
-  - title: 'Buddies und Passwörter'
+      Kisten, Fässer, Shulkerkisten, Öfen und Trichter, die du platzierst, sind sofort geschützt.
+  - title: '/vlock'
+    feature: MANUAL
     text: |
-      /chestbuddy add NAME lässt einen Freund alle deine geschützten Behälter öffnen. /vlock passwort WORT setzt ein Passwort auf einen Behälter: Andere öffnen ihn mit /vlock entsperren WORT, bis sie sich ausloggen.
+      /vlock zeigt, wem der Behälter gehört; /vlock aus entfernt den Schutz.
+  - title: '/chestbuddy'
+    feature: BUDDIES
+    text: |
+      Mit „Freund hinzufügen“ darf ein Freund alle deine geschützten Behälter öffnen.
+  - title: '/vlock'
+    feature: PASSWORDS
+    text: |
+      Schau auf deinen Behälter und wähle „Passwort setzen“. Besucher wählen „Passwort eingeben“ und erhalten bis zum Ausloggen Zugriff.

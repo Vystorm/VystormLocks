@@ -1,3 +1,28 @@
+## 1.7.2 — 2026-12-06
+
+- Locks now saves each world's 32 by 32 chunk regions separately under `parts/<world UUID>/r.<x>.<z>.yml`. Buddies and pending notices use `parts/players.yml`. Each file has an atomic snapshot, a last-good copy and a replay journal. If both copies of a region fail, containers there stay protected while other regions keep working. If player data fails, buddy access waits for repair.
+- `/vlockadmin status` names damaged parts. Place the corresponding `*.repaired.yml` beside the part, then run `/vlockadmin validate` and `/vlockadmin restore`. Repair one part at a time.
+- The first start imports the old `locks.yml` and its journal and keeps them in place. A downgrade reads that migration-time state. Changes made in the split store are available only to versions that support it. Back up the entire plugin data directory before downgrading.
+- An empty first boot now leaves migration open. If you supply `locks.yml` while the server is stopped and before the first split-store write, its locks take effect on restart.
+
+## 1.7.1
+
+- Lock and buddy changes survive a restart between saves. Locks keeps a last-good copy, preserves damaged files, and reports save failures and recovery. Staff can validate and restore repaired locks in game. A broken configuration uses the last validated settings.
+- Password changes revoke previous grants, and removing access closes affected inventories. Owners can opt into a short password grant across reconnects or share selected containers. Offline buddies receive a join notice and can see who shares storage with them.
+- Connected copper chests share protection. Separate chests no longer interfere with placement. Sneaking players can place blocks against locked containers. Repeated placement and denial messages are quieter.
+- Public placement can be enabled for five minutes. Staff can review unclaimed storage, reserve public sites, find or transfer ownership, preview material filters, and search lock history.
+- Environmental protection can be overridden separately for explosions, fire, mobs, pistons and hoppers. Permitted destruction removes obsolete locks. Locked hoppers can push into their public output.
+- The tutorial follows the active settings and refreshes on reload. Command hints use the viewer’s language.
+
+## 1.7.0
+
+- Locks now shows when area rules allow a saved lock to be opened or broken. Opening Locks from the main menu keeps the selected container through password prompts and buddy selection.
+- Removing a lock asks for confirmation and warns that its password will be lost. Using `/vlock password` opens a password field. Text entered there is literal, including `clear`.
+- Use `/chestbuddy` for buddy controls and `/chestbuddy list` for chat. The chest menu pages through all buddies, and adding a buddy from the player menu asks before sharing every locked container.
+- Both Locks menus offer a way back to the main menu. Tutorials and access messages point to the available controls, and buddy name suggestions exclude yourself and current buddies.
+
+- Added standalone Lite mode for automatic container locking when Vystorm Core is missing or older than 0.65.0. Both modes use the same saved locks.
+
 ## 1.6.0 — 2026-11-29
 
 - With Vystorm Core 0.74.0 or newer and Vystorm Protect, the **Plugins** section of Protect's area menu lets you turn off three features independently in each area. You can let players open or break locked containers, leave newly placed containers unlocked, or let explosions, hoppers, pistons, withers and fire affect locked containers.

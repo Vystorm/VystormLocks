@@ -33,14 +33,16 @@ class BrokenYamlTest {
 
     @AfterEach void closeBukkit() { bukkit.close(); }
 
+    private final org.bukkit.plugin.java.JavaPlugin host = mock(org.bukkit.plugin.java.JavaPlugin.class);
+
     private LocksPlugin plugin(AtomicReference<FileConfiguration> config) throws Exception {
-        LocksPlugin plugin = mock(LocksPlugin.class, CALLS_REAL_METHODS);
+        LocksPlugin plugin = new LocksPlugin(host);
         File configFile = dir.resolve("config.yml").toFile();
-        doReturn(dir.toFile()).when(plugin).getDataFolder();
-        doReturn(Logger.getLogger("BrokenYamlTest")).when(plugin).getLogger();
-        doAnswer(call -> config.get()).when(plugin).getConfig();
-        doAnswer(call -> { config.set(bukkitLoad(configFile)); return null; }).when(plugin).reloadConfig();
-        doAnswer(call -> { config.get().save(configFile); return null; }).when(plugin).saveConfig();
+        doReturn(dir.toFile()).when(host).getDataFolder();
+        doReturn(Logger.getLogger("BrokenYamlTest")).when(host).getLogger();
+        doAnswer(call -> config.get()).when(host).getConfig();
+        doAnswer(call -> { config.set(bukkitLoad(configFile)); return null; }).when(host).reloadConfig();
+        doAnswer(call -> { config.get().save(configFile); return null; }).when(host).saveConfig();
         return plugin;
     }
 
@@ -55,7 +57,7 @@ class BrokenYamlTest {
         Path config = Files.writeString(dir.resolve("config.yml"), BROKEN);
         LocksPlugin plugin = plugin(new AtomicReference<>(new YamlConfiguration()));
         assertFalse(plugin.readConfig());
-        verify(plugin, never()).saveConfig();
+        verify(host, never()).saveConfig();
         assertArrayEquals(BROKEN.getBytes(), Files.readAllBytes(config));
     }
 
@@ -69,17 +71,85 @@ class BrokenYamlTest {
         loaded.set(plugin, true);
         plugin.loadSettings();
         assertArrayEquals(BROKEN.getBytes(), Files.readAllBytes(config));
-        verify(plugin, never()).reloadConfig();
+        verify(host, never()).reloadConfig();
         assertEquals(List.of("BARREL"), plugin.getConfig().getStringList("protect"), "last good settings");
         assertEquals("line 5, column 1: could not find expected ':'", plugin.configProblem());
+    }
+
+    @Test void coldStartUsesLastValidatedConfig() throws Exception {
+        Path config = Files.writeString(dir.resolve("config.yml"), "passwords: false\n");
+        assertTrue(plugin(new AtomicReference<>(new YamlConfiguration())).readConfig());
+        Files.writeString(config, BROKEN);
+        LocksPlugin restarted = plugin(new AtomicReference<>(new YamlConfiguration()));
+        restarted.loadSettings();
+        assertFalse(restarted.passwords());
+        assertEquals(BROKEN, Files.readString(config));
+    }
+
+    @Test void corruptedFileRecoversLastSavedLocks() throws Exception {
+        Path file = dir.resolve("locks.yml");
+        UUID owner = UUID.randomUUID();
+        LockStore store = new LockStore(file, AtomicFilesInterface.DEFAULT::write);
+        store.put("00000000-0000-0000-0000-000000000001:1:2:3", new LockStore.Lock(owner, null, null));
+        Files.writeString(file, BROKEN);
+        LockStore recovered = new LockStore(file, AtomicFilesInterface.DEFAULT::write);
+        assertEquals(owner, recovered.get("00000000-0000-0000-0000-000000000001:1:2:3").orElseThrow().owner());
+        assertEquals(BROKEN, Files.readString(file));
+    }
+
+    @Test void repairRefusesStaleReviewAndReplacesOnlyOnExplicitRestore() throws Exception {
+        Path file = dir.resolve("locks.yml");
+        UUID owner = UUID.randomUUID(), restored = UUID.randomUUID();
+        LockStore store = new LockStore(file, LiteMode::save);
+        store.put("00000000-0000-0000-0000-000000000001:1:2:3", new LockStore.Lock(owner, null, null));
+        new LockStore(dir.resolve("locks.repaired.yml"), LiteMode::save)
+                .put("00000000-0000-0000-0000-000000000001:2:3:4", new LockStore.Lock(restored, null, null));
+        var candidate = store.readRepair();
+        assertEquals(1, candidate.size());
+        store.addBuddy(owner, restored);
+        assertThrows(java.io.IOException.class, () -> store.restore(candidate));
+        store.restore(store.readRepair());
+        assertTrue(store.get("00000000-0000-0000-0000-000000000001:1:2:3").isEmpty());
+        assertEquals(restored, new LockStore(file, LiteMode::save).get("00000000-0000-0000-0000-000000000001:2:3:4").orElseThrow().owner());
+        assertEquals(owner, new LockStore(dir.resolve("locks.before-restore.yml"), LiteMode::save).get("00000000-0000-0000-0000-000000000001:1:2:3").orElseThrow().owner());
+    }
+
+    @Test void corruptJournalKeepsProtectionClosedAndCanBeRepaired() throws Exception {
+        Path file = dir.resolve("locks.yml");
+        UUID owner = UUID.randomUUID();
+        String key = LockStore.key(UUID.randomUUID(), 1, 2, 3);
+        LockStore original = new LockStore(file, LiteMode::save);
+        original.put(key, new LockStore.Lock(owner, null, null));
+        Path journal = Files.createDirectory(dir.resolve("locks.yml.journal"));
+        Files.write(journal.resolve("00000000000000000001.entry"), new byte[]{1});
+        LockStore damaged = new LockStore(file, LiteMode::save);
+        assertTrue(damaged.recoveryRequired());
+        Files.copy(file, dir.resolve("locks.repaired.yml"));
+        damaged.restore(damaged.readRepair());
+        LockStore reopened = new LockStore(file, LiteMode::save);
+        assertFalse(reopened.recoveryRequired());
+        assertEquals(owner, reopened.get(key).orElseThrow().owner());
+    }
+
+    @Test void invalidBuddyKeepsValidSiblingsAndOriginalFile() throws Exception {
+        UUID owner = UUID.randomUUID(), buddy = UUID.randomUUID();
+        Path file = Files.writeString(dir.resolve("locks.yml"), "buddies:\n  " + owner + ": [" + buddy + ", invalid]\n");
+        LockStore store = new LockStore(file, AtomicFilesInterface.DEFAULT::write);
+        assertTrue(store.isBuddy(owner, buddy));
+        store.removeBuddy(owner, buddy);
+        assertEquals(1, dir.toFile().listFiles((d, n) -> n.startsWith("locks.yml.broken-")).length);
     }
 
     @Test void givenABrokenLocksFile_whenLoadedAndLaterChanged_thenItIsCopiedAsideBeforeTheWrite() throws Exception {
         String broken = "locks:\n  world|1|2|3:\n    owner: [" + UUID.randomUUID() + "\n";
         Path file = Files.writeString(dir.resolve("locks.yml"), broken);
-        LockStore store = new LockStore(file, AtomicFilesInterface.DEFAULT, Logger.getLogger("BrokenYamlTest"));
+        LockStore store = new LockStore(file, AtomicFilesInterface.DEFAULT::write, Logger.getLogger("BrokenYamlTest"));
         assertArrayEquals(broken.getBytes(), Files.readAllBytes(file), "start path");
-        store.put("w:4:5:6", new LockStore.Lock(UUID.randomUUID(), null, null));
+        assertTrue(store.recoveryRequired());
+        assertThrows(java.io.IOException.class, () -> store.put("00000000-0000-0000-0000-000000000001:4:5:6", new LockStore.Lock(UUID.randomUUID(), null, null)));
+        Files.writeString(dir.resolve("locks.repaired.yml"), "locks: {}\n");
+        store.restore(store.readRepair());
+        assertFalse(store.recoveryRequired());
         File[] copies = dir.toFile().listFiles((d, name) -> name.startsWith("locks.yml.broken-"));
         assertEquals(1, copies.length);
         assertArrayEquals(broken.getBytes(), Files.readAllBytes(copies[0].toPath()));

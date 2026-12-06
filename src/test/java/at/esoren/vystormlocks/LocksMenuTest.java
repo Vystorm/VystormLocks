@@ -1,6 +1,7 @@
 package at.esoren.vystormlocks;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 import Vystorm.vystorm_core.panel.PanelAction;
 import Vystorm.vystorm_core.panel.PanelTesting;
@@ -32,7 +33,7 @@ class LocksMenuTest {
     }
 
     private static LocksMenu.View view(boolean target, String owner, boolean manages, boolean password, List<LocksMenu.Buddy> buddies) {
-        return new LocksMenu.View(target, owner, manages, password, true, true, true, buddies);
+        return new LocksMenu.View(target, owner, manages, password, true, true, true, buddies, "chest (1, 2, 3)", true, false);
     }
 
     @Test
@@ -80,7 +81,7 @@ class LocksMenuTest {
 
     @Test
     void givenSwitchesOff_whenRendered_thenTheirButtonsAreGone() {
-        List<String> ids = ids(new LocksMenu.View(true, "Me", true, true, false, false, false, List.of(new LocksMenu.Buddy(ALEX, "Alex"))));
+        List<String> ids = ids(new LocksMenu.View(true, "Me", true, true, false, false, false, List.of(new LocksMenu.Buddy(ALEX, "Alex")), "chest", true, false));
         for (String id : List.of("unprotect", "password", "clear-password", "add-buddy", "buddy-" + ALEX)) assertFalse(ids.contains(id), id);
     }
 
@@ -114,10 +115,97 @@ class LocksMenuTest {
             java.util.Map<String, Object> other = menuKeys(language);
             assertEquals(en.keySet(), other.keySet(), language);
             for (String key : en.keySet()) {
-                for (String placeholder : List.of("{owner}", "{player}", "{count}", "{command}"))
+                for (String placeholder : List.of("{owner}", "{player}", "{count}", "{command}", "{target}", "{commands}"))
                     assertEquals(en.get(key).toString().contains(placeholder), other.get(key).toString().contains(placeholder), language + " " + key + " " + placeholder);
             }
         }
+    }
+
+    @Test void screenRemembersTheTargetAcrossRefreshes() {
+        var plugin = mock(LocksPlugin.class);
+        var core = mock(Vystorm.vystorm_core.API.class, RETURNS_DEEP_STUBS);
+        var menu = new LocksMenu(plugin, core, null);
+        var ctx = mock(Vystorm.vystorm_core.panel.PanelContext.class, RETURNS_DEEP_STUBS);
+        var player = ctx.player();
+        var block = mock(org.bukkit.block.Block.class, RETURNS_DEEP_STUBS);
+        when(block.getWorld().getUID()).thenReturn(ALEX);
+        when(player.getTargetBlockExact(6)).thenReturn(block);
+        when(plugin.protectable(block)).thenReturn(true);
+        String arg = menu.sessionTarget(ctx);
+        assertEquals(LocksPlugin.key(block), arg);
+        verify(ctx.session()).put("locks-target", arg);
+        when(ctx.session().get("locks-target")).thenReturn(arg);
+        assertEquals(arg, menu.sessionTarget(ctx));
+        verify(player).getTargetBlockExact(6);
+    }
+
+    @Test void tutorialsTeachTheActualButtonLabelsInEveryLanguage() throws IOException {
+        for (String code : List.of("de", "en", "fr", "it", "pt_br", "ru", "zh_cn")) {
+            var labels = menuKeys(code);
+            try (var in = LocksMenuTest.class.getResourceAsStream("/tutorial_" + code + ".yml")) {
+                String text = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+                for (String key : List.of("add-buddy", "password", "unlock"))
+                    assertTrue(text.contains(labels.get(key).toString()), code + " " + key);
+            }
+        }
+    }
+
+    @Test void screenOffersHubReturnAndNamesRemovalTarget() {
+        var doc = PanelTesting.render(LocksMenu.build(view(true, "Me", true, true, List.of()), key -> key,
+                (key, args) -> key + java.util.Arrays.toString(args), NONE));
+        assertTrue(PanelTesting.find(doc, "navigation").toString().contains("hub"));
+        assertTrue(PanelTesting.find(doc, "unprotect").get("confirm").toString().contains("chest (1, 2, 3)"));
+    }
+
+    @Test void chestNavigationAndConfirmationsUseOnlyVisibleEntries() {
+        var menu = mock(LocksMenu.class, RETURNS_DEEP_STUBS);
+        var player = mock(org.bukkit.entity.Player.class, RETURNS_DEEP_STUBS);
+        var inventory = mock(org.bukkit.inventory.Inventory.class);
+        var slots = java.util.stream.IntStream.range(0, 60)
+                .mapToObj(i -> new LocksMenu.Buddy(new UUID(0, i), "Buddy" + i)).toList();
+        var block = mock(org.bukkit.block.Block.class);
+        when(menu.targetArg(player, "key")).thenReturn("key");
+        when(menu.block(player, "key")).thenReturn(block);
+        when(menu.view(player, block, false)).thenReturn(view(true, "Me", true, true, slots));
+        var platform = menu.core().compat().platform();
+        when(platform.createInventory(any(), eq(LocksChest.SIZE), nullable(net.kyori.adventure.text.Component.class)))
+                .thenAnswer(call -> {
+                    when(inventory.getHolder()).thenReturn(call.getArgument(0, LocksChest.class));
+                    return inventory;
+                });
+        when(player.isOnline()).thenReturn(true);
+        when(menu.access(player)).thenReturn(true);
+        when(player.getOpenInventory().getTopInventory()).thenReturn(inventory);
+        var plugin = menu.plugin();
+        var scheduler = mock(org.bukkit.scheduler.BukkitScheduler.class);
+        doAnswer(call -> { call.getArgument(1, Runnable.class).run(); return null; })
+                .when(scheduler).runTask(any(), any(Runnable.class));
+        try (var bukkit = mockStatic(org.bukkit.Bukkit.class);
+             var items = mockConstruction(org.bukkit.inventory.ItemStack.class)) {
+            bukkit.when(org.bukkit.Bukkit::getScheduler).thenReturn(scheduler);
+            LocksChest.open(menu, player, "key");
+            var chest = (LocksChest) inventory.getHolder();
+            chest.click(player, LocksChest.SLOT_LOCK);
+            verify(plugin).confirmRemoval(eq(player), eq(block), any());
+            verify(plugin, never()).unprotect(player, block);
+            chest.click(player, LocksChest.FIRST_BUDDY);
+            chest.click(player, LocksChest.NEXT);
+            chest.click(player, LocksChest.FIRST_BUDDY);
+            verify(plugin, never()).removeBuddy(any(), any(), any());
+            chest.click(player, LocksChest.FIRST_BUDDY);
+            var expected = slots.get(LocksChest.PAGE_SIZE);
+            verify(plugin).removeBuddy(player, expected.id(), expected.name());
+            chest.click(player, LocksChest.PREVIOUS);
+            chest.click(player, LocksChest.BACK);
+            verify(player).performCommand("vmenu");
+        }
+    }
+
+    @Test void chestPagesReserveNavigationSlots() {
+        var entries = java.util.stream.IntStream.range(0, 90).boxed().toList();
+        assertEquals(entries.subList(0, 36), LocksChest.pageEntries(entries, 0));
+        assertEquals(entries.subList(36, 72), LocksChest.pageEntries(entries, 1));
+        assertEquals(entries.subList(72, 90), LocksChest.pageEntries(entries, 2));
     }
 
     private static java.util.Map<String, Object> menuKeys(String language) throws IOException {

@@ -1,12 +1,15 @@
 name: VystormLocks
 version: '${version}'
-main: at.esoren.vystormlocks.LocksPlugin
+main: at.esoren.vystormlocks.LocksBootstrap
 api-version: '1.20.6'
 author: Esoren
-depend: [vystorm_core]
-website: https://vystorm.net
+softdepend: [vystorm_core]
+website: https://www.spigotmc.org/resources/vystorm-core.139848/
 description: "Protect chests and other containers: automatic protection, buddies and optional passwords."
 permissions:
+  vystormlocks.admin:
+    description: Review saved locks and repair storage.
+    default: op
   vystormlocks.use:
     description: Protect own containers, set passwords and manage chest buddies.
     default: true

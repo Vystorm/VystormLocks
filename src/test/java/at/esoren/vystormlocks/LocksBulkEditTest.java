@@ -46,7 +46,7 @@ class LocksBulkEditTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        store = new LockStore(dir.resolve("locks.yml"), AtomicFilesInterface.DEFAULT);
+        store = new LockStore(dir.resolve("locks.yml"), AtomicFilesInterface.DEFAULT::write);
         locks = mock(LocksPlugin.class, CALLS_REAL_METHODS);
         for (var entry : Map.of("store", store, "core", mock(API.class, RETURNS_DEEP_STUBS),
                 "patterns", LocksPlugin.Patterns.of(List.of("CHEST", "BARREL"))).entrySet()) {
@@ -54,8 +54,10 @@ class LocksBulkEditTest {
             field.setAccessible(true);
             field.set(locks, entry.getValue());
         }
-        org.mockito.Mockito.doReturn("VystormLocks").when(locks).getName();
-        org.mockito.Mockito.doReturn(true).when(locks).isEnabled();
+        var host = mock(org.bukkit.plugin.java.JavaPlugin.class);
+        org.mockito.Mockito.when(host.getName()).thenReturn("VystormLocks");
+        org.mockito.Mockito.when(host.isEnabled()).thenReturn(true);
+        org.mockito.Mockito.doReturn(host).when(locks).host();
         world = mock(World.class);
         when(world.getUID()).thenReturn(UUID.randomUUID());
         when(world.isChunkLoaded(org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyInt())).thenReturn(true);
@@ -215,7 +217,7 @@ class LocksBulkEditTest {
         lock(4, 64, 5);
         lock(-17, 3, 40);
         store.close();
-        LockStore again = new LockStore(dir.resolve("locks.yml"), AtomicFilesInterface.DEFAULT);
+        LockStore again = new LockStore(dir.resolve("locks.yml"), AtomicFilesInterface.DEFAULT::write);
         assertEquals(List.of(key(4, 64, 5)), again.keysIn(world.getUID(), 0, 0));
         assertEquals(List.of(key(-17, 3, 40)), again.keysIn(world.getUID(), -2, 2));
         assertEquals(new ArrayList<String>(), again.keysIn(world.getUID(), 1, 1));

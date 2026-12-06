@@ -12,7 +12,6 @@ import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import org.bukkit.entity.Player;
 import org.junit.jupiter.api.Test;
@@ -63,8 +62,8 @@ class LocksRulesTest {
         return player;
     }
 
-    private static LocksPlugin plugin(LockStore store, Map<UUID, Set<String>> unlocked, boolean buddies, boolean passwords) throws Exception {
-        LocksPlugin plugin = mock(LocksPlugin.class, CALLS_REAL_METHODS);
+    private static LocksPlugin plugin(LockStore store, Map<UUID, Map<String, LockStore.Lock>> unlocked, boolean buddies, boolean passwords) throws Exception {
+        LocksPlugin plugin = mock(LocksPlugin.class, org.mockito.Mockito.withSettings().useConstructor((Object) null).defaultAnswer(CALLS_REAL_METHODS));
         for (var entry : Map.of("store", store, "unlocked", unlocked).entrySet()) {
             Field field = LocksPlugin.class.getDeclaredField(entry.getKey());
             field.setAccessible(true);
@@ -77,11 +76,11 @@ class LocksRulesTest {
 
     @Test
     void mayOpenFollowsOwnerBypassBuddyAndPassword(@TempDir Path dir) throws Exception {
-        LockStore store = new LockStore(dir.resolve("locks.yml"), Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT);
+        LockStore store = new LockStore(dir.resolve("locks.yml"), Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT::write);
         store.addBuddy(OWNER, OTHER);
-        LockStore.Lock lock = new LockStore.Lock(OWNER, null, null);
+        LockStore.Lock lock = new LockStore.Lock(OWNER, null, null).withPassword("old");
         String key = "k";
-        Map<UUID, Set<String>> unlocked = new HashMap<>();
+        Map<UUID, Map<String, LockStore.Lock>> unlocked = new HashMap<>();
 
         LocksPlugin on = plugin(store, unlocked, true, true);
         assertTrue(on.mayOpen(player(OWNER, false), key, lock), "owner");
@@ -89,10 +88,13 @@ class LocksRulesTest {
         assertTrue(on.mayOpen(player(OTHER, false), key, lock), "chest buddy");
         UUID stranger = UUID.randomUUID();
         assertFalse(on.mayOpen(player(stranger, false), key, lock), "stranger");
-        unlocked.put(stranger, Set.of("other-key"));
+        unlocked.put(stranger, Map.of("other-key", lock));
         assertFalse(on.mayOpen(player(stranger, false), key, lock), "password unlocked for another container");
-        unlocked.put(stranger, Set.of(key));
+        unlocked.put(stranger, Map.of(key, lock));
         assertTrue(on.mayOpen(player(stranger, false), key, lock), "password unlocked this container");
+
+        assertFalse(on.mayOpen(player(stranger, false), key, lock.withPassword("old")));
+        assertFalse(on.mayOpen(player(stranger, false), key, lock.withPassword(null)));
 
         LocksPlugin off = plugin(store, unlocked, false, false);
         assertTrue(off.mayOpen(player(OWNER, false), key, lock), "owner without features");
@@ -131,6 +133,8 @@ class LocksRulesTest {
         when(left.getLocation()).thenReturn(here);
         when(right.getLocation()).thenReturn(there);
         when(right.getBlock()).thenReturn(partner);
+        assertTrue(LocksPlugin.parts(Vystorm.vystorm_core.compat.PlatformCompatInterface.DEFAULT, trapped).equals(List.of(trapped, partner)));
+        when(trapped.getType()).thenReturn(org.bukkit.Material.WAXED_OXIDIZED_COPPER_CHEST);
         assertTrue(LocksPlugin.parts(Vystorm.vystorm_core.compat.PlatformCompatInterface.DEFAULT, trapped).equals(List.of(trapped, partner)));
     }
 }

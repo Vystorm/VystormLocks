@@ -37,6 +37,9 @@ import org.bukkit.entity.Player;
  */
 final class LocksMenu {
     static final String PANEL = "locks";
+    static final String BUDDIES = "buddies";
+    private static final String NO_TARGET = "none";
+    private final Map<UUID, String> opening = new java.util.HashMap<>();
     /** How far the container of the argument may be from the player when a button is used. */
     static final double REACH = 8;
 
@@ -49,32 +52,40 @@ final class LocksMenu {
         this.plugin = plugin;
         this.core = core;
         this.lang = lang;
-        this.panels = core.gui().panels().of(plugin);
+        this.panels = core.gui().panels().of(plugin.host());
     }
 
     void register() {
         PanelSpec.Builder spec = PanelSpec.builder(lang.ref("menu.title"))
                 .access(this::access)
                 .render(this::render)
+                .dialogFallback(true)
                 .menu(MenuCategory.BUILDING, org.bukkit.Material.CHEST, lang.ref("menu.vmenu-desc"));
-        // the chest gets the panel argument and the pick's return on Core 0.71.0; before, only the player
-        if (CoreApi.has("panel-fallback-context")) LocksPicks.contextFallback(spec, (player, arg, ctx) -> LocksChest.open(this, player, arg, ctx));
-        else spec.fallback(player -> LocksChest.open(this, player, "", null));
+        // Older Core fallback callbacks only receive the player.
+        if (CoreApi.has("panel-fallback-context")) LocksPicks.contextFallback(spec, (player, arg) -> LocksChest.open(this, player, arg));
+        else spec.fallback(player -> LocksChest.open(this, player, opening.get(player.getUniqueId())));
         panels.register(PANEL, spec.build());
     }
 
     boolean access(Player player) {
-        return plugin.isEnabled() && plugin.on(Feature.LOCKS) && player.hasPermission(LocksPlugin.USE);
+        return plugin.host().isEnabled() && plugin.on(Feature.LOCKS) && player.hasPermission(LocksPlugin.USE);
     }
 
     /** {@code /vlock}: opens the menu for the container the player looks at (or none). */
     PanelOpenResult open(Player player) {
+        return open(player, targetArg(player, null));
+    }
+
+    String targetArg(Player player, String arg) {
+        if (arg != null && !arg.isEmpty()) return arg;
         Block block = player.getTargetBlockExact(6);
-        return open(player, block != null && plugin.protectable(block) ? LocksPlugin.key(block) : "");
+        return block != null && plugin.protectable(block) ? LocksPlugin.key(block) : NO_TARGET;
     }
 
     PanelOpenResult open(Player player, String arg) {
-        return panels.open(player, PANEL, arg == null ? "" : arg);
+        opening.put(player.getUniqueId(), arg);
+        try { return panels.open(player, PANEL, arg); }
+        finally { opening.remove(player.getUniqueId()); }
     }
 
     LocksPlugin plugin() { return plugin; }
@@ -121,9 +132,9 @@ final class LocksMenu {
      * {@code manages}: the player owns it (or has bypass).
      */
     record View(boolean target, String owner, boolean manages, boolean password,
-                boolean manual, boolean passwords, boolean buddiesOn, List<Buddy> buddies) {}
+                boolean manual, boolean passwords, boolean buddiesOn, List<Buddy> buddies, String targetLabel, boolean enforced, boolean buddiesOnly) {}
 
-    View view(Player player, Block block) {
+    View view(Player player, Block block, boolean buddiesOnly) {
         boolean target = block != null;
         String owner = null;
         boolean manages = false, password = false;
@@ -139,13 +150,21 @@ final class LocksMenu {
         List<Buddy> buddies = new ArrayList<>();
         for (UUID id : plugin.buddiesOf(player)) buddies.add(new Buddy(id, plugin.name(id)));
         buddies.sort(Comparator.comparing(b -> b.name().toLowerCase(java.util.Locale.ROOT)));
-        return new View(target, owner, manages, password, plugin.on(Feature.MANUAL), plugin.passwords(), plugin.buddies(), buddies);
+        return new View(target, owner, manages, password, plugin.on(Feature.MANUAL), plugin.passwords(), plugin.buddies(), buddies,
+                target ? LocksPlugin.targetLabel(block) : "", !target || plugin.enforced(block), buddiesOnly);
+    }
+
+    String sessionTarget(PanelContext ctx) {
+        String saved = ctx.session().get("locks-target");
+        String arg = saved == null ? targetArg(ctx.player(), ctx.arg()) : saved;
+        ctx.session().put("locks-target", arg);
+        return arg;
     }
 
     Panel render(PanelContext ctx) {
         Player player = ctx.player();
-        String arg = ctx.arg();
-        return build(view(player, block(player, arg)), lang::ref, ctx::component, new Actions() {
+        String arg = sessionTarget(ctx);
+        return build(view(player, block(player, arg), BUDDIES.equals(arg)), lang::ref, ctx::component, new Actions() {
             @Override public Result protect(PanelAction a) { return withBlock(a, arg, b -> plugin.protect(a.player(), b)); }
             @Override public Result unprotect(PanelAction a) { return withBlock(a, arg, b -> plugin.unprotect(a.player(), b)); }
             @Override public Result password(PanelAction a, String value) { return withBlock(a, arg, b -> plugin.password(a.player(), b, value)); }
@@ -173,6 +192,11 @@ final class LocksMenu {
     /** The panel from a view; static and free of server calls so tests render it with Core's PanelTesting. */
     static Panel build(View v, java.util.function.Function<String, Object> ref, Text text, Actions actions) {
         Panel panel = Panel.page(ref.apply("menu.title")).size(Panel.Size.MEDIUM);
+        panel.child(Ui.tabs("navigation").lazyTab("locks", ref.apply("menu.title"))
+                .lazyTab("hub", ref.apply("menu.back")).select("locks").onTab((a, tab) -> {
+                    if ("hub".equals(tab)) a.closeAndThen(p -> p.performCommand("vmenu"));
+                    return Result.ok();
+                }));
         Ui.Section container = listLayout(Ui.section(ref.apply("menu.container")));
         if (!v.target()) {
             container.child(Ui.text(ref.apply("menu.no-target")).style(Ui.TextStyle.MUTED));
@@ -180,10 +204,10 @@ final class LocksMenu {
             container.child(Ui.text(ref.apply("menu.free")).style(Ui.TextStyle.MUTED));
             if (v.manual()) container.child(Ui.button("protect").label(ref.apply("menu.protect")).icon(Ui.item("minecraft:tripwire_hook", null)).primary().onClick(actions::protect));
         } else {
-            container.child(Ui.text(text.of(v.password() ? "menu.owner-password" : "menu.owner", "owner", v.owner())));
+            container.child(Ui.text(text.of(!v.passwords() ? "menu.owner-only" : v.password() ? "menu.owner-password" : "menu.owner", "owner", v.owner())));
             if (v.manages()) {
                 if (v.manual()) container.child(Ui.button("unprotect").label(ref.apply("menu.unprotect")).icon(Ui.item("minecraft:barrier", null)).danger()
-                        .confirm(ref.apply("menu.unprotect-title"), ref.apply("menu.unprotect-text")).onClick(actions::unprotect));
+                        .confirm(ref.apply("menu.unprotect-title"), text.of("menu.unprotect-text", "target", v.targetLabel())).onClick(actions::unprotect));
                 if (v.passwords()) {
                     container.child(Ui.input("password", ref.apply("menu.password")).placeholder(ref.apply("menu.password-hint")).maxLength(64)
                             .tooltip(ref.apply("menu.password-hint")).onChange(actions::password));
@@ -195,7 +219,8 @@ final class LocksMenu {
                         .tooltip(ref.apply("menu.unlock-hint")).onChange(actions::unlock));
             }
         }
-        panel.child(container);
+        if (v.target() && !v.enforced()) container.child(Ui.text(ref.apply("menu.area-inactive")));
+        if (!v.buddiesOnly()) panel.child(container);
         if (v.buddiesOn()) {
             Ui.Section buddies = listLayout(Ui.section(text.of("menu.buddies", "count", v.buddies().size())));
             buddies.child(Ui.button("add-buddy").label(ref.apply("menu.add-buddy")).icon(Ui.item("minecraft:name_tag", null)).primary()
@@ -236,7 +261,7 @@ final class LocksMenu {
         LocksPlugin.Msg off = plugin.offMsg(Feature.BUDDIES);
         if (off != null) return result(a, off);
         if (CoreApi.has("player-picker")) {
-            try { return LocksPicks.pickBuddy(this, a); }
+            try { return LocksPicks.pickBuddy(this, a, arg); }
             catch (LinkageError olderCore) { plugin.getLogger().fine("Player picker not available: " + olderCore); }
         }
         // no picker: the Core text prompt, then back to this menu
@@ -246,14 +271,9 @@ final class LocksMenu {
 
     // ------------------------------------------------------------------ shared by screen and chest
 
-    /** The picker's rows: everyone but the player and the existing buddies. */
-    boolean pickable(Player viewer, UUID candidate) {
-        return !candidate.equals(viewer.getUniqueId()) && !plugin.buddiesOf(viewer).contains(candidate);
-    }
-
     /** "Add buddy" without the picker: a typed name, then the menu again. */
     void promptBuddy(Player player, String arg) {
-        prompt(player, "menu.prompt-buddy-title", "menu.prompt-buddy", "/chestbuddy add NAME", text -> {
+        prompt(player, "menu.prompt-buddy-title", "menu.prompt-buddy", plugin.hint(player, "chestbuddy", "add", "player"), text -> {
             if (!text.isBlank()) plugin.buddyAdd(player, text.trim());
         }, arg);
     }
@@ -262,9 +282,9 @@ final class LocksMenu {
     void prompt(Player player, String titleKey, String questionKey, String command, java.util.function.Consumer<String> submit, String arg) {
         try {
             if (player.getOpenInventory().getTopInventory().getHolder() instanceof LocksChest) player.closeInventory();
-            core.dialogs().prompt(plugin, player, lang.ref(titleKey), lang.ref(questionKey), "",
+            core.dialogs().prompt(plugin.host(), player, lang.ref(titleKey), lang.ref(questionKey), "",
                     text -> { submit.accept(text); if (player.isOnline()) open(player, arg); },
-                    () -> { if (player.isOnline()) open(player, arg); }, Player::isOnline);
+                    () -> { if (player.isOnline()) open(player, arg); }, p -> p.isOnline() && access(p));
         } catch (RuntimeException | LinkageError noDialog) {
             // Core 0.65.0 to 0.66.1 on Spigot and Paper 1.20.6 cannot show the prompt: name the command instead
             plugin.getLogger().fine("Text prompt not available: " + noDialog);

@@ -59,17 +59,19 @@ class LocksStagesTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        store = new LockStore(dir.resolve("locks.yml"), AtomicFilesInterface.DEFAULT);
+        store = new LockStore(dir.resolve("locks.yml"), AtomicFilesInterface.DEFAULT::write);
         lang = mock(Lang.class);
-        locks = mock(LocksPlugin.class, CALLS_REAL_METHODS);
+        locks = mock(LocksPlugin.class, org.mockito.Mockito.withSettings().useConstructor((Object) null).defaultAnswer(CALLS_REAL_METHODS));
         for (var entry : Map.of("flags", flags, "store", store, "lang", lang, "core", mock(API.class, RETURNS_DEEP_STUBS),
                 "patterns", LocksPlugin.Patterns.of(List.of("CHEST"))).entrySet()) {
             Field field = LocksPlugin.class.getDeclaredField(entry.getKey());
             field.setAccessible(true);
             field.set(locks, entry.getValue());
         }
-        doReturn("VystormLocks").when(locks).getName();
-        doReturn(true).when(locks).isEnabled();
+        var host = mock(org.bukkit.plugin.java.JavaPlugin.class);
+        org.mockito.Mockito.when(host.getName()).thenReturn("VystormLocks");
+        org.mockito.Mockito.when(host.isEnabled()).thenReturn(true);
+        org.mockito.Mockito.doReturn(host).when(locks).host();
         doReturn("Owner").when(locks).name(any());
         doReturn(new YamlConfiguration()).when(locks).getConfig();
 
@@ -84,6 +86,62 @@ class LocksStagesTest {
         when(chest.getLocation()).thenReturn(new Location(null, 4, 64, -7));
         when(chest.getBlockData()).thenReturn(mock(BlockData.class));
         key = LocksPlugin.key(chest);
+    }
+
+    @Test void publicPlacementIsTemporaryAndDoesNotChangeTheServerSwitch() {
+        Player owner = player(OWNER);
+        locks.publicPlacement(owner);
+        locks.placed(placing(owner));
+        assertTrue(store.get(key).isEmpty());
+        locks.publicPlacement(owner);
+        locks.placed(placing(owner));
+        assertTrue(store.get(key).isPresent());
+        locks.placed(placing(owner));
+        verify(lang).send(owner, "auto-both");
+        verify(lang).component(owner, "placement-count", "count", 2);
+    }
+
+    @Test void adjacentSingleChestCannotBlockPlacementOrStealAutomaticProtection() throws Exception {
+        var data = mock(org.bukkit.block.data.type.Chest.class);
+        when(data.getFacing()).thenReturn(org.bukkit.block.BlockFace.NORTH);
+        when(data.getType()).thenReturn(org.bukkit.block.data.type.Chest.Type.SINGLE);
+        when(chest.getBlockData()).thenReturn(data);
+        Block neighbour = mock(Block.class);
+        when(neighbour.getType()).thenReturn(Material.CHEST);
+        when(neighbour.getBlockData()).thenReturn(data);
+        World world = chest.getWorld();
+        when(neighbour.getWorld()).thenReturn(world);
+        when(neighbour.getX()).thenReturn(5);
+        when(neighbour.getLocation()).thenReturn(new Location(null, 5, 64, -7));
+        when(chest.getRelative(org.bukkit.block.BlockFace.EAST)).thenReturn(neighbour);
+        store.put(LocksPlugin.key(neighbour), new LockStore.Lock(STRANGER, null, null));
+        var event = placing(player(OWNER));
+        locks.place(event);
+        assertFalse(event.isCancelled());
+        locks.placed(event);
+        assertEquals(OWNER, store.get(key).orElseThrow().owner());
+    }
+
+    @Test void reservedSiteRefusesAutomaticAndManualClaims() throws Exception {
+        store.reserve(List.of(key), true);
+        Player owner = player(OWNER);
+        locks.placed(placing(owner));
+        assertTrue(store.get(key).isEmpty());
+        assertEquals("reserved", locks.protect(owner, chest).key());
+    }
+
+    @Test void expiredPublicModeRestoresProtectionAndTellsThePlayer() throws Exception {
+        Player owner = player(OWNER);
+        Field field = LocksPlugin.class.getDeclaredField("publicUntil");
+        field.setAccessible(true);
+        field.set(locks, new java.util.HashMap<>(Map.of(OWNER, System.currentTimeMillis() - 10_000)));
+        try (var bukkit = org.mockito.Mockito.mockStatic(org.bukkit.Bukkit.class)) {
+            bukkit.when(() -> org.bukkit.Bukkit.getPlayer(OWNER)).thenReturn(owner);
+            locks.publicIndicators();
+        }
+        verify(lang).send(owner, "public-ended");
+        locks.placed(placing(owner));
+        assertEquals(OWNER, store.get(key).orElseThrow().owner());
     }
 
     private static Player player(UUID id) {
@@ -170,7 +228,7 @@ class LocksStagesTest {
         Player owner = player(OWNER);
         assertFalse(allowed.fire(placing(owner)).isCancelled());
         assertEquals(OWNER, store.get(key).orElseThrow().owner());
-        verify(lang).send(owner, "auto-protected");
+        verify(lang).send(owner, "auto-both");
 
         store.remove(key);
         EventStageTesting denied = EventStageTesting.detached();
@@ -179,6 +237,6 @@ class LocksStagesTest {
         Player other = player(STRANGER);
         assertTrue(denied.fire(placing(other)).isCancelled());
         assertTrue(store.get(key).isEmpty(), "a denied placement is not auto-protected");
-        verify(lang, never()).send(other, "auto-protected");
+        verify(lang, never()).send(other, "auto-both");
     }
 }

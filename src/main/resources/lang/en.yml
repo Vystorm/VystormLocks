@@ -1,16 +1,38 @@
+public-remaining: "Public placement · {seconds}s"
+auto-both: "Protected. Use /vlock to share by buddy or password."
+auto-password: "Protected. Use /vlock to set a password."
+repair-required: "Lock storage needs staff repair."
+reserved: "Reserved for public use."
+remembered: "Unlocked for {minutes} minutes."
+remember-setting: "Remember access (minutes, 0 = session): {minutes}"
+selected: "Selected locks: {count}. /vlock select"
+share-result: "Selected locks: {count}. {player}: {allowed}"
+transfer-title: "Transfer these locks?"
+hopper-output: "Hopper output {from} → {to}: {allowed} A public output or one with the same owner is allowed."
+store-status: "Locks: {count}. Save status: {state}"
+material-preview: "Saved locks outside this list: {count}. Unloaded or unknown: {unknown}."
+repair-part-preview: "Restore {count} locks from {part}."
+repair-preview: "Replace locks and buddies with locks.repaired.yml ({count} locks)."
+restore-title: "Restore reviewed locks?"
+placement-count: "Protected containers: {count}"
+public-placement: "Public placement for five minutes. /vlock public ends it early."
+public-ended: "Automatic protection resumed."
+shared-by: "Shared with you: {players}"
+unsaved: "Locks in memory have unsaved changes."
+area-inactive: "Lock saved. Area rules allow opening or breaking this container."
 auto-protected: "<gray>🔒 Protected. Only you and your chest buddies can open it. <dark_gray>(/vlock)"
 protected: "<green>🔒 This container is protected now."
 unprotected: "<yellow>🔓 Protection removed."
 already-yours: "<gray>This container is already protected by you."
 locked: "<red>🔒 Locked by <yellow>{owner}</yellow>."
-locked-password: "<red>🔒 Locked by <yellow>{owner}</yellow>. <gray>Know the password? /vlock unlock PASSWORD"
+locked-password: "<red>🔒 Locked by <yellow>{owner}</yellow>. <gray>Open /vlock and choose “Enter the password”."
 not-yours: "<red>This container belongs to <yellow>{owner}</yellow>."
 no-target: "<red>Look at a chest or another container (max. 6 blocks)."
-info-free: "<gray>This container is not protected. <dark_gray>/vlock on"
+info-free: "<gray>This container is not protected. <dark_gray>{command}"
 info: "<gold>🔒 Owner: <yellow>{owner}</yellow> <gray>· Password: {password} · Chest buddies: {buddies}"
 "yes": "yes"
 "no": "no"
-password-set: "<green>Password set. Others can open it with /vlock unlock PASSWORD until they log out."
+password-set: "<green>Password set. Others can open it with {command} until they log out."
 password-cleared: "<yellow>Password removed."
 password-length: "<red>Use 3–64 characters for the password."
 no-password: "<red>This container has no password."
@@ -24,11 +46,21 @@ buddy-added-you: "<green>{player} added you as a chest buddy: you can open their
 buddy-already: "<gray>{player} is already your chest buddy."
 buddy-removed: "<yellow>{player} is no longer your chest buddy."
 buddy-missing: "<red>{player} is not your chest buddy."
-buddy-none: "<gray>No chest buddies yet. /chestbuddy add NAME"
+buddy-none: "<gray>No chest buddies yet. {command}"
 buddy-list: "<gold>Chest buddies: <white>{players}"
 save-failed: "<red>Saving failed; see the server log."
 feature-off: "<red>This feature is switched off on this server."
 area-flag:
+  lock-explosions: "Explosion protection"
+  lock-explosions-desc: "Inherit the combined world protection setting unless overridden here."
+  lock-pistons: "Piston protection"
+  lock-pistons-desc: "Inherit the combined world protection setting unless overridden here."
+  lock-fire: "Fire protection"
+  lock-fire-desc: "Inherit the combined world protection setting unless overridden here."
+  lock-mobs: "Mob protection"
+  lock-mobs-desc: "Inherit the combined world protection setting unless overridden here."
+  lock-hoppers: "Hopper protection"
+  lock-hoppers-desc: "Inherit the combined world protection setting unless overridden here."
   container-locks: "Container locks"
   container-locks-desc: "Denying this flag lets players open or break locked containers and join chests to them."
   auto-lock: "Automatic locking"
@@ -36,10 +68,44 @@ area-flag:
   lock-world-protection: "Container protection from world effects"
   lock-world-protection-desc: "Denying this flag allows explosions, pistons, withers and fire to affect locked containers and hoppers to extract their items."
 commands:
+  vlockadmin:
+    description: "Staff lock tools"
+    sub:
+      status:
+        description: "Show lock storage status"
+      materials:
+        description: "Show matching blocks and lock counts"
+      review:
+        description: "Find unclaimed containers nearby"
+      assign:
+        description: "Assign this container to an owner"
+      reserve:
+        description: "Reserve or release this public site"
+      history:
+        description: "Search recent lock history"
+      find:
+        description: "Find containers by owner"
+      transfer:
+        description: "Transfer matching containers"
+      validate:
+        description: "Check locks.repaired.yml"
+      restore:
+        description: "Restore the reviewed database"
   vlock:
-    description: "Protect containers, set a password, unlock with a password"
+    description: "Open Locks to manage the selected container and chest buddies"
     aliases: []
     sub:
+      remember:
+        description: "Keep password access for a limited time"
+      select:
+        description: "Select or deselect this container"
+      grant:
+        description: "Grant access to selected containers"
+      revoke:
+        description: "Revoke access to selected containers"
+      public:
+        name: public
+        description: "Public placement for five minutes. /vlock public ends it early."
       info:
         name: info
         aliases: []
@@ -51,11 +117,11 @@ commands:
       "off":
         name: "off"
         aliases: []
-        description: "Remove your protection"
+        description: "Confirm removal of the lock and its password"
       password:
         name: password
         aliases: []
-        description: "Set a password (clear = remove it)"
+        description: "Open the password field, set a password, or use clear to remove it"
         args:
           password: PASSWORD
       unlock:
@@ -65,7 +131,7 @@ commands:
         args:
           password: PASSWORD
   chestbuddy:
-    description: "Friends who may open all your protected containers"
+    description: "Open buddy controls, grant access, or list chest buddies"
     aliases: []
     sub:
       add:
@@ -86,6 +152,7 @@ commands:
         description: "Your chest buddies"
 feature-needs: "<red>This needs “{name}” ({switch}), which is switched off on this server."
 switches:
+  listed-only: "Disable to keep saved locks active on materials removed from the list."
   locks: "The whole plugin: container protection"
   auto-protect: "Protect containers when they are placed"
   manual: "Protect and unprotect by hand with /vlock"
@@ -97,12 +164,13 @@ switches:
   withers: "Withers and mobs cannot break protected containers"
   fire: "Fire does not burn protected containers"
   rankings: "Ranking locks:containers for boards and placeholders (needs Vystorm Core 0.67.0)"
-  tutorial: "Tutorial in the main menu (needs a restart)"
+  tutorial: "Tutorial in the main menu"
 placeholder:
   buddies_count: "Chest buddies of the player"
   locks_count: "Containers the player protected"
   locks_total: "Protected blocks on the server"
 switch-names:
+  listed-only: "Enforce the material list"
   locks: "Container protection"
   auto-protect: "Automatic protection"
   manual: "Manual control"
@@ -130,7 +198,7 @@ menu:
   protect: "Protect it"
   unprotect: "Remove protection"
   unprotect-title: "Remove protection?"
-  unprotect-text: "Everyone will be able to open this container."
+  unprotect-text: "Remove the lock on {target}? Locking it again will not restore its password."
   password: "Set a password"
   password-hint: "3 to 64 characters. Others open it with the password until they log out."
   clear-password: "Remove the password"
@@ -151,7 +219,12 @@ menu:
   chest-title: "Locks"
   chest-buddy: "Click to remove {player}"
   chest-buddy-armed: "Click again to remove {player}"
-  chest-more: "{count} more: /chestbuddy list"
+  area-inactive: "Area rules allow opening or breaking locked containers here."
+  owner-only: "Owner: {owner}"
+  back: "Back to /vmenu"
+  previous: "Previous page"
+  next: "Next page"
+  unavailable: "Menu unavailable. {commands}"
   entry-add: "Add {player} as chest buddy"
   entry-add-lore: "{player} may open all your protected containers"
   entry-remove: "Remove {player} as chest buddy"

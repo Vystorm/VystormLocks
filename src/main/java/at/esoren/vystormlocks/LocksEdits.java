@@ -22,7 +22,7 @@ final class LocksEdits {
 
     /** Stage OBSERVE: the cells are written already, the event cannot be cancelled. */
     static void register(LocksPlugin plugin, EventStages stages) {
-        stages.handle(plugin, BlocksEditedEvent.class, EventStage.OBSERVE, event -> plugin.edited(adapt(event.chunk())));
+        stages.handle(plugin.host(), BlocksEditedEvent.class, EventStage.OBSERVE, event -> plugin.edited(adapt(event.chunk())));
     }
 
     static CellEdit adapt(EditedChunk chunk) {

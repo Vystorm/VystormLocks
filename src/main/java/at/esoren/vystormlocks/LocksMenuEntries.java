@@ -15,9 +15,19 @@ import org.bukkit.inventory.ItemStack;
 final class LocksMenuEntries {
     private LocksMenuEntries() {}
 
+    static void confirmAdd(LocksPlugin plugin, API core, Lang lang, org.bukkit.entity.Player viewer, org.bukkit.entity.Player target) {
+        String name = target.getName();
+        var id = target.getUniqueId();
+        core.dialogs().confirm(plugin.host(), viewer, lang.plain(viewer, "menu.entry-add", "player", name),
+                lang.plain(viewer, "menu.entry-add-lore", "player", name),
+                () -> {
+                    if (viewer.hasPermission(LocksPlugin.USE)) plugin.send(viewer, plugin.addBuddy(viewer, id, name));
+                }, () -> {}, p -> p.isOnline() && p.hasPermission(LocksPlugin.USE) && plugin.buddies());
+    }
+
     static void register(LocksPlugin plugin, API core, Lang lang) {
         var platform = core.compat().platform();
-        core.gui().playerMenu().register(plugin, PlayerMenuEntry.builder("chest-buddy")
+        core.gui().playerMenu().register(plugin.host(), PlayerMenuEntry.builder("chest-buddy")
                 .priority(60)
                 .visibleWhen((viewer, target) -> plugin.buddies() && viewer.hasPermission(LocksPlugin.USE) && !viewer.equals(target))
                 .icon((viewer, target) -> {
@@ -33,9 +43,15 @@ final class LocksMenuEntries {
                 })
                 .onClick((viewer, target, click) -> {
                     boolean buddy = plugin.buddiesOf(viewer).contains(target.getUniqueId());
-                    plugin.send(viewer, buddy ? plugin.removeBuddy(viewer, target.getUniqueId(), target.getName())
-                            : plugin.addBuddy(viewer, target.getUniqueId(), target.getName()));
-                    return PlayerMenu.Result.REFRESH;
+                    if (buddy) {
+                        plugin.send(viewer, plugin.removeBuddy(viewer, target.getUniqueId(), target.getName()));
+                        return PlayerMenu.Result.REFRESH;
+                    }
+                    org.bukkit.Bukkit.getScheduler().runTask(plugin.host(), () -> {
+                        if (viewer.isOnline() && viewer.hasPermission(LocksPlugin.USE))
+                            confirmAdd(plugin, core, lang, viewer, target);
+                    });
+                    return PlayerMenu.Result.CLOSE;
                 })
                 .build());
     }

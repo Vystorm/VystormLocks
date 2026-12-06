@@ -71,33 +71,40 @@ class LocksProtectionStagesTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        store = new LockStore(dir.resolve("locks.yml"), AtomicFilesInterface.DEFAULT);
+        store = new LockStore(dir.resolve("locks.yml"), AtomicFilesInterface.DEFAULT::write);
         lang = mock(Lang.class);
-        locks = mock(LocksPlugin.class, CALLS_REAL_METHODS);
+        locks = mock(LocksPlugin.class, org.mockito.Mockito.withSettings().useConstructor((Object) null).defaultAnswer(CALLS_REAL_METHODS));
         for (var entry : Map.of("flags", flags, "store", store, "lang", lang, "core", mock(API.class, RETURNS_DEEP_STUBS),
-                "patterns", LocksPlugin.Patterns.of(List.of("CHEST")), "unlocked", new java.util.HashMap<UUID, java.util.Set<String>>()).entrySet()) {
+                "patterns", LocksPlugin.Patterns.of(List.of("CHEST", "CHISELED_BOOKSHELF")), "unlocked", new java.util.HashMap<UUID, Map<String, LockStore.Lock>>()).entrySet()) {
             Field field = LocksPlugin.class.getDeclaredField(entry.getKey());
             field.setAccessible(true);
             field.set(locks, entry.getValue());
         }
-        doReturn("VystormLocks").when(locks).getName();
-        doReturn(true).when(locks).isEnabled();
+        var host = mock(org.bukkit.plugin.java.JavaPlugin.class);
+        org.mockito.Mockito.when(host.getName()).thenReturn("VystormLocks");
+        org.mockito.Mockito.when(host.isEnabled()).thenReturn(true);
+        org.mockito.Mockito.doReturn(host).when(locks).host();
         doReturn("Owner").when(locks).name(any());
         doReturn(new YamlConfiguration()).when(locks).getConfig();
         when(world.getUID()).thenReturn(UUID.randomUUID());
         chest = block(Material.CHEST, 4);
         store.put(LocksPlugin.key(chest), new LockStore.Lock(OWNER, null, null));
+        org.mockito.Mockito.doNothing().when(locks).afterWorldChange(any());
         stages = EventStageTesting.detached();
     }
 
     private Block block(Material type, int x) {
+        return block(type, x, 64, -7);
+    }
+
+    private Block block(Material type, int x, int y, int z) {
         Block block = mock(Block.class);
         when(block.getType()).thenReturn(type);
         when(block.getWorld()).thenReturn(world);
         when(block.getX()).thenReturn(x);
-        when(block.getY()).thenReturn(64);
-        when(block.getZ()).thenReturn(-7);
-        when(block.getLocation()).thenReturn(new Location(null, x, 64, -7));
+        when(block.getY()).thenReturn(y);
+        when(block.getZ()).thenReturn(z);
+        when(block.getLocation()).thenReturn(new Location(null, x, y, z));
         when(block.getBlockData()).thenReturn(mock(BlockData.class));
         return block;
     }
@@ -132,6 +139,113 @@ class LocksProtectionStagesTest {
     }
 
     @Test
+    void legacyLocksSuppliedAfterEmptyFirstBootProtectTheProofBlocks() throws Exception {
+        Path file = dir.resolve("proof/locks.yml");
+        java.nio.file.Files.createDirectories(file.getParent());
+        SplitLockStore.open(file, LiteMode::save, null).close();
+        StringBuilder yaml = new StringBuilder("locks:\n");
+        for (int z : List.of(600, 630)) {
+            for (int x : List.of(600, 610, 620, 630, 640)) {
+                yaml.append("  ").append(world.getUID()).append('|').append(x)
+                        .append(x == 640 ? "|-59|" : "|-60|").append(z)
+                        .append(":\n    owner: ").append(OWNER).append('\n');
+            }
+        }
+        java.nio.file.Files.writeString(file, yaml.append("buddies: {}\n"));
+        Field field = LocksPlugin.class.getDeclaredField("store");
+        field.setAccessible(true);
+        field.set(locks, SplitLockStore.open(file, LiteMode::save, null));
+        locks.handleProtectionEvents(stages.stages());
+
+        Block tntChest = block(Material.CHEST, 600, -60, 600), tntControl = block(Material.CHEST, 600, -60, 604);
+        var tnt = new EntityExplodeEvent(mock(org.bukkit.entity.TNTPrimed.class), tntChest.getLocation(),
+                new ArrayList<>(List.of(tntChest, tntControl)), 1f, ExplosionResult.DESTROY);
+        assertEquals(List.of(tntControl), stages.fire(tnt).blockList());
+        Block blastChest = block(Material.CHEST, 610, -60, 600), blastControl = block(Material.CHEST, 610, -60, 604);
+        var blast = new BlockExplodeEvent(blastControl, mock(org.bukkit.block.BlockState.class),
+                new ArrayList<>(List.of(blastChest, blastControl)), 1f, ExplosionResult.DESTROY);
+        assertEquals(List.of(blastControl), stages.fire(blast).blockList());
+        for (int z : List.of(600, 604)) {
+            boolean locked = z == 600;
+            Block shelf = block(Material.CHISELED_BOOKSHELF, 620, -60, z);
+            assertEquals(locked, stages.fire(new BlockBurnEvent(shelf, block(Material.FIRE, 621))).isCancelled());
+            Block witherChest = block(Material.CHEST, 630, -60, z);
+            assertEquals(locked, stages.fire(new EntityChangeBlockEvent(mock(org.bukkit.entity.Wither.class),
+                    witherChest, mock(BlockData.class))).isCancelled());
+            Block source = block(Material.CHEST, 640, -59, z), hopper = block(Material.HOPPER, 640, -60, z);
+            assertEquals(locked, stages.fire(new InventoryMoveItemEvent(inventoryAt(source), mock(ItemStack.class),
+                    inventoryAt(hopper), false)).isCancelled());
+        }
+    }
+
+    @Test
+    void tabDamagedMigrationLetsPlayerProtectChestAndExplosionDestroyControl() throws Exception {
+        Path file = dir.resolve("proof/locks.yml");
+        java.nio.file.Files.createDirectories(file.getParent());
+        String original = "locks:\n  00000000-0000-0000-0000-000000000000|100|-60|100:\n"
+                + "    owner: 00000000-0000-0000-0000-0000000000aa\n\tproof-broken: tab-indented line\nbuddies: {}\n";
+        java.nio.file.Files.writeString(file, original);
+        LockStore migrated = SplitLockStore.open(file, AtomicFilesInterface.DEFAULT::write, null);
+        Field field = LocksPlugin.class.getDeclaredField("store");
+        field.setAccessible(true);
+        field.set(locks, migrated);
+        assertTrue(locks.protect(player(OWNER), chest).ok());
+        Block control = block(Material.CHEST, 7);
+        locks.handleProtectionEvents(stages.stages());
+        EntityExplodeEvent event = stages.fire(new EntityExplodeEvent(mock(Entity.class), new Location(null, 0, 64, 0),
+                new ArrayList<>(List.of(chest, control)), 1f, ExplosionResult.DESTROY));
+        assertEquals(List.of(control), event.blockList());
+        assertEquals(original, java.nio.file.Files.readString(file));
+    }
+
+    @Test
+    void damagedRegionProtectsBothHalvesAcrossBoundaryAndLeavesControlAlone() throws Exception {
+        Path file = dir.resolve("split/locks.yml");
+        Block damaged = block(Material.CHEST, -1), joined = block(Material.CHEST, 0), control = block(Material.CHEST, 1);
+        SplitLockStore.open(file, LiteMode::save, null).put(LocksPlugin.key(damaged), new LockStore.Lock(OWNER, null, null));
+        Path part = file.resolveSibling("parts").resolve(world.getUID().toString()).resolve("r.-1.-1.yml");
+        java.nio.file.Files.writeString(part, "[");
+        java.nio.file.Files.delete(Path.of(part + ".last-good"));
+        Field field = LocksPlugin.class.getDeclaredField("store");
+        field.setAccessible(true);
+        field.set(locks, SplitLockStore.open(file, LiteMode::save, null));
+
+        var joinedState = mock(org.bukkit.block.Chest.class);
+        var partnerState = mock(org.bukkit.block.Chest.class);
+        var inventory = mock(Inventory.class);
+        var pair = mock(org.bukkit.block.DoubleChest.class);
+        Field core = LocksPlugin.class.getDeclaredField("core");
+        core.setAccessible(true);
+        when(((API) core.get(locks)).compat().platform().getState(joined, false)).thenReturn(joinedState);
+        when(joinedState.getInventory()).thenReturn(inventory);
+        when(inventory.getHolder()).thenReturn(pair);
+        when(pair.getLeftSide()).thenReturn(partnerState);
+        Location partnerLocation = damaged.getLocation();
+        when(partnerState.getLocation()).thenReturn(partnerLocation);
+        when(partnerState.getBlock()).thenReturn(damaged);
+
+        Player stranger = player(STRANGER);
+        var open = new PlayerInteractEvent(stranger, Action.RIGHT_CLICK_BLOCK, null, joined, BlockFace.UP);
+        locks.interact(open);
+        assertTrue(open.isCancelled());
+        var breaking = new org.bukkit.event.block.BlockBreakEvent(joined, stranger);
+        locks.breaking(breaking);
+        assertTrue(breaking.isCancelled());
+        var place = mock(org.bukkit.event.block.BlockPlaceEvent.class);
+        when(place.getBlockPlaced()).thenReturn(joined);
+        when(place.getPlayer()).thenReturn(stranger);
+        locks.place(place);
+        verify(place).setCancelled(true);
+        var hopper = new InventoryMoveItemEvent(inventoryAt(control), mock(ItemStack.class), inventoryAt(joined), true);
+        locks.hopper(hopper);
+        assertTrue(hopper.isCancelled());
+        var blast = new EntityExplodeEvent(mock(Entity.class), new Location(null, 0, 64, 0),
+                new ArrayList<>(List.of(damaged, joined, control)), 1f, ExplosionResult.DESTROY);
+        locks.entityExplode(blast);
+        assertEquals(List.of(control), blast.blockList());
+    }
+
+    @Test
     void explosionChecksWorldProtectionAtEachLockedContainer() throws Exception {
         Block exposed = block(Material.CHEST, 12);
         store.put(LocksPlugin.key(exposed), new LockStore.Lock(OWNER, null, null));
@@ -153,6 +267,7 @@ class LocksProtectionStagesTest {
 
         assertTrue(event.isCancelled());
         assertEquals(List.of(), calls);
+        assertTrue(stages.fire(opening(stranger)).isCancelled());
         verify(lang).send(stranger, "locked", "owner", "Owner");
     }
 
@@ -237,6 +352,78 @@ class LocksProtectionStagesTest {
                 new ArrayList<>(List.of(chest)), 1f, ExplosionResult.DESTROY));
 
         assertEquals(List.of(chest), event.blockList());
+    }
+
+    @Test void sneakPlacementKeepsTheOriginalHeldItemDecision() {
+        var player = player(STRANGER);
+        when(player.isSneaking()).thenReturn(true);
+        var event = mock(PlayerInteractEvent.class);
+        when(event.getPlayer()).thenReturn(player);
+        when(event.getAction()).thenReturn(Action.RIGHT_CLICK_BLOCK);
+        when(event.getClickedBlock()).thenReturn(chest);
+        var item = mock(ItemStack.class);
+        var material = mock(Material.class);
+        when(material.isBlock()).thenReturn(true);
+        when(item.getType()).thenReturn(material);
+        when(event.getItem()).thenReturn(item);
+        locks.interact(event);
+        verify(event).setUseInteractedBlock(Event.Result.DENY);
+        verify(event, never()).setUseItemInHand(any());
+        verify(event, never()).setCancelled(true);
+    }
+
+    @Test void staffBypassHistoryIncludesActorAndLocation() throws Exception {
+        Player operator = player(STRANGER);
+        when(operator.hasPermission(LocksPlugin.BYPASS)).thenReturn(true);
+        locks.interact(opening(operator));
+        var rows = store.history.find("bypass-open");
+        assertEquals(1, rows.size());
+        assertTrue(rows.getFirst().contains(STRANGER.toString()));
+        assertTrue(rows.getFirst().contains(LocksPlugin.key(chest)));
+    }
+
+    @Test void openViewClosesAfterBuddyRemovalUnlessAnotherGrantStillApplies() throws Exception {
+        Player player = mock(Player.class, RETURNS_DEEP_STUBS);
+        when(player.getUniqueId()).thenReturn(STRANGER);
+        var container = mock(org.bukkit.block.Chest.class);
+        when(container.getBlock()).thenReturn(chest);
+        when(player.getOpenInventory().getTopInventory().getHolder()).thenReturn(container);
+        store.addBuddy(OWNER, STRANGER);
+        locks.recheckViewer(player);
+        verify(player, never()).closeInventory();
+        store.removeBuddy(OWNER, STRANGER);
+        locks.recheckViewer(player);
+        verify(player).closeInventory();
+    }
+
+    @Test void hopperCanPushOnlyIntoItsConfiguredPublicOutput() throws Exception {
+        Block hopper = block(Material.HOPPER, 13);
+        doReturn(true).when(locks).protectable(hopper);
+        store.put(LocksPlugin.key(hopper), new LockStore.Lock(OWNER, null, null));
+        Block output = block(Material.CHEST, 14);
+        var facing = mock(org.bukkit.block.data.Directional.class);
+        when(facing.getFacing()).thenReturn(BlockFace.EAST);
+        when(hopper.getBlockData()).thenReturn(facing);
+        when(hopper.getRelative(BlockFace.EAST)).thenReturn(output);
+        Inventory source = inventoryAt(hopper), destination = inventoryAt(output);
+        var push = new InventoryMoveItemEvent(source, mock(ItemStack.class), destination, true);
+        locks.hopper(push);
+        assertFalse(push.isCancelled());
+        var pull = new InventoryMoveItemEvent(source, mock(ItemStack.class), destination, false);
+        locks.hopper(pull);
+        assertTrue(pull.isCancelled());
+    }
+
+    @Test void observedDamageRemovesOnlyAStillMatchingDestroyedLock() {
+        var task = org.mockito.ArgumentCaptor.forClass(Runnable.class);
+        locks.observeDamage(List.of(chest));
+        verify(locks).afterWorldChange(task.capture());
+        when(world.isChunkLoaded(0, -1)).thenReturn(true);
+        task.getValue().run();
+        assertTrue(store.get(LocksPlugin.key(chest)).isPresent());
+        when(chest.getType()).thenReturn(Material.AIR);
+        task.getValue().run();
+        assertTrue(store.get(LocksPlugin.key(chest)).isEmpty());
     }
 
     private Inventory inventoryAt(Block block) {

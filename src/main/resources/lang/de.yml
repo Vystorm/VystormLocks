@@ -1,16 +1,38 @@
+public-remaining: "Öffentliches Bauen · {seconds} s"
+auto-both: "Geschützt. In /vlock kannst du Freunde oder ein Passwort festlegen."
+auto-password: "Geschützt. In /vlock kannst du ein Passwort festlegen."
+repair-required: "Die Schlossdaten müssen vom Team repariert werden."
+reserved: "Für öffentliche Nutzung reserviert."
+remembered: "Für {minutes} Minuten entsperrt."
+remember-setting: "Zugriff merken (Minuten, 0 = Sitzung): {minutes}"
+selected: "Ausgewählte Schlösser: {count}. /vlock select"
+share-result: "Ausgewählte Schlösser: {count}. {player}: {allowed}"
+transfer-title: "Diese Schlösser übertragen?"
+hopper-output: "Trichterausgabe {from} → {to}: {allowed} Öffentliche Ausgaben und Ausgaben desselben Besitzers sind erlaubt."
+store-status: "Schlösser: {count}. Speicherstatus: {state}"
+material-preview: "Schlösser außerhalb der Liste: {count}. Ungeladen oder unbekannt: {unknown}."
+repair-part-preview: "{count} Schlösser aus {part} wiederherstellen."
+repair-preview: "Schlösser und Freunde durch locks.repaired.yml ersetzen ({count} Schlösser)."
+restore-title: "Geprüfte Schlösser wiederherstellen?"
+placement-count: "Geschützte Behälter: {count}"
+public-placement: "Öffentliches Bauen für fünf Minuten. /vlock public beendet es vorzeitig."
+public-ended: "Automatischer Schutz wieder aktiv."
+shared-by: "Für dich freigegeben: {players}"
+unsaved: "Änderungen an Schlössern sind noch nicht gespeichert."
+area-inactive: "Schloss gespeichert. Die Gebietsregeln erlauben das Öffnen oder Abbauen dieses Behälters."
 auto-protected: "<gray>🔒 Geschützt. Nur du und deine Kisten-Buddies können sie öffnen. <dark_gray>(/vlock)"
 protected: "<green>🔒 Dieser Behälter ist jetzt geschützt."
 unprotected: "<yellow>🔓 Schutz entfernt."
 already-yours: "<gray>Dieser Behälter ist schon von dir geschützt."
 locked: "<red>🔒 Gesperrt von <yellow>{owner}</yellow>."
-locked-password: "<red>🔒 Gesperrt von <yellow>{owner}</yellow>. <gray>Passwort bekannt? /vlock unlock PASSWORT"
+locked-password: "<red>🔒 Gesperrt von <yellow>{owner}</yellow>. <gray>Öffne /vlock und wähle „Passwort eingeben“."
 not-yours: "<red>Dieser Behälter gehört <yellow>{owner}</yellow>."
 no-target: "<red>Schau auf eine Kiste oder einen anderen Behälter (max. 6 Blöcke)."
-info-free: "<gray>Dieser Behälter ist nicht geschützt. <dark_gray>/vlock on"
+info-free: "<gray>Dieser Behälter ist nicht geschützt. <dark_gray>{command}"
 info: "<gold>🔒 Besitzer: <yellow>{owner}</yellow> <gray>· Passwort: {password} · Kisten-Buddies: {buddies}"
 "yes": "ja"
 "no": "nein"
-password-set: "<green>Passwort gesetzt. Andere öffnen mit /vlock unlock PASSWORT, bis sie sich ausloggen."
+password-set: "<green>Passwort gesetzt. Andere öffnen mit {command}, bis sie sich ausloggen."
 password-cleared: "<yellow>Passwort entfernt."
 password-length: "<red>Das Passwort braucht 3–64 Zeichen."
 no-password: "<red>Dieser Behälter hat kein Passwort."
@@ -24,11 +46,21 @@ buddy-added-you: "<green>{player} hat dich als Kisten-Buddy hinzugefügt: Du kan
 buddy-already: "<gray>{player} ist schon dein Kisten-Buddy."
 buddy-removed: "<yellow>{player} ist nicht mehr dein Kisten-Buddy."
 buddy-missing: "<red>{player} ist nicht dein Kisten-Buddy."
-buddy-none: "<gray>Noch keine Kisten-Buddies. /chestbuddy add NAME"
+buddy-none: "<gray>Noch keine Kisten-Buddies. {command}"
 buddy-list: "<gold>Kisten-Buddies: <white>{players}"
 save-failed: "<red>Speichern fehlgeschlagen; siehe Server-Log."
 feature-off: "<red>Diese Funktion ist auf diesem Server ausgeschaltet."
 area-flag:
+  lock-explosions: "Explosionsschutz"
+  lock-explosions-desc: "Ohne eigene Einstellung gilt der gemeinsame Umgebungsschutz."
+  lock-pistons: "Kolbenschutz"
+  lock-pistons-desc: "Ohne eigene Einstellung gilt der gemeinsame Umgebungsschutz."
+  lock-fire: "Feuerschutz"
+  lock-fire-desc: "Ohne eigene Einstellung gilt der gemeinsame Umgebungsschutz."
+  lock-mobs: "Schutz vor Kreaturen"
+  lock-mobs-desc: "Ohne eigene Einstellung gilt der gemeinsame Umgebungsschutz."
+  lock-hoppers: "Trichterschutz"
+  lock-hoppers-desc: "Ohne eigene Einstellung gilt der gemeinsame Umgebungsschutz."
   container-locks: "Behältersperren"
   container-locks-desc: "Bei verweigerter Freigabe können Spieler gesperrte Behälter öffnen oder abbauen und Truhen mit ihnen verbinden."
   auto-lock: "Automatische Sperre"
@@ -36,10 +68,44 @@ area-flag:
   lock-world-protection: "Behälterschutz vor Umwelteinflüssen"
   lock-world-protection-desc: "Bei verweigerter Freigabe können Explosionen, Kolben, Wither und Feuer auf gesperrte Behälter einwirken und Trichter Gegenstände entnehmen."
 commands:
+  vlockadmin:
+    description: "Schlossverwaltung"
+    sub:
+      status:
+        description: "Speicherstatus der Schlösser anzeigen"
+      materials:
+        description: "Passende Blöcke und Schlossanzahl anzeigen"
+      review:
+        description: "Unbeanspruchte Behälter in der Nähe finden"
+      assign:
+        description: "Diesen Behälter einem Besitzer zuweisen"
+      reserve:
+        description: "Öffentlichen Standort reservieren oder freigeben"
+      history:
+        description: "Letzte Schlossänderungen durchsuchen"
+      find:
+        description: "Behälter eines Besitzers finden"
+      transfer:
+        description: "Ausgewählte Behälter übertragen"
+      validate:
+        description: "locks.repaired.yml prüfen"
+      restore:
+        description: "Geprüfte Daten wiederherstellen"
   vlock:
-    description: "Behälter schützen, Passwort setzen, mit Passwort öffnen"
+    description: "Schlösser öffnen und Behälter sowie Kistenfreunde verwalten"
     aliases: []
     sub:
+      remember:
+        description: "Passwortzugriff für begrenzte Zeit merken"
+      select:
+        description: "Diesen Behälter aus- oder abwählen"
+      grant:
+        description: "Zugriff auf ausgewählte Behälter gewähren"
+      revoke:
+        description: "Zugriff auf ausgewählte Behälter entziehen"
+      public:
+        name: public
+        description: "Öffentliches Bauen für fünf Minuten. /vlock public beendet es vorzeitig."
       info:
         name: info
         aliases: []
@@ -51,11 +117,11 @@ commands:
       "off":
         name: "aus"
         aliases: []
-        description: "Deinen Schutz entfernen"
+        description: "Entfernen von Schloss und Passwort bestätigen"
       password:
         name: passwort
         aliases: []
-        description: "Passwort setzen (clear = entfernen)"
+        description: "Passwortfeld öffnen, Passwort setzen oder mit clear entfernen"
         args:
           password: PASSWORT
       unlock:
@@ -65,7 +131,7 @@ commands:
         args:
           password: PASSWORT
   chestbuddy:
-    description: "Freunde, die alle deine geschützten Behälter öffnen dürfen"
+    description: "Kistenfreunde verwalten, Zugriff gewähren oder Freunde auflisten"
     aliases: []
     sub:
       add:
@@ -86,6 +152,7 @@ commands:
         description: "Deine Kisten-Buddies"
 feature-needs: "<red>Dafür braucht es „{name}“ ({switch}), das auf diesem Server ausgeschaltet ist."
 switches:
+  listed-only: "Ausschalten, um bestehende Schlösser auf entfernten Materialien zu behalten."
   locks: "Das ganze Plugin: Schutz von Behältern"
   auto-protect: "Behälter beim Setzen schützen"
   manual: "Mit /vlock von Hand schützen und freigeben"
@@ -97,12 +164,13 @@ switches:
   withers: "Wither und Mobs zerstören geschützte Behälter nicht"
   fire: "Feuer verbrennt geschützte Behälter nicht"
   rankings: "Rangliste locks:containers für Tafeln und Platzhalter (braucht Vystorm Core 0.67.0)"
-  tutorial: "Tutorial im Hauptmenü (braucht einen Neustart)"
+  tutorial: "Tutorial im Hauptmenü"
 placeholder:
   buddies_count: "Kistenfreunde des Spielers"
   locks_count: "Behälter, die der Spieler geschützt hat"
   locks_total: "Geschützte Blöcke auf dem Server"
 switch-names:
+  listed-only: "Materialliste durchsetzen"
   locks: "Behälterschutz"
   auto-protect: "Automatischer Schutz"
   manual: "Schutz von Hand"
@@ -130,7 +198,7 @@ menu:
   protect: "Schützen"
   unprotect: "Schutz entfernen"
   unprotect-title: "Schutz entfernen?"
-  unprotect-text: "Dann kann jeder diesen Behälter öffnen."
+  unprotect-text: "Schutz von {target} entfernen? Erneutes Sperren stellt das Passwort nicht wieder her."
   password: "Passwort setzen"
   password-hint: "3 bis 64 Zeichen. Andere öffnen ihn mit dem Passwort, bis sie sich abmelden."
   clear-password: "Passwort entfernen"
@@ -151,7 +219,12 @@ menu:
   chest-title: "Schlösser"
   chest-buddy: "Klicken, um {player} zu entfernen"
   chest-buddy-armed: "Nochmal klicken, um {player} zu entfernen"
-  chest-more: "{count} weitere: /chestbuddy list"
+  area-inactive: "Die Gebietsregeln erlauben hier das Öffnen oder Abbauen gesperrter Behälter."
+  owner-only: "Besitzer: {owner}"
+  back: "Zurück zu /vmenu"
+  previous: "Vorherige Seite"
+  next: "Nächste Seite"
+  unavailable: "Menü nicht verfügbar. {commands}"
   entry-add: "{player} als Kistenfreund hinzufügen"
   entry-add-lore: "{player} darf alle deine geschützten Behälter öffnen"
   entry-remove: "{player} als Kistenfreund entfernen"

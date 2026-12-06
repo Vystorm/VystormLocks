@@ -1,16 +1,38 @@
+public-remaining: "公共放置 · 剩余 {seconds} 秒"
+auto-both: "已保护。使用 /vlock 添加好友或设置密码。"
+auto-password: "已保护。使用 /vlock 设置密码。"
+repair-required: "锁数据需要管理员修复。"
+reserved: "已保留为公共容器。"
+remembered: "已解锁 {minutes} 分钟。"
+remember-setting: "记住访问权限的分钟数（0 表示本次登录）：{minutes}"
+selected: "已选中的锁：{count}。/vlock select"
+share-result: "已选中的锁：{count}。{player}：{allowed}"
+transfer-title: "转让这些锁？"
+hopper-output: "漏斗输出 {from} → {to}: {allowed} 允许输出到公共容器或同一所有者的容器。"
+store-status: "锁数：{count}。保存状态：{state}"
+material-preview: "列表之外的锁：{count}。未加载或未知：{unknown}。"
+repair-part-preview: "从 {part} 恢复 {count} 把锁。"
+repair-preview: "使用 locks.repaired.yml 替换锁和好友（{count} 把锁）。"
+restore-title: "恢复已验证的锁？"
+placement-count: "已保护的容器：{count}"
+public-placement: "五分钟内放置公共容器。再次输入 /vlock public 可提前结束。"
+public-ended: "已恢复自动保护。"
+shared-by: "与你共享的玩家：{players}"
+unsaved: "锁的更改尚未保存。"
+area-inactive: "已保存容器锁。本区域的规则允许打开或破坏此容器。"
 auto-protected: "<gray>🔒 已保护。只有你和你的箱子好友可以打开。<dark_gray>(/vlock)"
 protected: "<green>🔒 这个容器现在已受保护。"
 unprotected: "<yellow>🔓 已移除保护。"
 already-yours: "<gray>这个容器已经由你保护。"
 locked: "<red>🔒 已被 <yellow>{owner}</yellow> 锁定。"
-locked-password: "<red>🔒 已被 <yellow>{owner}</yellow> 锁定。<gray>知道密码？/vlock unlock 密码"
+locked-password: "<red>🔒 已被 <yellow>{owner}</yellow> 锁定。<gray>打开 /vlock，选择“输入密码”。"
 not-yours: "<red>这个容器属于 <yellow>{owner}</yellow>。"
 no-target: "<red>请看向一个箱子或其他容器（最多 6 格）。"
-info-free: "<gray>这个容器未受保护。<dark_gray>/vlock on"
+info-free: "<gray>这个容器未受保护。<dark_gray>{command}"
 info: "<gold>🔒 主人：<yellow>{owner}</yellow> <gray>· 密码：{password} · 箱子好友：{buddies}"
 "yes": "是"
 "no": "否"
-password-set: "<green>已设置密码。其他人可用 /vlock unlock 密码 打开，直到退出游戏。"
+password-set: "<green>已设置密码。其他人可用 {command} 打开，直到退出游戏。"
 password-cleared: "<yellow>已移除密码。"
 password-length: "<red>密码长度需为 3–64 个字符。"
 no-password: "<red>这个容器没有密码。"
@@ -24,11 +46,21 @@ buddy-added-you: "<green>{player} 把你加为箱子好友：你可以打开他�
 buddy-already: "<gray>{player} 已经是你的箱子好友。"
 buddy-removed: "<yellow>{player} 不再是你的箱子好友。"
 buddy-missing: "<red>{player} 不是你的箱子好友。"
-buddy-none: "<gray>还没有箱子好友。/chestbuddy add 名字"
+buddy-none: "<gray>还没有箱子好友。{command}"
 buddy-list: "<gold>箱子好友：<white>{players}"
 save-failed: "<red>保存失败；请查看服务器日志。"
 feature-off: "<red>此功能在本服务器已关闭。"
 area-flag:
+  lock-explosions: "爆炸保护"
+  lock-explosions-desc: "未单独设置时沿用综合环境保护设置。"
+  lock-pistons: "活塞保护"
+  lock-pistons-desc: "未单独设置时沿用综合环境保护设置。"
+  lock-fire: "火焰保护"
+  lock-fire-desc: "未单独设置时沿用综合环境保护设置。"
+  lock-mobs: "生物保护"
+  lock-mobs-desc: "未单独设置时沿用综合环境保护设置。"
+  lock-hoppers: "漏斗保护"
+  lock-hoppers-desc: "未单独设置时沿用综合环境保护设置。"
   container-locks: "容器锁"
   container-locks-desc: "禁用后，玩家可以打开或破坏上锁的容器，也可以将箱子与上锁的箱子相连。"
   auto-lock: "自动上锁"
@@ -36,10 +68,44 @@ area-flag:
   lock-world-protection: "容器环境保护"
   lock-world-protection-desc: "禁用后，爆炸、活塞、凋灵和火焰可以影响上锁的容器，漏斗也可以从中抽取物品。"
 commands:
+  vlockadmin:
+    description: "锁管理工具"
+    sub:
+      status:
+        description: "查看锁数据的存储状态"
+      materials:
+        description: "预览匹配的方块和锁数"
+      review:
+        description: "查找附近未认领的容器"
+      assign:
+        description: "指定此容器的所有者"
+      reserve:
+        description: "设置或取消公共容器保留位置"
+      history:
+        description: "查询最近的锁记录"
+      find:
+        description: "按所有者查找容器"
+      transfer:
+        description: "转让选中的容器"
+      validate:
+        description: "验证 locks.repaired.yml"
+      restore:
+        description: "恢复已验证的数据"
   vlock:
-    description: "保护容器、设置密码、用密码打开"
+    description: "打开锁菜单，管理选中的容器和好友"
     aliases: []
     sub:
+      remember:
+        description: "限时记住密码访问权限"
+      select:
+        description: "选中或取消选中此容器"
+      grant:
+        description: "授权访问选中的容器"
+      revoke:
+        description: "撤销选中容器的访问权限"
+      public:
+        name: public
+        description: "五分钟内放置公共容器。再次输入 /vlock public 可提前结束。"
       info:
         name: info
         aliases: []
@@ -51,11 +117,11 @@ commands:
       "off":
         name: "off"
         aliases: []
-        description: "移除你的保护"
+        description: "确认移除容器锁及其密码"
       password:
         name: password
         aliases: []
-        description: "设置密码（clear = 移除）"
+        description: "打开密码输入框、设置密码或用 clear 移除密码"
         args:
           password: 密码
       unlock:
@@ -65,7 +131,7 @@ commands:
         args:
           password: 密码
   chestbuddy:
-    description: "可以打开你所有受保护容器的好友"
+    description: "打开好友管理菜单、授予访问权限或查看好友列表"
     aliases: []
     sub:
       add:
@@ -86,6 +152,7 @@ commands:
         description: "你的箱子好友"
 feature-needs: "<red>这需要 “{name}”（{switch}），但它已在本服务器上关闭。"
 switches:
+  listed-only: "关闭后，已从列表移除的材料仍受现有锁保护。"
   locks: "整个插件：容器保护"
   auto-protect: "放置时自动保护容器"
   manual: "用 /vlock 手动保护和取消保护"
@@ -97,12 +164,13 @@ switches:
   withers: "凋灵和生物不能破坏受保护的容器"
   fire: "火不会烧毁受保护的容器"
   rankings: "用于看板和占位符的排行榜 locks:containers（需要 Vystorm Core 0.67.0）"
-  tutorial: "主菜单中的教程（需要重启）"
+  tutorial: "主菜单中的教程"
 placeholder:
   buddies_count: "玩家的箱子好友数"
   locks_count: "玩家保护的容器数"
   locks_total: "服务器上受保护的方块数"
 switch-names:
+  listed-only: "按材料列表保护"
   locks: "容器保护"
   auto-protect: "自动保护"
   manual: "手动控制"
@@ -130,7 +198,7 @@ menu:
   protect: "保护它"
   unprotect: "移除保护"
   unprotect-title: "移除保护？"
-  unprotect-text: "所有人都将能打开这个容器。"
+  unprotect-text: "移除 {target} 的锁吗？重新上锁不会恢复原密码。"
   password: "设置密码"
   password-hint: "3 到 64 个字符。其他人用密码打开，直到他们退出。"
   clear-password: "移除密码"
@@ -151,7 +219,12 @@ menu:
   chest-title: "锁"
   chest-buddy: "点击移除 {player}"
   chest-buddy-armed: "再次点击以移除 {player}"
-  chest-more: "还有 {count} 个：/chestbuddy list"
+  area-inactive: "本区域的规则允许打开或破坏上锁的容器。"
+  owner-only: "所有者：{owner}"
+  back: "返回 /vmenu"
+  previous: "上一页"
+  next: "下一页"
+  unavailable: "菜单不可用。{commands}"
   entry-add: "将 {player} 添加为箱子好友"
   entry-add-lore: "{player} 将可以打开你所有受保护的容器"
   entry-remove: "将 {player} 从箱子好友中移除"

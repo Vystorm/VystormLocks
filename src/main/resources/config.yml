@@ -3,7 +3,7 @@
 # Texts: plugins/VystormLocks/lang/<language>.yml (Vystorm Core language system).
 #
 # Every feature has an on/off switch (all on by default). They are listed in Vystorm Core's /vadmin features and apply
-# at once without a restart, except tutorial.enabled. A switched-off feature does nothing, its commands answer "This
+# at once without a restart, including tutorial.enabled. A switched-off feature does nothing, its commands answer "This
 # feature is switched off on this server." and its placeholders are empty. Locks, passwords and buddy lists stay saved.
 
 # The container protection itself. Off: no container is protected (anyone may open and break them), /vlock and
@@ -30,6 +30,10 @@ protect:
   - BREWING_STAND
   - CRAFTER
   - CHISELED_BOOKSHELF
+
+# Enforce saved locks only for listed materials. Disable to protect existing locks after removing a material.
+listed-only:
+  enabled: true
 
 # Hoppers and hopper minecarts may only take items out of a protected container when the hopper is
 # protected by the same owner (hoppers are protected when placed). false = hoppers may always pull.
@@ -73,6 +77,6 @@ max-buddies: 32
 rankings:
   enabled: true
 
-# Tutorial in the Vystorm Core main menu (/vmenu -> Tutorials). Needs a server restart to apply.
+# Tutorial in the Vystorm Core main menu (/vmenu -> Tutorials).
 tutorial:
   enabled: true

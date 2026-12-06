@@ -1,8 +1,18 @@
 title: '锁'
 pages:
   - title: '自动保护'
+    feature: AUTO_PROTECT
     text: |
-      你放置的箱子、木桶、潜影盒、熔炉和漏斗会立即受到保护。只有你能打开或破坏它们。/vlock 显示容器的主人；/vlock off 移除保护。
-  - title: '好友和密码'
+      你放置的箱子、木桶、潜影盒、熔炉和漏斗会立即受到保护。
+  - title: '/vlock'
+    feature: MANUAL
     text: |
-      /chestbuddy add 名字 让好友打开你所有受保护的容器。/vlock password 词 给一个容器设置密码：其他人用 /vlock unlock 词 打开，直到退出游戏。
+      /vlock 显示容器的主人；/vlock off 移除保护。
+  - title: '/chestbuddy'
+    feature: BUDDIES
+    text: |
+      选择“添加好友”即可让好友打开你所有受保护的容器。
+  - title: '/vlock'
+    feature: PASSWORDS
+    text: |
+      看向自己的容器，选择“设置密码”。访客可以选择“输入密码”，获得访问权限，直到退出游戏。

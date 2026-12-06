@@ -13,8 +13,11 @@ interface LocksFlags {
     LocksFlags NONE = new LocksFlags() {};
 
     default boolean containerLocks(Player player, Block container) { return true; }
+    default boolean enforced(Block container) { return true; }
     default boolean autoLock(Player player, Block container) { return true; }
     default boolean worldProtection(Block container) { return true; }
+
+    default boolean worldProtection(Block block, String effect) { return worldProtection(block); }
 
     static LocksFlags create(boolean supported, Plugin plugin, API core, Lang lang) {
         return supported ? new Registered(plugin, core.area().flags(), lang) : NONE;
@@ -23,9 +26,13 @@ interface LocksFlags {
     final class Registered implements LocksFlags {
         private final AreaFlag containers, automatic, world;
 
+        private final java.util.Map<String, AreaFlag> effects = new java.util.HashMap<>();
+
         Registered(Plugin plugin, AreaFlags flags, Lang lang) {
             containers = register(plugin, flags, lang, "container-locks", AreaFlag.Kind.PLAYER);
             automatic = register(plugin, flags, lang, "auto-lock", AreaFlag.Kind.PLAYER);
+            for (String effect : java.util.List.of("explosions", "pistons", "fire", "mobs", "hoppers"))
+                effects.put(effect, register(plugin, flags, lang, "lock-" + effect, AreaFlag.Kind.WORLD));
             world = register(plugin, flags, lang, "lock-world-protection", AreaFlag.Kind.WORLD);
         }
 
@@ -38,8 +45,17 @@ interface LocksFlags {
             return containers.allowedOrTell(player, container.getLocation());
         }
 
+        @Override public boolean enforced(Block container) {
+            return containers.allowed(container.getLocation());
+        }
+
         @Override public boolean autoLock(Player player, Block container) {
             return automatic.allowedOrTell(player, container.getLocation());
+        }
+
+        @Override public boolean worldProtection(Block container, String effect) {
+            try { return effects.get(effect).explicit(container.getLocation()).orElseGet(() -> worldProtection(container)); }
+            catch (NoSuchMethodError olderCore) { return worldProtection(container); }
         }
 
         @Override public boolean worldProtection(Block container) {

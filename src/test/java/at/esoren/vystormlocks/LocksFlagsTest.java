@@ -31,8 +31,10 @@ class LocksFlagsTest {
         var registry = core.area().flags();
         Plugin plugin = mock(Plugin.class);
         Lang lang = RecordingConfigEditor.lang("locks");
-        Map<String, AreaFlag.Kind> kinds = Map.of("container-locks", AreaFlag.Kind.PLAYER,
-                "auto-lock", AreaFlag.Kind.PLAYER, "lock-world-protection", AreaFlag.Kind.WORLD);
+        Map<String, AreaFlag.Kind> kinds = new java.util.HashMap<>(Map.of("container-locks", AreaFlag.Kind.PLAYER,
+                "auto-lock", AreaFlag.Kind.PLAYER, "lock-world-protection", AreaFlag.Kind.WORLD));
+        for (String id : java.util.List.of("explosions", "pistons", "fire", "mobs", "hoppers"))
+            kinds.put("lock-" + id, AreaFlag.Kind.WORLD);
         Map<String, AreaFlag> handles = new java.util.HashMap<>();
         Set<String> keys = new HashSet<>();
         for (var entry : kinds.entrySet()) {
@@ -49,12 +51,17 @@ class LocksFlagsTest {
         Block block = mock(Block.class);
         Location at = new Location(null, 2, 64, 7);
         when(block.getLocation()).thenReturn(at);
+        assertFalse(flags.enforced(block));
+        when(handles.get("lock-fire").explicit(at)).thenReturn(java.util.Optional.of(true));
+        assertTrue(flags.worldProtection(block, "fire"));
+        assertFalse(flags.worldProtection(block, "mobs"));
+        verify(handles.get("container-locks")).allowed(at);
         assertFalse(flags.containerLocks(player, block));
         assertFalse(flags.autoLock(player, block));
         assertFalse(flags.worldProtection(block));
         verify(handles.get("container-locks")).allowedOrTell(player, at);
         verify(handles.get("auto-lock")).allowedOrTell(player, at);
-        verify(handles.get("lock-world-protection")).allowed(at);
+        verify(handles.get("lock-world-protection"), atLeastOnce()).allowed(at);
 
         try (var files = Files.newDirectoryStream(Path.of("src/main/resources/lang"), "*.yml")) {
             for (Path file : files) {

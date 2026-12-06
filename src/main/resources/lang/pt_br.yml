@@ -1,16 +1,38 @@
+public-remaining: "Colocação pública · {seconds} s"
+auto-both: "Protegido. Use /vlock para compartilhar por amigo ou senha."
+auto-password: "Protegido. Use /vlock para definir uma senha."
+repair-required: "A equipe precisa reparar os dados das trancas."
+reserved: "Reservado para uso público."
+remembered: "Desbloqueado por {minutes} minutos."
+remember-setting: "Duração em minutos (0 = sessão): {minutes}"
+selected: "Trancas selecionadas: {count}. /vlock select"
+share-result: "Trancas selecionadas: {count}. {player}: {allowed}"
+transfer-title: "Transferir essas trancas?"
+hopper-output: "Saída do funil {from} → {to}: {allowed} É permitida uma saída pública ou do mesmo proprietário."
+store-status: "Trancas: {count}. Salvamento: {state}"
+material-preview: "Fora da lista: {count}. Descarregadas ou desconhecidas: {unknown}."
+repair-part-preview: "Restaurar {count} trancas de {part}."
+repair-preview: "Substituir trancas e amigos por locks.repaired.yml ({count} trancas)."
+restore-title: "Restaurar trancas verificadas?"
+placement-count: "Contêineres protegidos: {count}"
+public-placement: "Colocação pública por cinco minutos. /vlock public para encerrar."
+public-ended: "Proteção automática reativada."
+shared-by: "Compartilhado com você: {players}"
+unsaved: "Há alterações ainda não salvas."
+area-inactive: "Tranca salva. As regras da área permitem abrir ou quebrar este contêiner."
 auto-protected: "<gray>🔒 Protegido. Só você e seus amigos de baú podem abri-lo. <dark_gray>(/vlock)"
 protected: "<green>🔒 Este contêiner agora está protegido."
 unprotected: "<yellow>🔓 Proteção removida."
 already-yours: "<gray>Este contêiner já está protegido por você."
 locked: "<red>🔒 Trancado por <yellow>{owner}</yellow>."
-locked-password: "<red>🔒 Trancado por <yellow>{owner}</yellow>. <gray>Sabe a senha? /vlock unlock SENHA"
+locked-password: "<red>🔒 Trancado por <yellow>{owner}</yellow>. <gray>Abra /vlock e escolha “Digitar a senha”."
 not-yours: "<red>Este contêiner pertence a <yellow>{owner}</yellow>."
 no-target: "<red>Olhe para um baú ou outro contêiner (máx. 6 blocos)."
-info-free: "<gray>Este contêiner não está protegido. <dark_gray>/vlock on"
+info-free: "<gray>Este contêiner não está protegido. <dark_gray>{command}"
 info: "<gold>🔒 Dono: <yellow>{owner}</yellow> <gray>· Senha: {password} · Amigos de baú: {buddies}"
 "yes": "sim"
 "no": "não"
-password-set: "<green>Senha definida. Outros abrem com /vlock unlock SENHA até saírem do jogo."
+password-set: "<green>Senha definida. Outros abrem com {command} até saírem do jogo."
 password-cleared: "<yellow>Senha removida."
 password-length: "<red>Use de 3 a 64 caracteres na senha."
 no-password: "<red>Este contêiner não tem senha."
@@ -24,11 +46,21 @@ buddy-added-you: "<green>{player} adicionou você como amigo de baú: você pode
 buddy-already: "<gray>{player} já é seu amigo de baú."
 buddy-removed: "<yellow>{player} não é mais seu amigo de baú."
 buddy-missing: "<red>{player} não é seu amigo de baú."
-buddy-none: "<gray>Nenhum amigo de baú ainda. /chestbuddy add NOME"
+buddy-none: "<gray>Nenhum amigo de baú ainda. {command}"
 buddy-list: "<gold>Amigos de baú: <white>{players}"
 save-failed: "<red>Falha ao salvar; veja o log do servidor."
 feature-off: "<red>Este recurso está desligado neste servidor."
 area-flag:
+  lock-explosions: "Proteção contra explosões"
+  lock-explosions-desc: "Herda a proteção do mundo salvo alteração local."
+  lock-pistons: "Proteção contra pistões"
+  lock-pistons-desc: "Herda a proteção do mundo salvo alteração local."
+  lock-fire: "Proteção contra fogo"
+  lock-fire-desc: "Herda a proteção do mundo salvo alteração local."
+  lock-mobs: "Proteção contra criaturas"
+  lock-mobs-desc: "Herda a proteção do mundo salvo alteração local."
+  lock-hoppers: "Proteção contra funis"
+  lock-hoppers-desc: "Herda a proteção do mundo salvo alteração local."
   container-locks: "Trancas de contêineres"
   container-locks-desc: "Ao negar esta opção, os jogadores podem abrir ou quebrar contêineres trancados e conectar baús a eles."
   auto-lock: "Trancamento automático"
@@ -36,10 +68,44 @@ area-flag:
   lock-world-protection: "Proteção contra efeitos do mundo"
   lock-world-protection-desc: "Ao negar esta opção, explosões, pistões, Withers e fogo podem afetar contêineres trancados e funis podem retirar os itens deles."
 commands:
+  vlockadmin:
+    description: "Administração de trancas"
+    sub:
+      status:
+        description: "Mostrar o estado dos dados das trancas"
+      materials:
+        description: "Mostrar materiais e trancas correspondentes"
+      review:
+        description: "Encontrar contêineres livres próximos"
+      assign:
+        description: "Atribuir o contêiner"
+      reserve:
+        description: "Reservar ou liberar este local público"
+      history:
+        description: "Pesquisar o histórico"
+      find:
+        description: "Encontrar contêineres do proprietário"
+      transfer:
+        description: "Transferir os contêineres encontrados"
+      validate:
+        description: "Verificar locks.repaired.yml"
+      restore:
+        description: "Restaurar os dados verificados"
   vlock:
-    description: "Proteger contêineres, definir senha, abrir com senha"
+    description: "Abra as trancas para gerenciar o contêiner e os amigos"
     aliases: []
     sub:
+      remember:
+        description: "Lembrar a senha por tempo limitado"
+      select:
+        description: "Selecionar ou desmarcar o contêiner"
+      grant:
+        description: "Compartilhar os contêineres selecionados"
+      revoke:
+        description: "Revogar o acesso aos contêineres selecionados"
+      public:
+        name: public
+        description: "Colocação pública por cinco minutos. /vlock public para encerrar."
       info:
         name: info
         aliases: []
@@ -51,11 +117,11 @@ commands:
       "off":
         name: "off"
         aliases: []
-        description: "Remover sua proteção"
+        description: "Confirme a remoção da tranca e da senha"
       password:
         name: password
         aliases: []
-        description: "Definir uma senha (clear = remover)"
+        description: "Abra o campo de senha, defina uma senha ou remova-a com clear"
         args:
           password: SENHA
       unlock:
@@ -65,7 +131,7 @@ commands:
         args:
           password: SENHA
   chestbuddy:
-    description: "Amigos que podem abrir todos os seus contêineres protegidos"
+    description: "Gerencie amigos, conceda acesso ou veja a lista"
     aliases: []
     sub:
       add:
@@ -86,6 +152,7 @@ commands:
         description: "Seus amigos de baú"
 feature-needs: "<red>Isto precisa de “{name}” ({switch}), que está desligado neste servidor."
 switches:
+  listed-only: "Desative para manter a proteção dos materiais removidos."
   locks: "O plugin inteiro: proteção de contêineres"
   auto-protect: "Proteger contêineres ao colocá-los"
   manual: "Proteger e liberar à mão com /vlock"
@@ -97,12 +164,13 @@ switches:
   withers: "Withers e criaturas não quebram contêineres protegidos"
   fire: "O fogo não queima contêineres protegidos"
   rankings: "Ranking locks:containers para quadros e placeholders (requer Vystorm Core 0.67.0)"
-  tutorial: "Tutorial no menu principal (precisa reiniciar)"
+  tutorial: "Tutorial no menu principal"
 placeholder:
   buddies_count: "Amigos de baú do jogador"
   locks_count: "Contêineres que o jogador protegeu"
   locks_total: "Blocos protegidos no servidor"
 switch-names:
+  listed-only: "Aplicar lista de materiais"
   locks: "Proteção de contêineres"
   auto-protect: "Proteção automática"
   manual: "Controle manual"
@@ -130,7 +198,7 @@ menu:
   protect: "Proteger"
   unprotect: "Remover proteção"
   unprotect-title: "Remover a proteção?"
-  unprotect-text: "Todos poderão abrir este contêiner."
+  unprotect-text: "Remover a tranca de {target}? Trancar novamente não restaurará a senha."
   password: "Definir senha"
   password-hint: "De 3 a 64 caracteres. Outros abrem com a senha até saírem do servidor."
   clear-password: "Remover a senha"
@@ -151,7 +219,12 @@ menu:
   chest-title: "Trancas"
   chest-buddy: "Clique para remover {player}"
   chest-buddy-armed: "Clique de novo para remover {player}"
-  chest-more: "Mais {count}: /chestbuddy list"
+  area-inactive: "As regras desta área permitem abrir ou quebrar contêineres trancados."
+  owner-only: "Dono: {owner}"
+  back: "Voltar ao /vmenu"
+  previous: "Página anterior"
+  next: "Próxima página"
+  unavailable: "Menu indisponível. {commands}"
   entry-add: "Adicionar {player} como amigo de baú"
   entry-add-lore: "{player} poderá abrir todos os seus contêineres protegidos"
   entry-remove: "Remover {player} dos amigos de baú"

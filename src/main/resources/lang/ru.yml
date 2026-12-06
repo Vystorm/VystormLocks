@@ -1,16 +1,38 @@
+public-remaining: "Общедоступные контейнеры · {seconds} с"
+auto-both: "Защищено. В /vlock можно добавить друга или установить пароль."
+auto-password: "Защищено. В /vlock можно установить пароль."
+repair-required: "Администратору нужно восстановить данные замков."
+reserved: "Оставлено для общего пользования."
+remembered: "Открыто на {minutes} мин."
+remember-setting: "Время доступа в минутах (0 = сеанс): {minutes}"
+selected: "Выбрано замков: {count}. /vlock select"
+share-result: "Выбрано замков: {count}. {player}: {allowed}"
+transfer-title: "Передать эти замки?"
+hopper-output: "Выход воронки {from} → {to}: {allowed} Разрешён вывод в общий контейнер или контейнер того же владельца."
+store-status: "Замки: {count}. Сохранение: {state}"
+material-preview: "Вне списка: {count}. Не загружено или неизвестно: {unknown}."
+repair-part-preview: "Восстановить замки ({count}) из {part}."
+repair-preview: "Заменить замки и друзей данными locks.repaired.yml ({count} замков)."
+restore-title: "Восстановить проверенные замки?"
+placement-count: "Защищено контейнеров: {count}"
+public-placement: "Общедоступные контейнеры на пять минут. /vlock public для завершения."
+public-ended: "Автоматическая защита возобновлена."
+shared-by: "Вам открыли доступ: {players}"
+unsaved: "Изменения замков ещё не сохранены."
+area-inactive: "Замок сохранён. Правила территории разрешают открывать или ломать этот контейнер."
 auto-protected: "<gray>🔒 Защищено. Открыть могут только ты и твои друзья по сундукам. <dark_gray>(/vlock)"
 protected: "<green>🔒 Этот контейнер теперь защищён."
 unprotected: "<yellow>🔓 Защита снята."
 already-yours: "<gray>Этот контейнер уже защищён тобой."
 locked: "<red>🔒 Заперто игроком <yellow>{owner}</yellow>."
-locked-password: "<red>🔒 Заперто игроком <yellow>{owner}</yellow>. <gray>Знаешь пароль? /vlock unlock ПАРОЛЬ"
+locked-password: "<red>🔒 Заперто игроком <yellow>{owner}</yellow>. <gray>Открой /vlock и выбери «Ввести пароль»."
 not-yours: "<red>Этот контейнер принадлежит <yellow>{owner}</yellow>."
 no-target: "<red>Посмотри на сундук или другой контейнер (макс. 6 блоков)."
-info-free: "<gray>Этот контейнер не защищён. <dark_gray>/vlock on"
+info-free: "<gray>Этот контейнер не защищён. <dark_gray>{command}"
 info: "<gold>🔒 Владелец: <yellow>{owner}</yellow> <gray>· Пароль: {password} · Друзья по сундукам: {buddies}"
 "yes": "да"
 "no": "нет"
-password-set: "<green>Пароль установлен. Другие открывают через /vlock unlock ПАРОЛЬ до выхода из игры."
+password-set: "<green>Пароль установлен. Другие открывают через {command} до выхода из игры."
 password-cleared: "<yellow>Пароль удалён."
 password-length: "<red>Пароль должен быть длиной 3–64 символа."
 no-password: "<red>У этого контейнера нет пароля."
@@ -24,11 +46,21 @@ buddy-added-you: "<green>{player} добавил тебя в друзья по �
 buddy-already: "<gray>{player} уже твой друг по сундукам."
 buddy-removed: "<yellow>{player} больше не твой друг по сундукам."
 buddy-missing: "<red>{player} не твой друг по сундукам."
-buddy-none: "<gray>Друзей по сундукам пока нет. /chestbuddy add ИМЯ"
+buddy-none: "<gray>Друзей по сундукам пока нет. {command}"
 buddy-list: "<gold>Друзья по сундукам: <white>{players}"
 save-failed: "<red>Не удалось сохранить; смотри лог сервера."
 feature-off: "<red>Эта функция отключена на этом сервере."
 area-flag:
+  lock-explosions: "Защита от взрывов"
+  lock-explosions-desc: "Наследует общую защиту мира, пока здесь не задано другое значение."
+  lock-pistons: "Защита от поршней"
+  lock-pistons-desc: "Наследует общую защиту мира, пока здесь не задано другое значение."
+  lock-fire: "Защита от огня"
+  lock-fire-desc: "Наследует общую защиту мира, пока здесь не задано другое значение."
+  lock-mobs: "Защита от мобов"
+  lock-mobs-desc: "Наследует общую защиту мира, пока здесь не задано другое значение."
+  lock-hoppers: "Защита от воронок"
+  lock-hoppers-desc: "Наследует общую защиту мира, пока здесь не задано другое значение."
   container-locks: "Замки контейнеров"
   container-locks-desc: "При запрете игроки могут открывать и ломать запертые контейнеры и присоединять к ним сундуки."
   auto-lock: "Автоматическое запирание"
@@ -36,10 +68,44 @@ area-flag:
   lock-world-protection: "Защита контейнеров от внешних воздействий"
   lock-world-protection-desc: "При запрете взрывы, поршни, иссушители и огонь могут воздействовать на запертые контейнеры, а воронки могут извлекать из них предметы."
 commands:
+  vlockadmin:
+    description: "Управление замками"
+    sub:
+      status:
+        description: "Показать состояние хранилища замков"
+      materials:
+        description: "Показать подходящие блоки и число замков"
+      review:
+        description: "Найти свободные контейнеры рядом"
+      assign:
+        description: "Назначить владельца контейнера"
+      reserve:
+        description: "Зарезервировать или освободить общедоступное место"
+      history:
+        description: "Поиск по истории замков"
+      find:
+        description: "Найти контейнеры владельца"
+      transfer:
+        description: "Передать найденные контейнеры"
+      validate:
+        description: "Проверить locks.repaired.yml"
+      restore:
+        description: "Восстановить проверенные данные"
   vlock:
-    description: "Защита контейнеров, пароль, открытие по паролю"
+    description: "Открыть меню замков для управления контейнером и друзьями"
     aliases: []
     sub:
+      remember:
+        description: "Запомнить пароль на ограниченное время"
+      select:
+        description: "Выбрать или отменить выбор контейнера"
+      grant:
+        description: "Открыть доступ к выбранным контейнерам"
+      revoke:
+        description: "Отозвать доступ к выбранным контейнерам"
+      public:
+        name: public
+        description: "Общедоступные контейнеры на пять минут. /vlock public для завершения."
       info:
         name: info
         aliases: []
@@ -51,11 +117,11 @@ commands:
       "off":
         name: "off"
         aliases: []
-        description: "Снять свою защиту"
+        description: "Подтвердить удаление замка и пароля"
       password:
         name: password
         aliases: []
-        description: "Установить пароль (clear = удалить)"
+        description: "Открыть поле ввода, задать пароль или удалить его с помощью clear"
         args:
           password: ПАРОЛЬ
       unlock:
@@ -65,7 +131,7 @@ commands:
         args:
           password: ПАРОЛЬ
   chestbuddy:
-    description: "Друзья, которые могут открывать все твои защищённые контейнеры"
+    description: "Управлять друзьями, давать доступ или просматривать список"
     aliases: []
     sub:
       add:
@@ -86,6 +152,7 @@ commands:
         description: "Твои друзья по сундукам"
 feature-needs: "<red>Для этого нужна функция «{name}» ({switch}), а она отключена на этом сервере."
 switches:
+  listed-only: "Отключите для сохранения защиты материалов, удалённых из списка."
   locks: "Весь плагин: защита контейнеров"
   auto-protect: "Защищать контейнеры при установке"
   manual: "Защита и снятие вручную через /vlock"
@@ -97,12 +164,13 @@ switches:
   withers: "Иссушители и мобы не ломают защищённые контейнеры"
   fire: "Огонь не сжигает защищённые контейнеры"
   rankings: "Рейтинг locks:containers для досок и плейсхолдеров (нужен Vystorm Core 0.67.0)"
-  tutorial: "Обучение в главном меню (нужен перезапуск)"
+  tutorial: "Обучение в главном меню"
 placeholder:
   buddies_count: "Друзья сундука игрока"
   locks_count: "Контейнеры, защищённые игроком"
   locks_total: "Защищённые блоки на сервере"
 switch-names:
+  listed-only: "Учитывать список материалов"
   locks: "Защита контейнеров"
   auto-protect: "Автоматическая защита"
   manual: "Ручное управление"
@@ -130,7 +198,7 @@ menu:
   protect: "Защитить"
   unprotect: "Снять защиту"
   unprotect-title: "Снять защиту?"
-  unprotect-text: "Тогда этот контейнер сможет открыть любой."
+  unprotect-text: "Снять замок с {target}? При повторной блокировке пароль не восстановится."
   password: "Задать пароль"
   password-hint: "От 3 до 64 символов. Другие открывают его паролем, пока не выйдут."
   clear-password: "Убрать пароль"
@@ -151,7 +219,12 @@ menu:
   chest-title: "Замки"
   chest-buddy: "Нажми, чтобы удалить {player}"
   chest-buddy-armed: "Нажми ещё раз, чтобы удалить {player}"
-  chest-more: "Ещё {count}: /chestbuddy list"
+  area-inactive: "Правила территории разрешают здесь открывать или ломать запертые контейнеры."
+  owner-only: "Владелец: {owner}"
+  back: "Назад в /vmenu"
+  previous: "Предыдущая страница"
+  next: "Следующая страница"
+  unavailable: "Меню недоступно. {commands}"
   entry-add: "Добавить {player} в друзья сундуков"
   entry-add-lore: "{player} сможет открывать все твои защищённые контейнеры"
   entry-remove: "Удалить {player} из друзей сундуков"

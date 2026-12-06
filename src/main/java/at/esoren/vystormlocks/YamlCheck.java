@@ -57,7 +57,8 @@ final class YamlCheck {
     static File backup(File file, Logger logger) throws IOException {
         String stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"));
         File copy = new File(file.getParentFile(), file.getName() + ".broken-" + stamp);
-        Files.copy(file.toPath(), copy.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.COPY_ATTRIBUTES);
+        while (copy.exists()) copy = new File(file.getParentFile(), file.getName() + ".broken-" + stamp + "-" + java.util.UUID.randomUUID());
+        Files.copy(file.toPath(), copy.toPath(), StandardCopyOption.COPY_ATTRIBUTES);
         if (logger != null) logger.warning(file.getName() + " had a YAML error; the old file was copied to " + copy.getName() + " before it was written again.");
         return copy;
     }

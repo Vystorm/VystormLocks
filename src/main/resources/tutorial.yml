@@ -1,8 +1,18 @@
 title: 'Locks'
 pages:
   - title: 'Protected automatically'
+    feature: AUTO_PROTECT
     text: |
-      Chests, barrels, shulker boxes, furnaces and hoppers you place are protected right away. Only you can open or break them. /vlock shows who owns the container you look at; /vlock off removes the protection.
-  - title: 'Buddies and passwords'
+      Chests, barrels, shulker boxes, furnaces and hoppers you place are protected right away.
+  - title: '/vlock'
+    feature: MANUAL
     text: |
-      /chestbuddy add NAME lets a friend open all your protected containers. /vlock password WORD puts a password on one container: others open it with /vlock unlock WORD until they log out.
+      /vlock shows who owns the container you look at; /vlock off removes the protection.
+  - title: '/chestbuddy'
+    feature: BUDDIES
+    text: |
+      In Locks, choose “Add buddy” to let a friend open all your protected containers.
+  - title: '/vlock'
+    feature: PASSWORDS
+    text: |
+      Look at your container and choose “Set a password”. Visitors can choose “Enter the password” to open it until they log out.

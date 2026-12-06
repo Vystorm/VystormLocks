@@ -26,7 +26,7 @@ class LocksRankingsTest {
 
     /** Sam 3 containers, Alex 1234, Kim 1; all three are offline (names come from the remembered names). */
     private static LockStore fixture(Path dir) throws Exception {
-        LockStore store = new LockStore(dir.resolve("locks.yml"), AtomicFilesInterface.DEFAULT).deferWrites(task -> { });   // no file writes in the test
+        LockStore store = new LockStore(dir.resolve("locks.yml"), AtomicFilesInterface.DEFAULT::write).deferWrites(task -> { });   // no file writes in the test
         for (int i = 0; i < 3; i++) store.put(LockStore.key(WORLD, i, 64, 0), new LockStore.Lock(SAM, null, null));
         for (int i = 0; i < 1234; i++) store.put(LockStore.key(WORLD, i, 70, 5), new LockStore.Lock(ALEX, null, null));
         store.put(LockStore.key(WORLD, 0, 80, 9), new LockStore.Lock(KIM, null, null).withPassword("secret"));

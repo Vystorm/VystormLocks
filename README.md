@@ -1,12 +1,14 @@
 # Vystorm Locks
 
-Free container protection for Paper 1.20.6–26.x, Java 21 or newer (the build compiles it against the Paper 1.20.6 API). Tested on Paper and Purpur 26.2, Paper 1.20.6 and Spigot 26.2. It needs [Vystorm Core](https://vystorm.net) 0.65.0 or newer (free).
+Free container protection for Paper 1.20.6–26.x, Java 21 or newer (the build compiles it against the Paper 1.20.6 API). Tested on Paper and Purpur 26.2, Paper 1.20.6 and Spigot 26.2. Full mode uses [Vystorm Core](https://www.spigotmc.org/resources/vystorm-core.139848/) 0.65.0 or newer (free).
+
+Without compatible Core, Lite mode automatically locks newly placed containers. Owners and players with the bypass permission can open and break them. Lite mode shares ownership data with full mode in the `parts/` directory. Commands, buddies, passwords, menus, settings, translations and normal hopper and world-damage protection require full mode. Lite mode also blocks hopper transfers and explosions involving containers in a damaged region.
 
 - **Automatic protection:** chests, barrels, shulker boxes, furnaces, hoppers, dispensers, droppers and brewing stands you place are protected right away. Double chests share the protection.
-- **Chest buddies:** `/chestbuddy add NAME`, `remove NAME` and `list` manage friends who may open all your protected containers.
-- **Passwords:** `/vlock password WORD` puts a password on a container. Others open it with `/vlock unlock WORD` until they log out. Only a salted hash is stored.
+- **Chest buddies:** Open the buddy controls with `/chestbuddy`. `/chestbuddy add NAME`, `remove NAME` and `list` manage friends who may open all your protected containers.
+- **Passwords:** Open the password field with `/vlock password`, or remove a password with `/vlock password clear`. `/vlock password WORD` puts a password on a container. Others use `/vlock unlock WORD` for the session. The owner can use `/vlock remember MINUTES` to allow a grant lasting up to 60 minutes across reconnects. Zero restores session-only access. Only a salted hash is stored.
 - **Menu (1.5.0):** `/vlock` (or `/lock`, also in `/vmenu`) opens a menu with the container you look at (protect, remove, set or enter a password) and your chest buddies (remove, "Add buddy" through Vystorm Core's player picker on Core 0.71.0 or newer, else a name prompt). Works as a Vystorm Screen and as a chest menu. Sneak and right-click a player for "Add as chest buddy".
-- **Manage protection:** `/vlock info` shows the owner, `/vlock on` protects a container by hand, and `/vlock off` removes the protection.
+- **Manage protection:** `/vlock info` shows the owner, `/vlock on` protects a container by hand, and `/vlock off` asks before removing the lock and its password.
 - **No loopholes:** strangers cannot break protected containers, hoppers cannot pull items out (unless they belong to the same owner), and explosions, pistons, withers and fire do not get them either.
 - **Permissions:** `vystormlocks.use` (default true) and `vystormlocks.bypass` (op).
 - **Languages:** 7 languages through the Vystorm Core language system, with a tutorial in `/vmenu`.
@@ -15,7 +17,7 @@ Settings are in `config.yml`: `protect` (block list, `*` wildcards), `max-buddie
 
 ## Switches
 
-Every feature has an on/off switch, all on by default, listed in Core's `/vadmin features` with a one-line description. They apply at once, except `tutorial.enabled` (restart). A switched-off feature answers "This feature is switched off on this server." and its placeholders are empty; locks, passwords and buddy lists stay saved.
+Every feature has an on/off switch, all on by default, listed in Core's `/vadmin features` with a one-line description. They apply at once. A switched-off feature answers "This feature is switched off on this server." and its placeholders are empty; locks, passwords and buddy lists stay saved.
 
 - `locks.enabled`: the container protection itself (off: nothing is protected, `/vlock` and `/chestbuddy` are off).
 - `auto-protect`, `manual-locks.enabled` (`/vlock`, `/vlock on`, `/vlock off`), `chest-buddies`, `passwords`.
@@ -76,3 +78,15 @@ Copyright (c) 2026 Esoren / Vystorm
 
 Versions after 1.1.0 are licensed under the GNU General Public License v3.0 (GPL-3.0), see [LICENSE](LICENSE).
 Version 1.1.0 and earlier were released under the MIT License ([LICENSE-MIT-until-1.1.0.txt](LICENSE-MIT-until-1.1.0.txt)) and stay available under those terms.
+
+### Storage and access controls
+
+- Use `/vlock public` to place public containers for five minutes. Run it again to end early. Disconnecting ends the mode.
+- Use `/vlock select` while looking at each owned container, then `/vlock grant PLAYER` or `/vlock revoke PLAYER`. Selecting a container twice removes it from the selection. The buddy switch governs these grants. Global buddy and password access still apply independently.
+- `/vlockadmin review` lists unclaimed storage in the loaded chunks around you. Look at a container and use `/vlockadmin assign OWNER` or `/vlockadmin reserve`. Reserving a public site again releases it.
+- `/vlockadmin find OWNER [RADIUS]` previews ownership. `/vlockadmin transfer OWNER SUCCESSOR [RADIUS]` transfers the matching locks together and preserves passwords. Owners can be specified by UUID. The optional radius is measured in blocks around the staff player. The preview shows the total and the first 50 locations.
+- `/vlockadmin materials [PATTERNS]` previews comma-separated material patterns and counts saved locks outside the list. Unloaded locations are counted separately. Disable `listed-only.enabled` to keep enforcing saved locks after removing materials from `protect`.
+- `/vlockadmin` shows storage status. `/vlockadmin history [TERM]` shows the last 50 matching entries from the current and previous 1 MiB history files. These commands require `vystormlocks.admin` (operators by default).
+- Use `/vlockadmin status` to find a damaged part and its expected repair filename. Put the repaired YAML beside that part, then run `/vlockadmin validate` and `/vlockadmin restore`. A region repair replaces that region’s locks and public reservations. A player-file repair replaces buddies and pending notices. Lite servers can stop and restore the affected part and its journal together from a consistent backup.
+- To replace the entire healthy database, supply `locks.repaired.yml` as before. The command saves the previous state in `locks.before-restore.yml`. Back up the entire `parts/` directory, including its journals, along with the retained legacy files. Stop the server or use a consistent filesystem snapshot for the backup.
+- Area overrides for individual effects inherit `lock-world-protection` until explicitly set. Inspect a hopper with `/vlock info` to see its configured output and whether Locks permits the push.

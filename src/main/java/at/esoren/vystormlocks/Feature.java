@@ -17,6 +17,7 @@ enum Feature {
     /** Older key that keeps its name. */
     AUTO_PROTECT("auto-protect"),
     MANUAL("manual-locks.enabled"),
+    LISTED_ONLY("listed-only.enabled"),
     /** Older key that keeps its name. */
     BUDDIES("chest-buddies"),
     /** Older key that keeps its name. */
@@ -30,7 +31,7 @@ enum Feature {
     FIRE("fire-protection.enabled"),
     /** The ranking locks:containers in Core's placeholders (1.4.0; needs Core 0.67.0, otherwise nothing is offered). */
     RANKINGS("rankings.enabled"),
-    /** Read once when the plugin starts. */
+    /** Main-menu tutorial visibility. */
     TUTORIAL("tutorial.enabled");
 
     final String path;
@@ -42,9 +43,6 @@ enum Feature {
 
     /** Language key of the readable name shown in {@code /vadmin features}. */
     String label() { return "switch-names." + name().toLowerCase(Locale.ROOT).replace('_', '-'); }
-
-    /** Applies only after a server restart. */
-    boolean needsRestart() { return this == TUTORIAL; }
 
     /** The switches as read from a config; a missing key counts as on. */
     static final class Switches {
