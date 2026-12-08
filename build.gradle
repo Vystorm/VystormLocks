@@ -1,6 +1,6 @@
 plugins { id 'java' }
 group = 'at.esoren'
-version = '1.7.2'
+version = '1.7.3'
 repositories {
     mavenCentral()
     maven { url = 'https://repo.papermc.io/repository/maven-public/' }

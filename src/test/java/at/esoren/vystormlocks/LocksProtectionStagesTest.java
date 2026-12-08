@@ -142,7 +142,7 @@ class LocksProtectionStagesTest {
     void legacyLocksSuppliedAfterEmptyFirstBootProtectTheProofBlocks() throws Exception {
         Path file = dir.resolve("proof/locks.yml");
         java.nio.file.Files.createDirectories(file.getParent());
-        SplitLockStore.open(file, LiteMode::save, null).close();
+        SplitLockStore.open(file, LockStore::saveYaml, null).close();
         StringBuilder yaml = new StringBuilder("locks:\n");
         for (int z : List.of(600, 630)) {
             for (int x : List.of(600, 610, 620, 630, 640)) {
@@ -154,7 +154,7 @@ class LocksProtectionStagesTest {
         java.nio.file.Files.writeString(file, yaml.append("buddies: {}\n"));
         Field field = LocksPlugin.class.getDeclaredField("store");
         field.setAccessible(true);
-        field.set(locks, SplitLockStore.open(file, LiteMode::save, null));
+        field.set(locks, SplitLockStore.open(file, LockStore::saveYaml, null));
         locks.handleProtectionEvents(stages.stages());
 
         Block tntChest = block(Material.CHEST, 600, -60, 600), tntControl = block(Material.CHEST, 600, -60, 604);
@@ -202,13 +202,13 @@ class LocksProtectionStagesTest {
     void damagedRegionProtectsBothHalvesAcrossBoundaryAndLeavesControlAlone() throws Exception {
         Path file = dir.resolve("split/locks.yml");
         Block damaged = block(Material.CHEST, -1), joined = block(Material.CHEST, 0), control = block(Material.CHEST, 1);
-        SplitLockStore.open(file, LiteMode::save, null).put(LocksPlugin.key(damaged), new LockStore.Lock(OWNER, null, null));
+        SplitLockStore.open(file, LockStore::saveYaml, null).put(LocksPlugin.key(damaged), new LockStore.Lock(OWNER, null, null));
         Path part = file.resolveSibling("parts").resolve(world.getUID().toString()).resolve("r.-1.-1.yml");
         java.nio.file.Files.writeString(part, "[");
         java.nio.file.Files.delete(Path.of(part + ".last-good"));
         Field field = LocksPlugin.class.getDeclaredField("store");
         field.setAccessible(true);
-        field.set(locks, SplitLockStore.open(file, LiteMode::save, null));
+        field.set(locks, SplitLockStore.open(file, LockStore::saveYaml, null));
 
         var joinedState = mock(org.bukkit.block.Chest.class);
         var partnerState = mock(org.bukkit.block.Chest.class);

@@ -282,7 +282,7 @@ final class SplitLockStore {
                 for (var entry : changes.entrySet()) {
                     Path target = stage.resolve(root.relativize(entry.getKey()));
                     Files.createDirectories(target.getParent());
-                    LiteMode.save(target, entry.getValue());
+                    LockStore.saveYaml(target, entry.getValue());
                 }
                 if (repaired != null) Files.writeString(stage.resolve("repair"), label(repaired));
             });
@@ -353,7 +353,7 @@ final class SplitLockStore {
         try (var channel = java.nio.channels.FileChannel.open(part, StandardOpenOption.WRITE)) {
             channel.force(true);
         }
-        LiteMode.save(backup(part), yaml);
+        LockStore.saveYaml(backup(part), yaml);
         if (Files.notExists(known(part))) Files.createFile(known(part));
         preserve.remove(part);
         if (repairing && Files.isRegularFile(journal(part))) {

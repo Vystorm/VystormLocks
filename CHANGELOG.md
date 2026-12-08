@@ -1,3 +1,7 @@
+## 1.7.3
+
+- Requires Vystorm Core again (the no-Core Lite mode was removed).
+
 ## 1.7.2 — 2026-12-06
 
 - Locks now saves each world's 32 by 32 chunk regions separately under `parts/<world UUID>/r.<x>.<z>.yml`. Buddies and pending notices use `parts/players.yml`. Each file has an atomic snapshot, a last-good copy and a replay journal. If both copies of a region fail, containers there stay protected while other regions keep working. If player data fails, buddy access waits for repair.

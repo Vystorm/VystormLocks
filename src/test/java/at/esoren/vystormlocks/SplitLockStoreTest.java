@@ -13,13 +13,13 @@ class SplitLockStoreTest {
     final String west = LockStore.key(world, -1, 64, 0), east = LockStore.key(world, 0, 64, 0);
     Path legacy() { return dir.resolve("locks.yml"); }
     Path westFile() { return dir.resolve("parts/" + world + "/r.-1.0.yml"); }
-    LockStore open() { return SplitLockStore.open(legacy(), LiteMode::save, null); }
+    LockStore open() { return SplitLockStore.open(legacy(), LockStore::saveYaml, null); }
 
     @Test void firstJournaledLockCommitsSplitStorageBeforeTheFirstSnapshot() throws Exception {
         var store = open().deferWrites(task -> {});
         store.put(west, new LockStore.Lock(owner, null, null));
         assertFalse(Files.exists(westFile()));
-        new LockStore(legacy(), LiteMode::save).put(east, new LockStore.Lock(buddy, null, null));
+        new LockStore(legacy(), LockStore::saveYaml).put(east, new LockStore.Lock(buddy, null, null));
 
         var restarted = open();
         assertFalse(restarted.recoveryRequired());
@@ -28,7 +28,7 @@ class SplitLockStoreTest {
     }
 
     @Test void migrateSnapshotAndPendingJournalOnce() throws Exception {
-        var old = new LockStore(legacy(), LiteMode::save);
+        var old = new LockStore(legacy(), LockStore::saveYaml);
         old.put(west, new LockStore.Lock(owner, null, null).withPassword("secret"));
         byte[] original = Files.readAllBytes(legacy());
         old.deferWrites(task -> {});
@@ -43,7 +43,7 @@ class SplitLockStoreTest {
     }
 
     @Test void migrationFailureLeavesOriginalAndRetriesOnRestart() throws Exception {
-        new LockStore(legacy(), LiteMode::save).put(west, new LockStore.Lock(owner, null, null));
+        new LockStore(legacy(), LockStore::saveYaml).put(west, new LockStore.Lock(owner, null, null));
         byte[] before = Files.readAllBytes(legacy());
         var failed = SplitLockStore.open(legacy(), (path, yaml) -> { throw new IOException("disk full"); }, null);
         assertTrue(failed.recoveryRequired(east));
@@ -98,7 +98,7 @@ class SplitLockStoreTest {
                 throw new IOException("injected partial write");
             }
         };
-        assertThrows(IOException.class, () -> LiteMode.save(part, broken));
+        assertThrows(IOException.class, () -> LockStore.saveYaml(part, broken));
         assertArrayEquals(before, Files.readAllBytes(part));
         try (var siblings = Files.list(part.getParent())) {
             assertFalse(siblings.anyMatch(p -> p.toString().endsWith(".tmp")));
@@ -161,7 +161,7 @@ class SplitLockStoreTest {
         initial.put(east, new LockStore.Lock(owner, null, null));
         var interrupted = SplitLockStore.open(legacy(), (path, yaml) -> {
             if (path.equals(westFile())) throw new IOException("injected write failure");
-            LiteMode.save(path, yaml);
+            LockStore.saveYaml(path, yaml);
         }, null);
         interrupted.transfer(java.util.Map.of(west, interrupted.get(west).orElseThrow(),
                 east, interrupted.get(east).orElseThrow()), buddy);
@@ -179,7 +179,7 @@ class SplitLockStoreTest {
         var writes = new java.util.ArrayList<Path>();
         var loaded = SplitLockStore.open(legacy(), (path, yaml) -> {
             writes.add(path);
-            LiteMode.save(path, yaml);
+            LockStore.saveYaml(path, yaml);
         }, null);
         loaded.remove(west);
         assertEquals(java.util.List.of(westFile()), writes);

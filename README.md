@@ -1,8 +1,6 @@
 # Vystorm Locks
 
-Free container protection for Paper 1.20.6–26.x, Java 21 or newer (the build compiles it against the Paper 1.20.6 API). Tested on Paper and Purpur 26.2, Paper 1.20.6 and Spigot 26.2. Full mode uses [Vystorm Core](https://www.spigotmc.org/resources/vystorm-core.139848/) 0.65.0 or newer (free).
-
-Without compatible Core, Lite mode automatically locks newly placed containers. Owners and players with the bypass permission can open and break them. Lite mode shares ownership data with full mode in the `parts/` directory. Commands, buddies, passwords, menus, settings, translations and normal hopper and world-damage protection require full mode. Lite mode also blocks hopper transfers and explosions involving containers in a damaged region.
+Free container protection for Paper 1.20.6–26.x, Java 21 or newer (the build compiles it against the Paper 1.20.6 API). Tested on Paper and Purpur 26.2, Paper 1.20.6 and Spigot 26.2. It needs [Vystorm Core](https://www.spigotmc.org/resources/vystorm-core.139848/) 0.65.0 or newer (free).
 
 - **Automatic protection:** chests, barrels, shulker boxes, furnaces, hoppers, dispensers, droppers and brewing stands you place are protected right away. Double chests share the protection.
 - **Chest buddies:** Open the buddy controls with `/chestbuddy`. `/chestbuddy add NAME`, `remove NAME` and `list` manage friends who may open all your protected containers.
@@ -87,6 +85,6 @@ Version 1.1.0 and earlier were released under the MIT License ([LICENSE-MIT-unti
 - `/vlockadmin find OWNER [RADIUS]` previews ownership. `/vlockadmin transfer OWNER SUCCESSOR [RADIUS]` transfers the matching locks together and preserves passwords. Owners can be specified by UUID. The optional radius is measured in blocks around the staff player. The preview shows the total and the first 50 locations.
 - `/vlockadmin materials [PATTERNS]` previews comma-separated material patterns and counts saved locks outside the list. Unloaded locations are counted separately. Disable `listed-only.enabled` to keep enforcing saved locks after removing materials from `protect`.
 - `/vlockadmin` shows storage status. `/vlockadmin history [TERM]` shows the last 50 matching entries from the current and previous 1 MiB history files. These commands require `vystormlocks.admin` (operators by default).
-- Use `/vlockadmin status` to find a damaged part and its expected repair filename. Put the repaired YAML beside that part, then run `/vlockadmin validate` and `/vlockadmin restore`. A region repair replaces that region’s locks and public reservations. A player-file repair replaces buddies and pending notices. Lite servers can stop and restore the affected part and its journal together from a consistent backup.
+- Use `/vlockadmin status` to find a damaged part and its expected repair filename. Put the repaired YAML beside that part, then run `/vlockadmin validate` and `/vlockadmin restore`. A region repair replaces that region’s locks and public reservations. A player-file repair replaces buddies and pending notices.
 - To replace the entire healthy database, supply `locks.repaired.yml` as before. The command saves the previous state in `locks.before-restore.yml`. Back up the entire `parts/` directory, including its journals, along with the retained legacy files. Stop the server or use a consistent filesystem snapshot for the backup.
 - Area overrides for individual effects inherit `lock-world-protection` until explicitly set. Inspect a hopper with `/vlock info` to see its configured output and whether Locks permits the push.

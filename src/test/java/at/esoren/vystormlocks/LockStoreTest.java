@@ -23,7 +23,7 @@ class LockStoreTest {
         assertEquals(java.util.Set.of(owner), again.sharedBy(buddy));
         assertEquals(java.util.Set.of(owner), again.notices(buddy));
         again.notified(owner, buddy);
-        assertTrue(new LockStore(file, LiteMode::save).notices(buddy).isEmpty());
+        assertTrue(new LockStore(file, LockStore::saveYaml).notices(buddy).isEmpty());
         assertTrue(lock.matches("sesam"));
         assertFalse(lock.matches("Sesam"));
         assertFalse(lock.matches(null));
@@ -121,13 +121,13 @@ class LockStoreTest {
     @Test void reservedLocationsAndSelectedGuestsSurviveRestart(@TempDir Path dir) throws Exception {
         Path path = dir.resolve("locks.yml");
         UUID owner = UUID.randomUUID(), guest = UUID.randomUUID();
-        var store = new LockStore(path, LiteMode::save);
+        var store = new LockStore(path, LockStore::saveYaml);
         var lock = new LockStore.Lock(owner, null, null).withPassword("acorn");
         store.put("00000000-0000-0000-0000-000000000001:1:2:3", lock);
         store.put("00000000-0000-0000-0000-000000000001:4:5:6", lock);
         store.reserve(List.of("00000000-0000-0000-0000-000000000001:7:8:9"), true);
         store.share(java.util.Map.of("00000000-0000-0000-0000-000000000001:1:2:3", lock), guest, true);
-        store = new LockStore(path, LiteMode::save);
+        store = new LockStore(path, LockStore::saveYaml);
         assertTrue(store.reserved("00000000-0000-0000-0000-000000000001:7:8:9"));
         assertTrue(store.get("00000000-0000-0000-0000-000000000001:1:2:3").orElseThrow().guests().contains(guest));
         assertTrue(store.get("00000000-0000-0000-0000-000000000001:4:5:6").orElseThrow().guests().isEmpty());
@@ -143,13 +143,13 @@ class LockStoreTest {
 
     @Test void transferPreservesPasswordAndRefusesChangedSelections(@TempDir Path dir) throws Exception {
         Path path = dir.resolve("locks.yml");
-        LockStore store = new LockStore(path, LiteMode::save);
+        LockStore store = new LockStore(path, LockStore::saveYaml);
         UUID owner = UUID.randomUUID(), successor = UUID.randomUUID();
         var lock = new LockStore.Lock(owner, null, null).withPassword("acorn");
         store.put("00000000-0000-0000-0000-000000000001:1:2:3", lock);
         var selected = java.util.Map.of("00000000-0000-0000-0000-000000000001:1:2:3", lock);
         store.transfer(selected, successor);
-        var moved = new LockStore(path, LiteMode::save).get("00000000-0000-0000-0000-000000000001:1:2:3").orElseThrow();
+        var moved = new LockStore(path, LockStore::saveYaml).get("00000000-0000-0000-0000-000000000001:1:2:3").orElseThrow();
         assertEquals(successor, moved.owner());
         assertTrue(moved.matches("acorn"));
         assertThrows(java.io.IOException.class, () -> store.transfer(selected, owner));

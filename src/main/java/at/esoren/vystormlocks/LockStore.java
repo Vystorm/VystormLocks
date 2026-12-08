@@ -115,7 +115,7 @@ final class LockStore {
         if (Files.isRegularFile(file) || Files.isRegularFile(lastGood())) {
             load(file);
             if (problem == null && !Files.exists(lastGood()) && file.getFileName().toString().equals("locks.yml")) try {
-                LiteMode.save(lastGood(), yaml(snapshot()));
+                LockStore.saveYaml(lastGood(), yaml(snapshot()));
             } catch (IOException failure) {
                 if (logger != null) logger.warning("Cannot initialize the recovery snapshot: " + failure);
             }
@@ -259,13 +259,13 @@ final class LockStore {
             if (candidate.repairPart != null) {
                 Path part = candidate.repairPart;
                 var all = snapshot();
-                LiteMode.save(part.resolveSibling(part.getFileName() + ".before-restore"), yaml(split.extract(part, all)));
+                LockStore.saveYaml(part.resolveSibling(part.getFileName() + ".before-restore"), yaml(split.extract(part, all)));
                 split.replacePart(all, part, candidate.snapshot());
                 replace(all, part);
                 return;
             }
             // Save current ownership, including journaled changes, before replacement.
-            LiteMode.save(file.resolveSibling("locks.before-restore.yml"), yaml(snapshot()));
+            LockStore.saveYaml(file.resolveSibling("locks.before-restore.yml"), yaml(snapshot()));
             if (recoveryRequired && Files.isDirectory(journal())) {
                 Path preserved = file.resolveSibling("locks.journal.broken-" + UUID.randomUUID());
                 Files.createDirectory(preserved);
@@ -334,7 +334,7 @@ final class LockStore {
             dirty.set(split != null && split.pendingTransaction());
             if (split != null) return;
             try {
-                LiteMode.save(lastGood(), yaml(restored));
+                LockStore.saveYaml(lastGood(), yaml(restored));
                 retireJournal(sequence);
             } catch (IOException failure) {
                 dirty.set(true);
@@ -662,7 +662,7 @@ final class LockStore {
             YamlConfiguration yaml = yaml(snapshot);
             savePrimary(yaml);
             writtenSequence = snapshot.sequence();
-            LiteMode.save(lastGood(), yaml);
+            LockStore.saveYaml(lastGood(), yaml);
             retireJournal(snapshot.sequence());
         }
     }
@@ -675,5 +675,27 @@ final class LockStore {
             channel.force(true);
         }
         problem = null;
+    }
+
+    /** Writes a YAML file through a temporary file, synced and moved into place; a ".last-good" copy is checked first. */
+    static void saveYaml(Path file, YamlConfiguration yaml) throws IOException {
+        Path tmp = Files.createTempFile(file.getParent(), "locks-", ".tmp");
+        try {
+            yaml.save(tmp.toFile());
+            if (file.getFileName().toString().endsWith(".last-good")) {
+                String problem = YamlCheck.problem(tmp.toFile());
+                if (problem != null) throw new IOException("Recovery snapshot validation failed: " + problem);
+            }
+            try (var channel = java.nio.channels.FileChannel.open(tmp, java.nio.file.StandardOpenOption.WRITE)) {
+                channel.force(true);
+            }
+            try {
+                Files.move(tmp, file, java.nio.file.StandardCopyOption.ATOMIC_MOVE, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
+                Files.move(tmp, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
+        } finally {
+            Files.deleteIfExists(tmp);
+        }
     }
 }

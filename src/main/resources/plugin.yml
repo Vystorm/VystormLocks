@@ -3,8 +3,8 @@ version: '${version}'
 main: at.esoren.vystormlocks.LocksBootstrap
 api-version: '1.20.6'
 author: Esoren
-softdepend: [vystorm_core]
-website: https://www.spigotmc.org/resources/vystorm-core.139848/
+depend: [vystorm_core]
+website: https://vystorm.net
 description: "Protect chests and other containers: automatic protection, buddies and optional passwords."
 permissions:
   vystormlocks.admin:

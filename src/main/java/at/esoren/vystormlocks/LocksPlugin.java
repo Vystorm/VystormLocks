@@ -274,7 +274,7 @@ final class LocksPlugin implements Listener {
         reloadConfig();
         recoveredConfig = null;
         if (file.isFile()) try {
-            LiteMode.save(backup.toPath(), org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(file));
+            LockStore.saveYaml(backup.toPath(), org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(file));
         } catch (IOException failure) { getLogger().warning("Cannot save last working settings: " + failure); }
         return true;
     }
