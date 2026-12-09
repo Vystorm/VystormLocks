@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "intro": {
+    "en": "Choose what Vystorm Locks protects. Everything else stays on its defaults.",
+    "de": "Wähle, was Vystorm Locks schützt. Alles andere bleibt auf Standard.",
+    "fr": "Choisissez ce que Vystorm Locks protège. Le reste garde ses valeurs par défaut.",
+    "it": "Scegli cosa protegge Vystorm Locks. Il resto resta predefinito.",
+    "pt_br": "Escolha o que o Vystorm Locks protege. O resto fica no padrão.",
+    "ru": "Выберите, что защищает Vystorm Locks. Остальное останется по умолчанию.",
+    "zh_cn": "选择 Vystorm Locks 要保护的内容，其余保持默认。"
+  },
+  "gameplay": {
+    "groups": [
+      {
+        "id": "locks",
+        "label": {
+          "en": "Container locks",
+          "de": "Behälter-Schlösser",
+          "fr": "Verrous de conteneurs",
+          "it": "Serrature dei contenitori",
+          "pt_br": "Trancas de contêineres",
+          "ru": "Замки контейнеров",
+          "zh_cn": "容器锁"
+        },
+        "description": {
+          "en": "Locked chests, barrels, furnaces and other containers open only for their owner, chest buddies and players with the password. Hoppers, pistons, mobs, fire and explosions cannot take or break them. Players lock by hand with /vlock.",
+          "de": "Verschlossene Truhen, Fässer, Öfen und andere Behälter öffnen sich nur für ihren Besitzer, Truhen-Freunde und Spieler mit Passwort. Trichter, Kolben, Mobs, Feuer und Explosionen können sie weder leeren noch zerstören. Spieler schließen von Hand mit /vlock ab.",
+          "fr": "Les coffres, tonneaux, fourneaux et autres conteneurs verrouillés ne s’ouvrent que pour leur propriétaire, ses amis de coffre et les joueurs ayant le mot de passe. Entonnoirs, pistons, créatures, feu et explosions ne peuvent ni les vider ni les détruire. Les joueurs verrouillent à la main avec /vlock.",
+          "it": "Bauli, barili, fornaci e altri contenitori chiusi si aprono solo per il proprietario, i suoi amici e chi conosce la password. Tramogge, pistoni, creature, fuoco ed esplosioni non possono svuotarli né distruggerli. I giocatori chiudono a mano con /vlock.",
+          "pt_br": "Baús, barris, fornalhas e outros contêineres trancados só abrem para o dono, seus amigos de baú e jogadores com a senha. Funis, pistões, criaturas, fogo e explosões não podem esvaziá-los nem destruí-los. Jogadores trancam à mão com /vlock.",
+          "ru": "Запертые сундуки, бочки, печи и другие контейнеры открываются только владельцу, его друзьям и игрокам с паролем. Воронки, поршни, мобы, огонь и взрывы не могут их опустошить или разрушить. Игроки запирают вручную командой /vlock.",
+          "zh_cn": "上锁的箱子、木桶、熔炉等容器只对主人、箱友和知道密码的玩家开放。漏斗、活塞、生物、火和爆炸都无法取走物品或破坏它们。玩家可用 /vlock 手动上锁。"
+        },
+        "recommended": true,
+        "switches": ["locks.enabled", "manual-locks.enabled", "listed-only.enabled", "chest-buddies", "passwords",
+          "hopper-protection", "piston-protection.enabled", "wither-protection.enabled", "fire-protection.enabled",
+          "explosion-protection"]
+      },
+      {
+        "id": "auto-protect",
+        "label": {
+          "en": "Lock on placing",
+          "de": "Beim Setzen abschließen",
+          "fr": "Verrouiller à la pose",
+          "it": "Chiudi al piazzamento",
+          "pt_br": "Trancar ao colocar",
+          "ru": "Запирать при установке",
+          "zh_cn": "放置时自动上锁"
+        },
+        "description": {
+          "en": "Every container a player places is locked for them automatically. Needs container locks.",
+          "de": "Jeder Behälter, den ein Spieler setzt, wird automatisch für ihn abgeschlossen. Braucht Behälter-Schlösser.",
+          "fr": "Chaque conteneur posé par un joueur est verrouillé automatiquement pour lui. Nécessite les verrous de conteneurs.",
+          "it": "Ogni contenitore piazzato da un giocatore viene chiuso automaticamente per lui. Richiede le serrature dei contenitori.",
+          "pt_br": "Cada contêiner que um jogador coloca é trancado automaticamente para ele. Precisa das trancas de contêineres.",
+          "ru": "Каждый установленный игроком контейнер автоматически запирается для него. Нужны замки контейнеров.",
+          "zh_cn": "玩家放置的每个容器都会自动为其上锁。需要开启容器锁。"
+        },
+        "recommended": true,
+        "switches": ["auto-protect"]
+      }
+    ],
+    "presets": [
+      {
+        "id": "manual",
+        "label": {
+          "en": "Locks only by hand (/vlock)",
+          "de": "Schlösser nur von Hand (/vlock)",
+          "fr": "Verrous seulement à la main (/vlock)",
+          "it": "Serrature solo a mano (/vlock)",
+          "pt_br": "Trancas só à mão (/vlock)",
+          "ru": "Замки только вручную (/vlock)",
+          "zh_cn": "仅手动上锁（/vlock）"
+        },
+        "groups": ["locks"]
+      }
+    ]
+  }
+}

@@ -1,3 +1,8 @@
+## 1.8.0 — 2026-12-09
+
+- New installs start with all gameplay features off. They switch on when you run the setup wizard: Vystorm Core shows admins a "Click to set it up" line when they join, or type `/vadmin setup VystormLocks` (from the console `/vadmin setup VystormLocks all`). Existing servers keep their current settings. The new setup offers container locks (with buddies, passwords and protection from hoppers, pistons, mobs, fire and explosions) and locking on placing; "Locks only by hand" leaves out the automatic locking.
+- Requires Vystorm Core 0.84.0 or newer.
+
 ## 1.7.3
 
 - Requires Vystorm Core again (the no-Core Lite mode was removed).

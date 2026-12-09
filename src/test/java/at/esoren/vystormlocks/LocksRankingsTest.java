@@ -123,7 +123,7 @@ class LocksRankingsTest {
         }
         YamlConfiguration config = YamlConfiguration.loadConfiguration(new File("src/main/resources/config.yml"));
         assertTrue(config.getBoolean("rankings.enabled", false), "on by default");
-        assertEquals("0.65.0", LocksPlugin.MIN_CORE, "the minimum Core version stays");
+        assertEquals("0.84.0", LocksPlugin.MIN_CORE, "the minimum Core version (gameplay setup since 1.8.0)");
     }
 
     /** Only LocksRankings may name Core's ranking types: on an older Core a class that does fails to load. */
