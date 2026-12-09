@@ -88,3 +88,7 @@ Version 1.1.0 and earlier were released under the MIT License ([LICENSE-MIT-unti
 - Use `/vlockadmin status` to find a damaged part and its expected repair filename. Put the repaired YAML beside that part, then run `/vlockadmin validate` and `/vlockadmin restore`. A region repair replaces that region’s locks and public reservations. A player-file repair replaces buddies and pending notices.
 - To replace the entire healthy database, supply `locks.repaired.yml` as before. The command saves the previous state in `locks.before-restore.yml`. Back up the entire `parts/` directory, including its journals, along with the retained legacy files. Stop the server or use a consistent filesystem snapshot for the backup.
 - Area overrides for individual effects inherit `lock-world-protection` until explicitly set. Inspect a hopper with `/vlock info` to see its configured output and whether Locks permits the push.
+
+## Support
+
+Questions, bug reports and update news: [Vystorm Discord](https://discord.gg/U9DK6Huv7z)
