@@ -2,7 +2,7 @@
 # (/chestbuddy add NAME) and players who know the container's password (/vlock unlock PASSWORD) may open it.
 # Texts: plugins/VystormLocks/lang/<language>.yml (Vystorm Core language system).
 #
-# Every feature has an on/off switch (on new servers the gameplay features start off until you switch them on in the setup). They are listed in Vystorm Core's /vadmin features and apply
+# Every feature has an on/off switch and everything is on from the start; switch off what you do not want. They are listed in Vystorm Core's /vadmin features and apply
 # at once without a restart, including tutorial.enabled. A switched-off feature does nothing, its commands answer "This
 # feature is switched off on this server." and its placeholders are empty. Locks, passwords and buddy lists stay saved.
 
