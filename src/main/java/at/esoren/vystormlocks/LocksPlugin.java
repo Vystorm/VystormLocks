@@ -1,5 +1,6 @@
 package at.esoren.vystormlocks;
 
+import Vystorm.vystorm_core.compat.InventoryCompat;
 import Vystorm.vystorm_core.API;
 import Vystorm.vystorm_core.CoreApi;
 import Vystorm.vystorm_core._coreMethods.eventRegulator.EventStage;
@@ -844,7 +845,7 @@ final class LocksPlugin implements Listener {
     }
 
     void recheckViewer(Player player) {
-        var inventory = player.getOpenInventory().getTopInventory();
+        var inventory = InventoryCompat.top(player.getOpenInventory());
         var holder = inventory.getHolder();
         if (holder instanceof org.bukkit.block.DoubleChest chest) holder = chest.getLeftSide();
         if (!(holder instanceof org.bukkit.block.BlockState state)) return;
@@ -1043,15 +1044,15 @@ final class LocksPlugin implements Listener {
 
     @EventHandler
     public void menuClick(org.bukkit.event.inventory.InventoryClickEvent event) {
-        if (!(event.getView().getTopInventory().getHolder() instanceof LocksChest chest)) return;
+        if (!(InventoryCompat.top(event.getView()).getHolder() instanceof LocksChest chest)) return;
         event.setCancelled(true);
-        if (event.getClickedInventory() != event.getView().getTopInventory() || !(event.getWhoClicked() instanceof Player player)) return;
+        if (event.getClickedInventory() != InventoryCompat.top(event.getView()) || !(event.getWhoClicked() instanceof Player player)) return;
         chest.click(player, event.getRawSlot());
     }
 
     @EventHandler
     public void menuDrag(org.bukkit.event.inventory.InventoryDragEvent event) {
-        if (event.getView().getTopInventory().getHolder() instanceof LocksChest) event.setCancelled(true);
+        if (InventoryCompat.top(event.getView()).getHolder() instanceof LocksChest) event.setCancelled(true);
     }
 
     public void joined(org.bukkit.event.player.PlayerJoinEvent event) {

@@ -1,6 +1,6 @@
 plugins { id 'java' }
 group = 'at.esoren'
-version = '1.8.2'
+version = '1.8.3'
 repositories {
     mavenCentral()
     maven { url = 'https://repo.papermc.io/repository/maven-public/' }
@@ -33,3 +33,14 @@ test {
 }
 processResources { inputs.property('version', project.version); filesMatching('plugin.yml') { expand(version: project.version) } }
 jar { archiveFileName = "VystormLocks-${project.version}.jar"; from('LICENSE') }
+
+// compat1206 compiles the sources again, so it cannot see that the released classes call InventoryView, Art, Biome ... in
+// the way of the newer API (class or interface). This reads the calls out of the jar itself.
+tasks.register('apiKinds1206', Exec) {
+    group = 'verification'
+    description = 'Fails when the jar contains calls that end in an IncompatibleClassChangeError on Paper 1.20.6.'
+    dependsOn tasks.named('jar')
+    commandLine javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }.get().executablePath.asFile.path,
+            file('gradle/ApiKindCheck.java').path, tasks.named('jar', Jar).get().archiveFile.get().asFile.path, compatLibraries.path
+}
+tasks.named('check') { dependsOn 'apiKinds1206' }

@@ -1,5 +1,6 @@
 package at.esoren.vystormlocks;
 
+import Vystorm.vystorm_core.compat.InventoryCompat;
 import Vystorm.vystorm_core.API;
 import Vystorm.vystorm_core.CoreApi;
 import Vystorm.vystorm_core._uiMethods.menu.MenuCategory;
@@ -281,7 +282,7 @@ final class LocksMenu {
     /** A Core text prompt; afterwards the menu opens again with the same container. */
     void prompt(Player player, String titleKey, String questionKey, String command, java.util.function.Consumer<String> submit, String arg) {
         try {
-            if (player.getOpenInventory().getTopInventory().getHolder() instanceof LocksChest) player.closeInventory();
+            if (InventoryCompat.top(player.getOpenInventory()).getHolder() instanceof LocksChest) player.closeInventory();
             core.dialogs().prompt(plugin.host(), player, lang.ref(titleKey), lang.ref(questionKey), "",
                     text -> { submit.accept(text); if (player.isOnline()) open(player, arg); },
                     () -> { if (player.isOnline()) open(player, arg); }, p -> p.isOnline() && access(p));

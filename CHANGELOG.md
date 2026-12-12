@@ -1,3 +1,8 @@
+## 1.8.3 — 2026-12-12
+
+- Minecraft 1.20.6 only: the Locks menu (`/vlock`) works again. Its buttons did nothing, and players could take the menu items into their own inventory.
+- Minecraft 1.20.6 only: every click in any chest or inventory no longer writes an error to the console, and a container that someone has open closes again when a lock change takes away their access.
+
 ## 1.8.2 — 2026-12-12
 
 - Transferring many locks at once (`/vlockadmin transfer`, a restore) no longer freezes the server: an edit across hundreds of map areas froze it for over 35 seconds, close to the point where Paper stops a server. The edit is now saved as one file first, and the lock files of each area are updated in the background. Several such edits in a row queue up behind each other instead of waiting. If the server stops in between, the next start finishes them in order.

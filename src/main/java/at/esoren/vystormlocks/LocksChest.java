@@ -1,5 +1,6 @@
 package at.esoren.vystormlocks;
 
+import Vystorm.vystorm_core.compat.InventoryCompat;
 import Vystorm.vystorm_core.CoreApi;
 import Vystorm.vystorm_core.compat.PlatformCompatInterface;
 import Vystorm.vystorm_core.lang.Lang;
@@ -136,7 +137,7 @@ final class LocksChest implements InventoryHolder {
         Consumer<Player> action = actions.get(slot);
         Bukkit.getScheduler().runTask(menu.plugin().host(), () -> {
             if (!player.isOnline() || !menu.access(player)) return;
-            if (player.getOpenInventory().getTopInventory().getHolder() != this || !java.util.Objects.equals(buddy, buddySlots.get(slot))
+            if (InventoryCompat.top(player.getOpenInventory()).getHolder() != this || !java.util.Objects.equals(buddy, buddySlots.get(slot))
                     || action != actions.get(slot)) return;
             if (buddy != null) {
                 if (buddy.id().equals(armed)) {
@@ -158,7 +159,7 @@ final class LocksChest implements InventoryHolder {
         if (block == null) menu.lang().send(player, "no-target");
         else action.accept(block);
         // after a text prompt the chest is closed and the prompt opens the menu again itself
-        if (player.isOnline() && player.getOpenInventory().getTopInventory().getHolder() == this) draw(player);
+        if (player.isOnline() && InventoryCompat.top(player.getOpenInventory()).getHolder() == this) draw(player);
     }
 
     private void addBuddy(Player player) {
