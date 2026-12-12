@@ -558,6 +558,7 @@ final class LockStore {
      * tasks one after another in the order given (a single thread).
      */
     LockStore deferWrites(Executor writer) { this.writer = writer; return this; }
+    boolean deferred() { return writer != null; }
 
     /** Whether there are changes that no write has picked up yet. */
     boolean pending() { return dirty.get(); }
@@ -652,6 +653,8 @@ final class LockStore {
     }
 
     private void write(Snapshot snapshot) throws IOException {
+        // Install queued reviewed edits one part per lock, so a reviewed edit on the server thread never waits long.
+        if (split != null) while (true) synchronized (writing) { if (!split.installStep()) break; }
         synchronized (writing) {
             if (snapshot.sequence() < writtenSequence) return;
             if (split != null) {

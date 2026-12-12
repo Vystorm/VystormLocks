@@ -1,3 +1,8 @@
+## 1.8.2 — 2026-12-12
+
+- Transferring many locks at once (`/vlockadmin transfer`, a restore) no longer freezes the server: an edit across hundreds of map areas froze it for over 35 seconds, close to the point where Paper stops a server. The edit is now saved as one file first, and the lock files of each area are updated in the background. Several such edits in a row queue up behind each other instead of waiting. If the server stops in between, the next start finishes them in order.
+- Clearer log messages when a lock file of one area is unreadable: they name the world and block range and say that all other locks keep working.
+
 ## 1.8.1 — 2026-12-10
 
 - Everything is on by default again (with Vystorm Core 0.85.0 or newer): a new install starts with all features on, exactly as shipped, and there is no "click to set it up" line any more. Switch off what you do not want in `/vadmin features VystormLocks` or in the setup wizard (`/vadmin setup VystormLocks`), which is now optional. Noisy chat messages are off by default. A server that installed this plugin with Core 0.84.0 and never changed it gets its features switched on once when Core 0.85.0 starts; anything you chose yourself stays as it is.

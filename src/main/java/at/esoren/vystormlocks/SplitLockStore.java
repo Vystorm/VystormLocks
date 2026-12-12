@@ -17,6 +17,9 @@ final class SplitLockStore {
     final Path players;
     private boolean awaitingFirstWrite;
     private volatile String pendingProblem;
+    /** A published reviewed edit whose parts the writer still installs (1.8.2). */
+    private volatile boolean installing;
+    private static final String TRANSACTION = "transaction.yml";
     private final Set<Path> preserve = new HashSet<>();
     private final Set<Path> damaged = ConcurrentHashMap.newKeySet();
     private final Map<Path, LockStore.Snapshot> saved = new HashMap<>();
@@ -32,6 +35,7 @@ final class SplitLockStore {
         LockStore result = new LockStore(file, writer, logger, false);
         Path root = file.resolveSibling("parts");
         try {
+            sweep(file.getParent(), root, logger);
             if (Files.notExists(root)) {
                 // Publishing parts commits the migration. An unused server may still receive
                 // its legacy files offline after its first boot (e.g. once its world UID is known).
@@ -62,6 +66,34 @@ final class SplitLockStore {
             if (logger != null) logger.severe(result.startupProblem);
         }
         return result;
+    }
+
+    /**
+     * Removes what a server stop in the middle of a write leaves behind: unpublished stage folders (a migration or an
+     * edit that never became visible), finished transactions and temporary files. None of them is ever read.
+     */
+    static void sweep(Path folder, Path root, Logger logger) {
+        List<Path> leftovers = new ArrayList<>();
+        for (Path dir : List.of(folder, root)) {
+            if (dir == null || !Files.isDirectory(dir)) continue;
+            try (var entries = Files.list(dir)) {
+                for (Path p : entries.toList()) {
+                    String name = p.getFileName().toString();
+                    if (Files.isDirectory(p) && (name.startsWith(".lock-stage-") || dir == root && name.startsWith(".done-"))) leftovers.add(p);
+                    else if (dir == root && Files.isDirectory(p)) try (var files = Files.list(p)) {
+                        files.filter(t -> t.getFileName().toString().endsWith(".tmp") && Files.isRegularFile(t)).forEach(leftovers::add);
+                    }
+                }
+            } catch (IOException | java.io.UncheckedIOException unreadable) { return; }
+        }
+        int removed = 0;
+        for (Path leftover : leftovers) {
+            try (var paths = Files.walk(leftover)) {
+                for (Path p : paths.sorted(Comparator.reverseOrder()).toList()) Files.deleteIfExists(p);
+                removed++;
+            } catch (IOException | java.io.UncheckedIOException busy) { /* tried again on the next start */ }
+        }
+        if (removed > 0 && logger != null) logger.info("Removed " + removed + " unfinished lock file(s) left by an earlier server stop.");
     }
 
     private static LockStore recoverTabs(LockStore old) throws IOException {
@@ -156,7 +188,8 @@ final class SplitLockStore {
                 catch (IOException unavailable) { damage(part, bad); return; }
                 fromCopy = true;
                 preserve.add(part);
-                if (store.logger != null) store.logger.warning("Using " + backup(part) + " after " + bad);
+                if (store.logger != null) store.logger.warning(part + " is unreadable (" + bad.getMessage() + "). Loaded its last good copy "
+                        + backup(part).getFileName() + " instead: the locks of " + area(part) + " work normally and the part is written again on the next save.");
             }
         }
         if (!Files.notExists(journal(part)) && !Files.isDirectory(journal(part))) {
@@ -189,7 +222,17 @@ final class SplitLockStore {
             }
         } catch (IOException | java.io.UncheckedIOException unavailable) { why.addSuppressed(unavailable); }
         damaged.add(part);
-        if (store.logger != null) store.logger.severe(instructions(part) + " (" + why + ")");
+        if (store.logger != null) store.logger.severe("Cannot load " + part + " or its last good copy (" + why.getMessage() + "). Containers in "
+                + area(part) + " stay locked for everyone until it is repaired; all other locks work normally. " + instructions(part));
+    }
+
+    /** The blocks a part covers, for log messages. */
+    String area(Path part) {
+        if (part.equals(players)) return "no area (buddy lists only)";
+        var m = java.util.regex.Pattern.compile("r\\.(-?\\d+)\\.(-?\\d+)\\.yml").matcher(part.getFileName().toString());
+        if (!m.matches()) return label(part);
+        int x = Integer.parseInt(m.group(1)) << 9, z = Integer.parseInt(m.group(2)) << 9;
+        return "world " + part.getParent().getFileName() + " x " + x + ".." + (x + 511) + " z " + z + ".." + (z + 511);
     }
 
     private String instructions(Path part) {
@@ -211,7 +254,7 @@ final class SplitLockStore {
     String status() {
         return hasDamage() ? String.join(" ", damaged.stream().sorted().map(this::instructions).toList()) : pendingProblem;
     }
-    boolean pendingTransaction() { return pendingProblem != null; }
+    boolean pendingTransaction() { return pendingProblem != null || installing; }
     Path partToRepair() throws IOException {
         if (!hasDamage()) return null;
         var ready = damaged.stream().filter(p -> Files.isRegularFile(repairPath(p))).toList();
@@ -260,7 +303,8 @@ final class SplitLockStore {
 
     void save(LockStore.Snapshot all, Path repaired, boolean reviewed) throws IOException {
         initializeForWrite();
-        finishTransaction();
+        // A reviewed edit on the server thread only queues its transaction; the writer installs earlier ones.
+        if (!(reviewed && store.deferred())) finishTransaction();
         var groups = group(all);
         saved.keySet().forEach(p -> groups.computeIfAbsent(p, ignored -> empty()));
         journaled.keySet().forEach(p -> groups.computeIfAbsent(p, ignored -> empty()));
@@ -278,16 +322,20 @@ final class SplitLockStore {
         }
         if (reviewed && !changes.isEmpty()) {
             // Publish the entire reviewed edit (possibly across regions) before applying individual files.
-            publishDirectory(root.resolve(".pending"), stage -> {
-                for (var entry : changes.entrySet()) {
-                    Path target = stage.resolve(root.relativize(entry.getKey()));
-                    Files.createDirectories(target.getParent());
-                    LockStore.saveYaml(target, entry.getValue());
-                }
-                if (repaired != null) Files.writeString(stage.resolve("repair"), label(repaired));
-            });
-            // Once published, the edit is durable. Restart or the next save completes installation.
-            try { finishTransaction(); }
+            // One synced file, not one per part: a transfer over hundreds of regions froze the server thread
+            // for more than 35 seconds with four synced files per region (T-204).
+            var transaction = new YamlConfiguration();
+            List<Map<String, String>> parts = new ArrayList<>();
+            for (var entry : changes.entrySet())
+                parts.add(Map.of("part", label(entry.getKey()), "data", entry.getValue().saveToString()));
+            transaction.set("parts", parts);
+            if (repaired != null) transaction.set("repair", label(repaired));
+            // Queued by sequence: a second edit can be published while the writer still installs the first.
+            publishDirectory(root.resolve(String.format(Locale.ROOT, ".pending-%020d", all.sequence())),
+                    stage -> LockStore.saveYaml(stage.resolve(TRANSACTION), transaction));
+            // Once published, the edit is durable. The writer, a restart or the next save installs the parts.
+            if (store.deferred()) installing = true;
+            else try { finishTransaction(); }
             catch (IOException retry) {
                 pendingProblem = "Cannot finish lock transaction: " + retry;
                 if (store.logger != null) store.logger.warning("Pending lock transaction: " + retry);
@@ -324,24 +372,85 @@ final class SplitLockStore {
         }
     }
 
-    private void finishTransaction() throws IOException {
-        Path pending = root.resolve(".pending");
-        if (Files.notExists(pending)) { pendingProblem = null; return; }
+    /** A published transaction being installed part by part. */
+    private record Step(Path dir, List<Map.Entry<Path, YamlConfiguration>> parts, Path repaired, int[] next) {}
+    private Step step;
+
+    /** Published transactions, oldest first: the 1.7.2-1.8.1 ".pending" folder, then ".pending-<sequence>". */
+    private List<Path> queued() throws IOException {
+        List<Path> queue = new ArrayList<>();
+        if (!Files.isDirectory(root)) return queue;
+        if (Files.isDirectory(root.resolve(".pending"))) queue.add(root.resolve(".pending"));
+        try (var entries = Files.list(root)) {
+            entries.filter(p -> p.getFileName().toString().matches("\\.pending-[0-9]{20}") && Files.isDirectory(p))
+                    .sorted().forEach(queue::add);
+        }
+        return queue;
+    }
+
+    private Step loadTransaction(Path pending) throws IOException {
+        List<Map.Entry<Path, YamlConfiguration>> parts = new ArrayList<>();
+        Path transaction = pending.resolve(TRANSACTION);
+        Path repaired;
+        if (Files.isRegularFile(transaction)) {
+            var yaml = LockStore.readYaml(transaction);
+            repaired = yaml.isString("repair") ? part(yaml.getString("repair")) : null;
+            for (Map<?, ?> entry : yaml.getMapList("parts")) {
+                if (!(entry.get("part") instanceof String label) || !(entry.get("data") instanceof String data))
+                    throw new IOException("Damaged lock transaction " + transaction);
+                var content = new YamlConfiguration();
+                try { content.loadFromString(data); }
+                catch (InvalidConfigurationException invalid) { throw new IOException("Damaged lock transaction " + transaction, invalid); }
+                parts.add(Map.entry(part(label), content));
+            }
+        } else {
+            // Layout of 1.7.2 to 1.8.1: one staged file per part.
+            Path marker = pending.resolve("repair");
+            repaired = Files.isRegularFile(marker) ? root.resolve(Files.readString(marker)) : null;
+            List<Path> files;
+            try (var paths = Files.walk(pending)) { files = paths.filter(p -> p.toString().endsWith(".yml")).sorted().toList(); }
+            for (Path path : files) parts.add(Map.entry(root.resolve(pending.relativize(path)), LockStore.readYaml(path)));
+        }
+        return new Step(pending, parts, repaired, new int[1]);
+    }
+
+    /**
+     * Installs the next part of the oldest published transaction (callers hold the store's write lock, so the
+     * server thread waits for one part at most). Returns false when nothing is left.
+     */
+    boolean installStep() throws IOException {
+        if (step == null) {
+            var queue = queued();
+            if (queue.isEmpty()) { pendingProblem = null; installing = false; return false; }
+            step = loadTransaction(queue.get(0));
+        }
+        if (step.next()[0] < step.parts().size()) {
+            var entry = step.parts().get(step.next()[0]);
+            install(entry.getKey(), entry.getValue(), entry.getKey().equals(step.repaired()));
+            step.next()[0]++;
+            return true;
+        }
+        Path pending = step.dir();
+        step = null;
         List<Path> entries;
-        try (var paths = Files.walk(pending)) {
-            entries = paths.sorted(Comparator.reverseOrder()).toList();
-        }
-        Path marker = pending.resolve("repair");
-        Path repaired = Files.isRegularFile(marker) ? root.resolve(Files.readString(marker)) : null;
-        for (Path path : entries) if (path.toString().endsWith(".yml")) {
-            Path part = root.resolve(pending.relativize(path));
-            install(part, LockStore.readYaml(path), part.equals(repaired));
-        }
+        try (var paths = Files.walk(pending)) { entries = paths.sorted(Comparator.reverseOrder()).toList(); }
         // Rename before cleanup so interrupted cleanup cannot publish a partial transaction.
         Path done = root.resolve(".done-" + UUID.randomUUID());
         Files.move(pending, done, StandardCopyOption.ATOMIC_MOVE);
-        pendingProblem = null;
         for (Path path : entries) Files.deleteIfExists(done.resolve(pending.relativize(path)));
+        return true;
+    }
+
+    private void finishTransaction() throws IOException {
+        try { while (installStep()) { /* all queued transactions, in order */ } }
+        catch (IOException failed) { step = null; throw failed; }
+    }
+
+    private Path part(String label) throws IOException {
+        Path part = root.resolve(label).normalize();
+        if (!part.startsWith(root.normalize()) || !(part.equals(players) || REGION.matcher(part.getFileName().toString()).matches()))
+            throw new IOException("Invalid part in lock transaction: " + label);
+        return part;
     }
 
     private static Path known(Path part) { return part.resolveSibling(part.getFileName() + ".known"); }
