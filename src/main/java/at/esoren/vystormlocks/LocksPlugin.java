@@ -45,6 +45,21 @@ final class LocksPlugin implements Listener {
     LocksPlugin(JavaPlugin host) { this.host = host; }
 
     JavaPlugin host() { return host; }
+    /** Core task group for this plugin (null in tests that build the plugin by hand); closed in onDisable. */
+    private Vystorm.vystorm_core.schedule.TaskGroup tasks;
+    /**
+     * Runs {@code work} on the thread that owns the player (Folia), at once when already there and on Paper, Purpur
+     * and Spigot; inline when there is no task group (tests that build the plugin by hand).
+     */
+    void runFor(Player player, Runnable work) {
+        var group = tasks;
+        if (group == null) work.run(); else group.runFor(player, work);
+    }
+    /** Runs {@code work} one tick later on the thread of the player (Folia: it follows him). */
+    void nextTick(Player player, Runnable work) {
+        var group = tasks;
+        if (group != null) group.entity(player, work);
+    }
     java.io.File getDataFolder() { return host.getDataFolder(); }
     java.util.logging.Logger getLogger() { return host.getLogger(); }
     org.bukkit.configuration.file.FileConfiguration getConfig() { return recoveredConfig == null ? host.getConfig() : recoveredConfig; }
@@ -57,14 +72,20 @@ final class LocksPlugin implements Listener {
     private LocksFlags flags;
     private LockStore store;
     private Patterns patterns = Patterns.NONE;
+    /** doors.blocks, matched only while doors.enabled is on (1.9.0). */
+    private Patterns doorPatterns = Patterns.NONE;
+    /** Players who opened a deposit-only or view-only container of somebody else, with what they may do (1.9.0). */
+    private final Map<UUID, LimitedAccess.View> limitedViews = new java.util.concurrent.ConcurrentHashMap<>();
     /** Containers a player unlocked with the password this session. */
     private final DenialMessages denials = new DenialMessages();
-    private final Map<UUID, Integer> placements = new HashMap<>();
-    private final Map<UUID, Map<String, LockStore.Lock>> selections = new HashMap<>();
+    // Folia: players in different regions are handled by different threads at the same time, so maps written from
+    // their events are concurrent.
+    private final Map<UUID, Integer> placements = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<UUID, Map<String, LockStore.Lock>> selections = new java.util.concurrent.ConcurrentHashMap<>();
     private record Remembered(LockStore.Lock lock, long until) {}
-    private final Map<UUID, Map<String, Remembered>> remembered = new HashMap<>();
-    private final Map<UUID, Long> publicUntil = new HashMap<>();
-    private final Map<UUID, Map<String, LockStore.Lock>> unlocked = new HashMap<>();
+    private final Map<UUID, Map<String, Remembered>> remembered = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<UUID, Long> publicUntil = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<UUID, Map<String, LockStore.Lock>> unlocked = new java.util.concurrent.ConcurrentHashMap<>();
     /** Every feature switch as read in loadSettings; null (= all on) until then and in tests that build the plugin by hand. */
     private volatile Feature.Switches switches;
     /** The switches online players last got their command list for (null before the first registration). */
@@ -76,6 +97,7 @@ final class LocksPlugin implements Listener {
     static final long SAVE_TICKS = 100;
 
     void onDisable() {
+        if (tasks != null) tasks.close();
         if (store != null) store.close(); // a clean stop writes every change
     }
 
@@ -117,17 +139,18 @@ final class LocksPlugin implements Listener {
                     return thread;
                 }));
         // changes are written together at most every SAVE_TICKS, off the server thread; onDisable writes the rest
-        core.tasks().of(host, "locks-save").timer(SAVE_TICKS, SAVE_TICKS, () -> {
+        tasks = core.tasks().of(host, "locks");
+        tasks.timer(SAVE_TICKS, SAVE_TICKS, () -> {
             store.flush();
             long now = System.currentTimeMillis();
             remembered.entrySet().removeIf(entry -> {
                 boolean expired = entry.getValue().values().removeIf(grant -> grant.until() <= now);
                 Player player = expired ? Bukkit.getPlayer(entry.getKey()) : null;
-                if (player != null) recheckViewer(player);
+                if (player != null) runFor(player, () -> recheckViewer(player));
                 return entry.getValue().isEmpty();
             });
         });
-        core.tasks().of(host, "public-placement").timer(20, 20, this::publicIndicators);
+        tasks.timer(20, 20, this::publicIndicators);
         host.getServer().getPluginManager().registerEvents(this, host);
         handleBlockEvents(core.priority().stages());
         handleProtectionEvents(core.priority().stages());
@@ -178,13 +201,23 @@ final class LocksPlugin implements Listener {
         stages.handle(host(), EntityExplodeEvent.class, EventStage.OBSERVE, e -> observeDamage(e.blockList()));
         stages.handle(host(), BlockExplodeEvent.class, EventStage.OBSERVE, e -> observeDamage(e.blockList()));
         stages.handle(host(), InventoryMoveItemEvent.class, EventStage.PROTECT, this::hopper);
+        stages.handle(host(), org.bukkit.event.inventory.InventoryClickEvent.class, EventStage.PROTECT, this::limitedClick);
+        stages.handle(host(), org.bukkit.event.inventory.InventoryDragEvent.class, EventStage.PROTECT, this::limitedDrag);
     }
 
     // ---- rules ----------------------------------------------------------------------------------------------------
 
     /** The configured material patterns, compiled once per (re)load: exact names plus one regex per wildcard entry. */
-    record Patterns(Set<String> exact, List<java.util.regex.Pattern> wildcards) {
+    record Patterns(Set<String> exact, List<java.util.regex.Pattern> wildcards, Map<String, Boolean> seen) {
         static final Patterns NONE = new Patterns(Set.of(), List.of());
+
+        /**
+         * The answer per material name is kept (1.9.0): hoppers ask for every item they move, and a wildcard entry
+         * would otherwise run its regex each time. Material names are a closed set, so the cache stays small.
+         */
+        Patterns(Set<String> exact, List<java.util.regex.Pattern> wildcards) {
+            this(exact, wildcards, new java.util.concurrent.ConcurrentHashMap<>());
+        }
 
         static Patterns of(List<String> patterns) {
             Set<String> exact = new HashSet<>(patterns);
@@ -198,15 +231,32 @@ final class LocksPlugin implements Listener {
 
         boolean matches(String material) {
             if (exact.contains(material)) return true;
-            for (java.util.regex.Pattern wildcard : wildcards) if (wildcard.matcher(material).matches()) return true;
-            return false;
+            if (wildcards.isEmpty()) return false;
+            Boolean known = seen.get(material);
+            if (known != null) return known;
+            boolean found = false;
+            for (java.util.regex.Pattern wildcard : wildcards) if (wildcard.matcher(material).matches()) { found = true; break; }
+            seen.put(material, found);
+            return found;
         }
     }
 
     static boolean matches(String material, List<String> patterns) { return Patterns.of(patterns).matches(material); }
 
     boolean protectable(Block block) {
-        return patterns.matches(block.getType().name()) || (!on(Feature.LISTED_ONLY) && lockOf(block).isPresent());
+        return listed(block.getType()) || (!on(Feature.LISTED_ONLY) && lockOf(block).isPresent());
+    }
+
+    /** A material of the protect list, or of doors.blocks while doors.enabled is on. */
+    boolean listed(Material type) {
+        String name = type.name();
+        return patterns.matches(name) || (on(Feature.DOORS) && doorPatterns.matches(name));
+    }
+
+    /** Doors, trapdoors and fence gates: no inventory, so they have no access mode. */
+    boolean door(Block block) {
+        String name = block.getType().name();
+        return doorPatterns.matches(name) || name.endsWith("_DOOR") || name.endsWith("_TRAPDOOR") || name.endsWith("_FENCE_GATE");
     }
 
     static String key(Block b) { return LockStore.key(b.getWorld().getUID(), b.getX(), b.getY(), b.getZ()); }
@@ -288,6 +338,7 @@ final class LocksPlugin implements Listener {
         if (host != null && host.getServer() != null) for (String pattern : configured)
             if (matchedMaterials(pattern).isEmpty()) getLogger().warning("No block material matches protect entry: " + pattern);
         patterns = Patterns.of(configured.stream().map(s -> s.toUpperCase(Locale.ROOT)).toList());
+        doorPatterns = Patterns.of(getConfig().getStringList("doors.blocks").stream().map(s -> s.toUpperCase(Locale.ROOT)).toList());
         switches = Feature.Switches.read(getConfig());
         applyRankings();   // rankings.enabled (and locks.enabled) apply without a restart
         // help and tab completion ask the switches at every completion; when one changed, online players get their
@@ -295,7 +346,7 @@ final class LocksPlugin implements Listener {
         if (commandSwitches != null && !commandSwitches.equals(switches)) {
             commandSwitches = switches;
             refreshTutorial();
-            if (host != null && host.getServer() != null) host.getServer().getOnlinePlayers().forEach(this::recheckViewer);
+            if (host != null && host.getServer() != null) host.getServer().getOnlinePlayers().forEach(p -> runFor(p, () -> recheckViewer(p)));
             try { core.command().refresh(); } catch (RuntimeException failure) { getLogger().warning("Command lists could not be sent again: " + failure); }
         }
     }
@@ -435,9 +486,14 @@ final class LocksPlugin implements Listener {
                 partnerLocked |= store.get(key(n)).isPresent();
                 publicSite |= store.reserved(key(n));
             }
-            if (publicSite || partnerLocked || !patterns.matches(block.getType().name()) || !live(Feature.AUTO_PROTECT) || !player.hasPermission(USE)) return;
+            if (publicSite || partnerLocked || !listed(block.getType()) || !live(Feature.AUTO_PROTECT) || !player.hasPermission(USE)) return;
             if (!flags.autoLock(player, block)) return;
             if (publicUntil.getOrDefault(player.getUniqueId(), 0L) > System.currentTimeMillis()) {
+                return;
+            }
+            Msg full = limitReached(player);
+            if (full != null) {
+                core.compat().platform().sendActionBar(player, lang.component(player, full.key(), full.args()));
                 return;
             }
             store.put(key(block), new LockStore.Lock(player.getUniqueId(), null, null), player.getUniqueId().toString(), "protect");
@@ -468,6 +524,7 @@ final class LocksPlugin implements Listener {
             return;
         }
         // every lock of a double chest must allow it
+        LockStore.Access limited = null;
         for (Map.Entry<String, LockStore.Lock> entry : locks(block)) {
             if (mayOpen(event.getPlayer(), entry.getKey(), entry.getValue())) {
                 if (event.getPlayer().hasPermission(BYPASS) && flags.enforced(block) && !ordinaryAccess(event.getPlayer().getUniqueId(), entry.getKey(), entry.getValue()))
@@ -475,16 +532,67 @@ final class LocksPlugin implements Listener {
                 continue;
             }
             if (!flags.containerLocks(event.getPlayer(), block)) return;
+            LockStore.Access access = accessOf(entry.getValue());
+            if (access != LockStore.Access.PRIVATE && !door(block)) { limited = LimitedAccess.stricter(limited, access); continue; }
             Containers.denyOpen(event);
             denial(event.getPlayer(), entry, passwords() && entry.getValue().hasPassword() ? "locked-password" : "locked");
             return;
         }
+        Player player = event.getPlayer();
+        if (limited == null) { limitedViews.remove(player.getUniqueId()); return; }
+        Set<String> keys = new HashSet<>();
+        for (Block part : parts(core.compat().platform(), block)) keys.add(key(part));
+        limitedViews.put(player.getUniqueId(), new LimitedAccess.View(keys, limited));
+        if (!player.isSneaking() || event.getItem() == null)
+            core.compat().platform().sendActionBar(player, lang.component(player, "limited-" + limited.id()));
     }
+
+    /** The access mode of a lock for everybody else; private while access-modes.enabled is off. */
+    LockStore.Access accessOf(LockStore.Lock lock) {
+        return on(Feature.ACCESS_MODES) ? lock.access() : LockStore.Access.PRIVATE;
+    }
+
+    /** Stage PROTECT: a click in a deposit-only or view-only container of somebody else (1.9.0). */
+    public void limitedClick(org.bukkit.event.inventory.InventoryClickEvent event) {
+        if (limitedViews.isEmpty() || !(event.getWhoClicked() instanceof Player player)) return;
+        LimitedAccess.View view = limitedViews.get(player.getUniqueId());
+        org.bukkit.inventory.Inventory top = InventoryCompat.top(event.getView());
+        if (view == null || !view.shows(top.getLocation())) return;
+        boolean inTop = event.getRawSlot() >= 0 && event.getRawSlot() < top.getSize();
+        org.bukkit.inventory.ItemStack current = event.getCurrentItem();
+        boolean slotEmpty = current == null || current.getType().isAir();
+        if (!LimitedAccess.allowsClick(view.access(), event.getAction().name(), inTop, slotEmpty)) refuse(event, player);
+    }
+
+    /** A refused click or drag: the client already drew the move, so it gets the real inventory again a tick later. */
+    private void refuse(org.bukkit.event.Cancellable event, Player player) {
+        event.setCancelled(true);
+        nextTick(player, () -> { if (player.isOnline()) player.updateInventory(); });
+    }
+
+    /** Stage PROTECT: dragging items over a deposit-only (allowed) or view-only (refused) container (1.9.0). */
+    public void limitedDrag(org.bukkit.event.inventory.InventoryDragEvent event) {
+        if (limitedViews.isEmpty() || !(event.getWhoClicked() instanceof Player player)) return;
+        LimitedAccess.View view = limitedViews.get(player.getUniqueId());
+        org.bukkit.inventory.Inventory top = InventoryCompat.top(event.getView());
+        if (view == null || !view.shows(top.getLocation())) return;
+        boolean touchesTop = event.getRawSlots().stream().anyMatch(slot -> slot < top.getSize());
+        if (touchesTop && view.access() != LockStore.Access.DEPOSIT) refuse(event, player);
+    }
+
+    @EventHandler
+    public void limitedClose(org.bukkit.event.inventory.InventoryCloseEvent event) {
+        if (!limitedViews.isEmpty()) limitedViews.remove(event.getPlayer().getUniqueId());
+    }
+
+    /** What a player may do in the container they look into; tests and the service read it. */
+    LimitedAccess.View limitedView(UUID player) { return limitedViews.get(player); }
 
     /** Stage PROTECT, registered in {@link #handleBlockEvents}. */
     public void breaking(BlockBreakEvent event) {
         if (!on(Feature.LOCKS)) return;
         Block block = event.getBlock();
+        if (on(Feature.DOORS) && doorAbove(event.getPlayer(), block, event)) return;
         if (!protectable(block)) return;
         if (recovering(block)) { event.setCancelled(true); lang.send(event.getPlayer(), "repair-required"); return; }
         for (Map.Entry<String, LockStore.Lock> entry : locks(block)) {
@@ -500,11 +608,36 @@ final class LocksPlugin implements Listener {
         }
     }
 
+    /**
+     * A door pops off when the block below it goes: a stranger may not break the block a locked door stands on
+     * (1.9.0). True when the break was refused.
+     */
+    private boolean doorAbove(Player player, Block block, BlockBreakEvent event) {
+        Block above = block.getRelative(org.bukkit.block.BlockFace.UP);
+        if (above == null || above.getType() == null || !above.getType().name().endsWith("_DOOR") || !protectable(above)) return false;
+        for (Map.Entry<String, LockStore.Lock> entry : locks(above)) {
+            if (!foreign(player, entry.getValue())) continue;
+            if (!flags.containerLocks(player, above)) return false;
+            event.setCancelled(true);
+            denial(player, entry, "locked");
+            return true;
+        }
+        return false;
+    }
+
     /** Stage OBSERVE, registered in {@link #handleBlockEvents}. */
     public void broken(BlockBreakEvent event) {
         Block block = event.getBlock();
         String k = key(block);
         Optional<LockStore.Lock> lock = store.get(k);
+        if (lock.isEmpty() && block.getType().name().endsWith("_DOOR")) {
+            // the other half of a door carries the lock: the whole door goes, so does its lock
+            try {
+                for (Block part : parts(core.compat().platform(), block))
+                    if (!part.equals(block) && store.get(key(part)).isPresent()) store.remove(key(part), event.getPlayer().getUniqueId().toString());
+            } catch (IOException failure) { fail(event.getPlayer(), failure); }
+            return;
+        }
         if (lock.isEmpty()) return;
         try {
             store.remove(k, event.getPlayer().getUniqueId().toString());
@@ -536,7 +669,7 @@ final class LocksPlugin implements Listener {
                 if (k == null) continue;
                 byCell.remove(cellKey(edit.x(i), edit.y(i), edit.z(i)));
                 BlockData before = edit.before(i), after = edit.after(i);
-                if (after.getMaterial() == before.getMaterial() && (!on(Feature.LISTED_ONLY) || patterns.matches(after.getMaterial().name()))) continue;
+                if (after.getMaterial() == before.getMaterial() && (!on(Feature.LISTED_ONLY) || listed(after.getMaterial()))) continue;
                 Optional<LockStore.Lock> lock = store.get(k);
                 if (lock.isEmpty()) continue;
                 store.remove(k);
@@ -553,7 +686,7 @@ final class LocksPlugin implements Listener {
         org.bukkit.block.BlockFace side = chest.getType() == org.bukkit.block.data.type.Chest.Type.LEFT ? clockwise(chest.getFacing()) : clockwise(clockwise(clockwise(chest.getFacing())));
         int px = x + side.getModX(), pz = z + side.getModZ();
         Material now = edit.peek(px, y, pz);
-        if (now != before.getMaterial() || (on(Feature.LISTED_ONLY) && !patterns.matches(now.name()))) return;
+        if (now != before.getMaterial() || (on(Feature.LISTED_ONLY) && !listed(now))) return;
         String partner = LockStore.key(edit.world(), px, y, pz);
         if (store.get(partner).isEmpty()) store.put(partner, lock);
     }
@@ -575,7 +708,7 @@ final class LocksPlugin implements Listener {
         List<Damaged> candidates = new ArrayList<>();
         for (Block block : affected) store.get(key(block)).ifPresent(lock ->
                 candidates.add(new Damaged(block, block.getType(), lock, parts(core.compat().platform(), block))));
-        if (!candidates.isEmpty()) afterWorldChange(() -> {
+        if (!candidates.isEmpty()) afterWorldChange(candidates.get(0).block().getLocation(), () -> {
             try {
                 for (Damaged candidate : candidates) {
                     Block block = candidate.block();
@@ -590,7 +723,8 @@ final class LocksPlugin implements Listener {
         });
     }
 
-    void afterWorldChange(Runnable task) { Bukkit.getScheduler().runTask(host(), task); }
+    /** Runs {@code task} one tick later on the thread that owns {@code at} (Folia: the region of the damaged blocks). */
+    void afterWorldChange(Location at, Runnable task) { if (tasks != null) tasks.regionLater(at, 1, task); }
 
     private static boolean loaded(Block block) {
         return block.getWorld().isChunkLoaded(block.getX() >> 4, block.getZ() >> 4);
@@ -638,21 +772,23 @@ final class LocksPlugin implements Listener {
     /** Stage PROTECT, registered in {@link #handleProtectionEvents}. */
     public void hopper(InventoryMoveItemEvent event) {
         if (!live(Feature.HOPPERS)) return;
+        // 1.9.0: no Inventory.getHolder() here. On Spigot and Paper it copies the whole block state (with its items)
+        // for every moved item, the classic hopper lag of lock plugins. An inventory of an entity (hopper or chest
+        // minecart) sits in a rail or air block, which is never a protectable block, so the block type tells the same.
         Location to = event.getDestination().getLocation();
-        if (store.recoveryRequired() && to != null && !(event.getDestination().getHolder() instanceof org.bukkit.entity.Entity)
-                && protectable(to.getBlock()) && recovering(to.getBlock())) { event.setCancelled(true); return; }
+        Block destination = to == null ? null : to.getBlock();
+        boolean destinationBlock = destination != null && protectable(destination);
+        if (store.recoveryRequired() && destinationBlock && recovering(destination)) { event.setCancelled(true); return; }
         Location from = event.getSource().getLocation();
-        if (from == null || event.getSource().getHolder() instanceof org.bukkit.entity.Entity) return;
+        if (from == null) return;
         Block source = from.getBlock();
         if (!protectable(source)) return;
         if (recovering(source)) { event.setCancelled(true); return; }
         Optional<Map.Entry<String, LockStore.Lock>> lock = lockOf(source);
         if (lock.isEmpty()) return;
-        UUID destinationOwner = to == null || event.getDestination().getHolder() instanceof org.bukkit.entity.Entity ? null
-                : lockOf(to.getBlock()).map(e -> e.getValue().owner()).orElse(null);
-        if (destinationOwner == null && event.getSource().equals(event.getInitiator()) && to != null
-                && !(event.getDestination().getHolder() instanceof org.bukkit.entity.Entity)
-                && to.getBlock().equals(outputOf(source))) return;
+        UUID destinationOwner = !destinationBlock ? null : lockOf(destination).map(e -> e.getValue().owner()).orElse(null);
+        if (destinationOwner == null && event.getSource().equals(event.getInitiator()) && destination != null
+                && destination.equals(outputOf(source))) return;
         if (!lock.get().getValue().owner().equals(destinationOwner) && flags.worldProtection(source, "hoppers")) event.setCancelled(true);
     }
 
@@ -664,6 +800,7 @@ final class LocksPlugin implements Listener {
         publicUntil.remove(player.getUniqueId());
         selections.remove(player.getUniqueId());
         unlocked.remove(player.getUniqueId());
+        limitedViews.remove(player.getUniqueId());
         // the ranking keeps showing an owner who leaves under the name they had (memory only, nothing is saved)
         if (store != null && store.owners().containsKey(player.getUniqueId())) ownerNames.put(player.getUniqueId(), player.getName());
     }
@@ -698,6 +835,63 @@ final class LocksPlugin implements Listener {
         LockStore.Lock l = lock.get().getValue();
         lang.send(player, "info", "owner", name(l.owner()), "password", lang.plain(player, l.hasPassword() ? "yes" : "no"),
                 "buddies", store.buddies(l.owner()).size());
+        // 1.9.0: who else may open this one container, and what everybody else may do
+        LockStore.Access access = accessOf(l);
+        if (!l.guests().isEmpty() || access != LockStore.Access.PRIVATE)
+            lang.send(player, "info-access", "mode", lang.plain(player, "access." + access.id()),
+                    "guests", l.guests().isEmpty() ? "-" : String.join(", ", l.guests().stream().map(this::name).sorted(String.CASE_INSENSITIVE_ORDER).toList()));
+    }
+
+    // ---- access modes (1.9.0) ------------------------------------------------------------------------------------
+
+    void access(Player player, String mode) {
+        if (off(player, Feature.ACCESS_MODES)) return;
+        Block block = target(player);
+        if (block == null) return;
+        LockStore.Access access = null;
+        if (mode != null) for (LockStore.Access candidate : LockStore.Access.values())
+            if (candidate.id().equalsIgnoreCase(mode) || lang.plain(player, "access-word." + candidate.id()).equalsIgnoreCase(mode)) access = candidate;
+        if (access == null) { lang.send(player, "access-unknown"); return; }
+        send(player, access(player, block, access));
+    }
+
+    /** Sets what everybody without full access may do with this container (both halves of a double chest). */
+    Msg access(Player player, Block block, LockStore.Access access) {
+        Msg off = offMsg(Feature.ACCESS_MODES);
+        if (off != null) return off;
+        var lock = lockOf(block);
+        Msg denied = notOwned(player, lock);
+        if (denied != null) return denied;
+        if (door(block)) return Msg.no("access-containers-only");
+        try {
+            for (Map.Entry<String, LockStore.Lock> entry : locks(block))
+                if (entry.getValue().access() != access) store.put(entry.getKey(), entry.getValue().withAccess(access), player.getUniqueId().toString(), "access-" + access.id());
+            recheckContainer(block);
+            return Msg.ok("access-set", "mode", lang.plain(player, "access." + access.id()));
+        } catch (IOException failure) { return failed(failure); }
+    }
+
+    // ---- lock limits (1.9.0) ---------------------------------------------------------------------------------------
+
+    /** The most locks this player may own, 0 = no limit (switch off, bypass, or no limit configured). */
+    int lockLimit(Player player) {
+        if (!on(Feature.LIMITS) || player.hasPermission(BYPASS)) return 0;
+        var section = getConfig().getConfigurationSection("lock-limits");
+        Map<String, Integer> ranks = new HashMap<>();
+        var rankSection = section == null ? null : section.getConfigurationSection("ranks");
+        if (rankSection != null) for (String rank : rankSection.getKeys(false)) ranks.put(rank, rankSection.getInt(rank, 0));
+        List<String> nodes = new ArrayList<>();
+        for (var info : player.getEffectivePermissions())
+            if (info.getValue() && info.getPermission().startsWith(LockLimits.NODE)) nodes.add(info.getPermission());
+        return LockLimits.limit(section == null ? 0 : section.getInt("default", 0), ranks, player::hasPermission, nodes);
+    }
+
+    /** The refusal when the player already owns as many locks as their limit allows, null otherwise. */
+    Msg limitReached(Player player) {
+        int max = lockLimit(player);
+        if (max <= 0) return null;
+        int owned = store.owners().getOrDefault(player.getUniqueId(), 0);
+        return owned >= max ? Msg.no("limit-reached", "count", owned, "max", max) : null;
     }
 
     /**
@@ -751,6 +945,8 @@ final class LocksPlugin implements Listener {
             return Msg.no(lock.get().getValue().owner().equals(player.getUniqueId()) ? "already-yours" : "locked", "owner", name(lock.get().getValue().owner()));
         }
         if (reserved(block)) return Msg.no("reserved");
+        Msg full = limitReached(player);
+        if (full != null) return full;
         try {
             store.put(key(block), new LockStore.Lock(player.getUniqueId(), null, null), player.getUniqueId().toString(), "protect");
             return Msg.ok(enforced(block) ? "protected" : "area-inactive");
@@ -851,9 +1047,22 @@ final class LocksPlugin implements Listener {
         if (!(holder instanceof org.bukkit.block.BlockState state)) return;
         Block block = state.getBlock();
         if (!on(Feature.LOCKS) || !enforced(block) || !protectable(block)) return;
+        LockStore.Access limited = null;
         for (var entry : locks(block)) if (!mayOpen(player, entry.getKey(), entry.getValue())) {
-            player.closeInventory();
-            return;
+            LockStore.Access access = accessOf(entry.getValue());
+            if (access == LockStore.Access.PRIVATE || door(block)) {
+                limitedViews.remove(player.getUniqueId());
+                player.closeInventory();
+                return;
+            }
+            limited = LimitedAccess.stricter(limited, access);
+        }
+        // a changed mode applies to who is looking in right now
+        if (limited == null) limitedViews.remove(player.getUniqueId());
+        else {
+            Set<String> keys = new HashSet<>();
+            for (Block part : parts(core.compat().platform(), block)) keys.add(key(part));
+            limitedViews.put(player.getUniqueId(), new LimitedAccess.View(keys, limited));
         }
     }
 
@@ -871,11 +1080,11 @@ final class LocksPlugin implements Listener {
         if (password == null || !lock.get().getValue().matches(password)) return Msg.no("wrong-password");
         var current = lock.get().getValue();
         if (current.rememberMinutes() > 0) {
-            remembered.computeIfAbsent(player.getUniqueId(), ignored -> new HashMap<>()).put(lock.get().getKey(),
+            remembered.computeIfAbsent(player.getUniqueId(), ignored -> new java.util.concurrent.ConcurrentHashMap<>()).put(lock.get().getKey(),
                     new Remembered(current, System.currentTimeMillis() + 60_000L * current.rememberMinutes()));
             return Msg.ok("remembered", "minutes", current.rememberMinutes());
         }
-        unlocked.computeIfAbsent(player.getUniqueId(), k -> new HashMap<>()).put(lock.get().getKey(), lock.get().getValue());
+        unlocked.computeIfAbsent(player.getUniqueId(), k -> new java.util.concurrent.ConcurrentHashMap<>()).put(lock.get().getKey(), lock.get().getValue());
         return Msg.ok("unlocked");
     }
 
@@ -950,7 +1159,7 @@ final class LocksPlugin implements Listener {
         if (denied != null) { send(player, denied); return; }
         var current = lock.get().getValue();
         try {
-            store.put(lock.get().getKey(), new LockStore.Lock(current.owner(), current.salt(), current.hash(), minutes, current.guests()),
+            store.put(lock.get().getKey(), new LockStore.Lock(current.owner(), current.salt(), current.hash(), minutes, current.guests(), UUID.randomUUID(), current.access()),
                     player.getUniqueId().toString(), "remember-duration");
             recheckContainer(block);
             lang.send(player, "remember-setting", "minutes", minutes);
@@ -986,23 +1195,30 @@ final class LocksPlugin implements Listener {
             store.share(selected, guest, grant);
             selected.keySet().forEach(key -> store.history.add(grant ? "grant" : "revoke", player.getUniqueId().toString(), key + " " + guest));
             Player online = Bukkit.getPlayer(guest);
-            if (online != null) recheckViewer(online);
+            if (online != null) runFor(online, () -> recheckViewer(online));
             lang.send(player, "share-result", "count", selected.size(), "player", guestName, "allowed", lang.plain(player, grant ? "yes" : "no"));
         } catch (IOException failure) { fail(player, failure); }
     }
 
+    /** Global timer: hands every player in public placement mode to his own thread (Folia). */
     void publicIndicators() {
+        if (publicUntil.isEmpty()) return;
         long now = System.currentTimeMillis();
-        var active = publicUntil.entrySet().iterator();
-        while (active.hasNext()) {
-            var entry = active.next();
-            Player player = Bukkit.getPlayer(entry.getKey());
-            long seconds = (entry.getValue() - now + 999) / 1000;
-            if (player == null || seconds <= 0 || !on(Feature.AUTO_PROTECT)) {
-                active.remove();
-                if (player != null && on(Feature.AUTO_PROTECT)) lang.send(player, "public-ended");
-            } else core.compat().platform().sendActionBar(player, lang.component(player, "public-remaining", "seconds", seconds));
+        for (UUID id : List.copyOf(publicUntil.keySet())) {
+            Player player = Bukkit.getPlayer(id);
+            if (player == null) publicUntil.remove(id);
+            else runFor(player, () -> publicIndicator(player, now));
         }
+    }
+
+    private void publicIndicator(Player player, long now) {
+        Long until = publicUntil.get(player.getUniqueId());
+        if (until == null) return;
+        long seconds = (until - now + 999) / 1000;
+        if (seconds <= 0 || !on(Feature.AUTO_PROTECT)) {
+            publicUntil.remove(player.getUniqueId(), until);
+            if (on(Feature.AUTO_PROTECT)) lang.send(player, "public-ended");
+        } else core.compat().platform().sendActionBar(player, lang.component(player, "public-remaining", "seconds", seconds));
     }
 
     void publicPlacement(Player player) {
@@ -1159,6 +1375,8 @@ final class LocksPlugin implements Listener {
                         .executes(ctx -> p.share(ctx.player(), ctx.input("player"), true)))
                 .sub("revoke", s -> gate(s, p, Feature.BUDDIES).arg(Arg.word("player"))
                         .executes(ctx -> p.share(ctx.player(), ctx.input("player"), false)))
+                .sub("access", s -> gate(s, p, Feature.ACCESS_MODES).playerOnly().arg(Arg.word("mode").suggests(List.of("private", "deposit", "view")))
+                        .executes(ctx -> p.access(ctx.player(), ctx.get("mode"))))
                 .sub("public", s -> gate(s, p, Feature.AUTO_PROTECT).playerOnly().executes(ctx -> p.publicPlacement(ctx.player())))
                 .sub("info", s -> gate(s, p, Feature.MANUAL).playerOnly().executes(ctx -> p.info(ctx.player())))
                 .sub("on", s -> gate(s, p, Feature.MANUAL).playerOnly().executes(ctx -> p.protect(ctx.player())))

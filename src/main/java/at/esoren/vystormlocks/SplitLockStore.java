@@ -104,7 +104,7 @@ final class SplitLockStore {
         // fields, keys, lists or nested blocks require a reviewed legacy repair.
         var metadata = Pattern.compile("\\t+[a-zA-Z][\\w-]*: [\\w -]+");
         Set<String> fields = Set.of("locks", "buddies", "notices", "journal-sequence", "public-containers",
-                "owner", "salt", "hash", "remember-minutes", "guests");
+                "owner", "salt", "hash", "remember-minutes", "guests", "access");
         boolean afterTab = false;
         for (String line : raw.lines().toList()) {
             if (line.isBlank() || line.stripLeading().startsWith("#")) continue;

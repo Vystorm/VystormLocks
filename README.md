@@ -1,12 +1,15 @@
 # Vystorm Locks
 
-Free container protection for Paper 1.20.6–26.x, Java 21 or newer (the build compiles it against the Paper 1.20.6 API). Tested on Paper and Purpur 26.2, Paper 1.20.6 and Spigot 26.2. It needs [Vystorm Core](https://www.spigotmc.org/resources/vystorm-core.139848/) 0.84.0 or newer (free).
+Free container protection for Paper 1.20.6–26.x, Java 21 or newer (the build compiles it against the Paper 1.20.6 API). Tested on Paper and Purpur 26.2, Paper 1.20.6 and Spigot 26.2. It needs [Vystorm Core](https://www.spigotmc.org/resources/vystorm-core.139848/) 0.88.0 or newer (free).
 
 - **Automatic protection:** chests, barrels, shulker boxes, furnaces, hoppers, dispensers, droppers and brewing stands you place are protected right away. Double chests share the protection.
 - **Chest buddies:** Open the buddy controls with `/chestbuddy`. `/chestbuddy add NAME`, `remove NAME` and `list` manage friends who may open all your protected containers.
 - **Passwords:** Open the password field with `/vlock password`, or remove a password with `/vlock password clear`. `/vlock password WORD` puts a password on a container. Others use `/vlock unlock WORD` for the session. The owner can use `/vlock remember MINUTES` to allow a grant lasting up to 60 minutes across reconnects. Zero restores session-only access. Only a salted hash is stored.
 - **Menu (1.5.0):** `/vlock` (or `/lock`, also in `/vmenu`) opens a menu with the container you look at (protect, remove, set or enter a password) and your chest buddies (remove, "Add buddy" through Vystorm Core's player picker on Core 0.71.0 or newer, else a name prompt). Works as a Vystorm Screen and as a chest menu. Sneak and right-click a player for "Add as chest buddy".
 - **Manage protection:** `/vlock info` shows the owner, `/vlock on` protects a container by hand, and `/vlock off` asks before removing the lock and its password.
+- **Deposit-only and view-only:** `/vlock access private|deposit|view` (or the button in `/vlock`) decides what everybody without full access may do with a locked container: nothing, put items in only, or look inside only.
+- **Doors:** doors, trapdoors and fence gates (`doors.blocks`) are locked when placed; both halves of a door share the lock, and the block under a locked door cannot be broken by others.
+- **Lock limits:** `lock-limits.default` (0 = no limit) and `lock-limits.ranks`; permission `vystormlocks.limit.<rank>` or `vystormlocks.limit.<number>`, the highest applies.
 - **No loopholes:** strangers cannot break protected containers, hoppers cannot pull items out (unless they belong to the same owner), and explosions, pistons, withers and fire do not get them either.
 - **Permissions:** `vystormlocks.use` (default true) and `vystormlocks.bypass` (op).
 - **Languages:** 7 languages through the Vystorm Core language system, with a tutorial in `/vmenu`.
@@ -20,6 +23,7 @@ Every feature has an on/off switch, all on by default, listed in Core's `/vadmin
 - `locks.enabled`: the container protection itself (off: nothing is protected, `/vlock` and `/chestbuddy` are off).
 - `auto-protect`, `manual-locks.enabled` (`/vlock`, `/vlock on`, `/vlock off`), `chest-buddies`, `passwords`.
 - `hopper-protection`, `explosion-protection`, `piston-protection.enabled`, `wither-protection.enabled`, `fire-protection.enabled`.
+- `doors.enabled`, `access-modes.enabled`, `lock-limits.enabled`.
 - `tutorial.enabled`.
 - `rankings.enabled`: the ranking `locks:containers` (needs Vystorm Core 0.67.0 or newer).
 

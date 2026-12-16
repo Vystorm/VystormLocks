@@ -95,6 +95,12 @@ commands:
     description: "打开锁菜单，管理选中的容器和好友"
     aliases: []
     sub:
+      access:
+        name: access
+        aliases: []
+        description: "其他人可以做什么：private、deposit 或 view"
+        args:
+          mode: "模式"
       remember:
         description: "限时记住密码访问权限"
       select:
@@ -152,6 +158,9 @@ commands:
         description: "你的箱子好友"
 feature-needs: "<red>这需要 “{name}”（{switch}），但它已在本服务器上关闭。"
 switches:
+  doors: "门、活板门和栅栏门可以上锁"
+  access-modes: "主人可以把容器设为仅存入或仅查看"
+  limits: "按等级限制每位玩家的锁数量（lock-limits）"
   listed-only: "关闭后，已从列表移除的材料仍受现有锁保护。"
   locks: "整个插件：容器保护"
   auto-protect: "放置时自动保护容器"
@@ -170,6 +179,9 @@ placeholder:
   locks_count: "玩家保护的容器数"
   locks_total: "服务器上受保护的方块数"
 switch-names:
+  doors: "门锁"
+  access-modes: "存入与查看"
+  limits: "锁数量上限"
   listed-only: "按材料列表保护"
   locks: "容器保护"
   auto-protect: "自动保护"
@@ -188,6 +200,10 @@ rankings:
     label: "受保护的容器"
     description: "玩家保护的容器数量"
 menu:
+  access-private: "其他人：无权限"
+  access-deposit: "其他人：仅存入"
+  access-view: "其他人：仅查看"
+  access-hint: "点击：无权限 → 仅存入 → 仅查看"
   title: "锁"
   vmenu-desc: "箱子好友和你看着的容器"
   container: "容器"
@@ -229,3 +245,18 @@ menu:
   entry-add-lore: "{player} 将可以打开你所有受保护的容器"
   entry-remove: "将 {player} 从箱子好友中移除"
   entry-remove-lore: "{player} 现在可以打开你受保护的容器"
+limited-deposit: "<gold>仅存入：你可以放入物品，但不能取出。"
+limited-view: "<gold>仅查看：你可以查看内容，但不能做任何更改。"
+limit-reached: "<red>你已拥有 {count} 把锁，上限为 {max}。这个没有上锁。"
+info-access: "<gray>其他人可以：{mode} · 此容器的授权玩家：{guests}"
+access-set: "<green>其他所有人现在可以：{mode}"
+access-unknown: "<red>请选择 private、deposit 或 view。"
+access-containers-only: "<red>只有容器有访问模式；门保持私有。"
+access:
+  private: "无（私有）"
+  deposit: "仅存入"
+  view: "仅查看"
+access-word:
+  private: "私有"
+  deposit: "存入"
+  view: "查看"

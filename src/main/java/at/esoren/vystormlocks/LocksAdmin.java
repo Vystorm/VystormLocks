@@ -153,6 +153,9 @@ final class LocksAdmin {
             var world = Bukkit.getWorld(UUID.fromString(key.substring(0, key.indexOf(':'))));
             var xyz = pos.get();
             if (world == null || !world.isChunkLoaded(xyz[0] >> 4, xyz[2] >> 4)) { unknown++; continue; }
+            // Folia: blocks of other regions may not be read from this thread; they count as unknown
+            if (Vystorm.vystorm_core.schedule.TaskGroup.regionThreaded()
+                    && !Vystorm.vystorm_core.schedule.TaskGroup.owns(new Location(world, xyz[0], xyz[1], xyz[2]))) { unknown++; continue; }
             if (!matcher.matches(world.getBlockAt(xyz[0], xyz[1], xyz[2]).getType().name())) excluded++;
         }
         lang.send(sender, "material-preview", "count", excluded, "unknown", unknown);

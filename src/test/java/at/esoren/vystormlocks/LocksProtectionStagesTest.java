@@ -89,7 +89,7 @@ class LocksProtectionStagesTest {
         when(world.getUID()).thenReturn(UUID.randomUUID());
         chest = block(Material.CHEST, 4);
         store.put(LocksPlugin.key(chest), new LockStore.Lock(OWNER, null, null));
-        org.mockito.Mockito.doNothing().when(locks).afterWorldChange(any());
+        org.mockito.Mockito.doNothing().when(locks).afterWorldChange(any(), any());
         stages = EventStageTesting.detached();
     }
 
@@ -417,7 +417,7 @@ class LocksProtectionStagesTest {
     @Test void observedDamageRemovesOnlyAStillMatchingDestroyedLock() {
         var task = org.mockito.ArgumentCaptor.forClass(Runnable.class);
         locks.observeDamage(List.of(chest));
-        verify(locks).afterWorldChange(task.capture());
+        verify(locks).afterWorldChange(any(), task.capture());
         when(world.isChunkLoaded(0, -1)).thenReturn(true);
         task.getValue().run();
         assertTrue(store.get(LocksPlugin.key(chest)).isPresent());

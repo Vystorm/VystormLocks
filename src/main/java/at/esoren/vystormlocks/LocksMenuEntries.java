@@ -47,7 +47,7 @@ final class LocksMenuEntries {
                         plugin.send(viewer, plugin.removeBuddy(viewer, target.getUniqueId(), target.getName()));
                         return PlayerMenu.Result.REFRESH;
                     }
-                    org.bukkit.Bukkit.getScheduler().runTask(plugin.host(), () -> {
+                    plugin.nextTick(viewer, () -> {
                         if (viewer.isOnline() && viewer.hasPermission(LocksPlugin.USE))
                             confirmAdd(plugin, core, lang, viewer, target);
                     });

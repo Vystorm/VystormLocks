@@ -95,6 +95,12 @@ commands:
     description: "Open Locks to manage the selected container and chest buddies"
     aliases: []
     sub:
+      access:
+        name: access
+        aliases: []
+        description: "What others may do: private, deposit or view"
+        args:
+          mode: "MODE"
       remember:
         description: "Keep password access for a limited time"
       select:
@@ -152,6 +158,9 @@ commands:
         description: "Your chest buddies"
 feature-needs: "<red>This needs “{name}” ({switch}), which is switched off on this server."
 switches:
+  doors: "Doors, trapdoors and fence gates can be locked"
+  access-modes: "Owners can make containers deposit-only or view-only"
+  limits: "Most locks per player by rank (lock-limits)"
   listed-only: "Disable to keep saved locks active on materials removed from the list."
   locks: "The whole plugin: container protection"
   auto-protect: "Protect containers when they are placed"
@@ -170,6 +179,9 @@ placeholder:
   locks_count: "Containers the player protected"
   locks_total: "Protected blocks on the server"
 switch-names:
+  doors: "Door locks"
+  access-modes: "Deposit and view-only"
+  limits: "Lock limits"
   listed-only: "Enforce the material list"
   locks: "Container protection"
   auto-protect: "Automatic protection"
@@ -188,6 +200,10 @@ rankings:
     label: "Protected containers"
     description: "Containers a player protected"
 menu:
+  access-private: "Others: no access"
+  access-deposit: "Others: deposit only"
+  access-view: "Others: view only"
+  access-hint: "Click: no access → deposit only → view only"
   title: "Locks"
   vmenu-desc: "Chest buddies and the container you look at"
   container: "Container"
@@ -229,3 +245,18 @@ menu:
   entry-add-lore: "{player} may open all your protected containers"
   entry-remove: "Remove {player} as chest buddy"
   entry-remove-lore: "{player} can open your protected containers now"
+limited-deposit: "<gold>Deposit only: you can put items in, not take them out."
+limited-view: "<gold>View only: you can look inside, not change anything."
+limit-reached: "<red>You own {count} locks and your limit is {max}. This one was not locked."
+info-access: "<gray>Others may: {mode} · Allowed for this one: {guests}"
+access-set: "<green>Everybody else may now: {mode}"
+access-unknown: "<red>Choose private, deposit or view."
+access-containers-only: "<red>Only containers have an access mode; doors stay private."
+access:
+  private: "nothing (private)"
+  deposit: "put items in only"
+  view: "look inside only"
+access-word:
+  private: "private"
+  deposit: "deposit"
+  view: "view"

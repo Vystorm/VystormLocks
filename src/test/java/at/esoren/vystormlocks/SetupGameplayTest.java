@@ -16,7 +16,8 @@ import org.junit.jupiter.api.Test;
 class SetupGameplayTest {
     private static final List<String> GAMEPLAY = List.of("locks.enabled", "auto-protect", "manual-locks.enabled",
             "listed-only.enabled", "chest-buddies", "passwords", "hopper-protection", "piston-protection.enabled",
-            "wither-protection.enabled", "fire-protection.enabled", "explosion-protection");
+            "wither-protection.enabled", "fire-protection.enabled", "explosion-protection", "doors.enabled", "access-modes.enabled",
+            "lock-limits.enabled");
 
     private static SetupDefinition.Target t(String path) { return new SetupDefinition.Target("config.yml", path); }
 

@@ -177,12 +177,11 @@ class LocksMenuTest {
         when(menu.access(player)).thenReturn(true);
         when(player.getOpenInventory().getTopInventory()).thenReturn(inventory);
         var plugin = menu.plugin();
-        var scheduler = mock(org.bukkit.scheduler.BukkitScheduler.class);
+        // the click runs one tick later on the player's thread (Core task group); here at once
         doAnswer(call -> { call.getArgument(1, Runnable.class).run(); return null; })
-                .when(scheduler).runTask(any(), any(Runnable.class));
+                .when(plugin).nextTick(any(), any(Runnable.class));
         try (var bukkit = mockStatic(org.bukkit.Bukkit.class);
              var items = mockConstruction(org.bukkit.inventory.ItemStack.class)) {
-            bukkit.when(org.bukkit.Bukkit::getScheduler).thenReturn(scheduler);
             LocksChest.open(menu, player, "key");
             var chest = (LocksChest) inventory.getHolder();
             chest.click(player, LocksChest.SLOT_LOCK);

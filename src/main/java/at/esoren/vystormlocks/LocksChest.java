@@ -25,7 +25,7 @@ import org.bukkit.inventory.ItemStack;
  */
 final class LocksChest implements InventoryHolder {
     static final int SIZE = 54;
-    static final int SLOT_INFO = 0, SLOT_LOCK = 2, SLOT_PASSWORD = 3, SLOT_CLEAR = 4, SLOT_UNLOCK = 5, SLOT_ADD = 8, FIRST_BUDDY = 9;
+    static final int SLOT_INFO = 0, SLOT_LOCK = 2, SLOT_PASSWORD = 3, SLOT_CLEAR = 4, SLOT_UNLOCK = 5, SLOT_ACCESS = 6, SLOT_ADD = 8, FIRST_BUDDY = 9;
     static final int PAGE_SIZE = 36, PREVIOUS = 45, BACK = 49, NEXT = 53;
     private int page;
 
@@ -79,6 +79,12 @@ final class LocksChest implements InventoryHolder {
             put(SLOT_INFO, item(platform, Material.CHEST, lang.component(player, "menu.container"),
                     lang.lines(player, !v.passwords() ? "menu.owner-only" : v.password() ? "menu.owner-password" : "menu.owner", "owner", v.owner())), null);
             if (v.manages()) {
+                if (v.accessModes()) {
+                    Material icon = v.access() == LockStore.Access.PRIVATE ? Material.IRON_BARS : v.access() == LockStore.Access.DEPOSIT ? Material.HOPPER : Material.GLASS;
+                    LockStore.Access next = v.access().next();
+                    put(SLOT_ACCESS, item(platform, icon, lang.component(player, "menu.access-" + v.access().id()), lang.lines(player, "menu.access-hint")),
+                            p -> withBlock(p, b -> plugin.send(p, plugin.access(p, b, next))));
+                }
                 if (v.manual()) put(SLOT_LOCK, item(platform, Material.BARRIER, lang.component(player, "menu.unprotect"), lang.lines(player, "menu.unprotect-text", "target", v.targetLabel())),
                         p -> withBlock(p, b -> plugin.confirmRemoval(p, b, () -> menu.open(p, arg))));
                 if (v.passwords()) {
@@ -135,7 +141,7 @@ final class LocksChest implements InventoryHolder {
     void click(Player player, int slot) {
         LocksMenu.Buddy buddy = buddySlots.get(slot);
         Consumer<Player> action = actions.get(slot);
-        Bukkit.getScheduler().runTask(menu.plugin().host(), () -> {
+        menu.plugin().nextTick(player, () -> {
             if (!player.isOnline() || !menu.access(player)) return;
             if (InventoryCompat.top(player.getOpenInventory()).getHolder() != this || !java.util.Objects.equals(buddy, buddySlots.get(slot))
                     || action != actions.get(slot)) return;

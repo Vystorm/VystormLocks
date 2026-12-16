@@ -16,3 +16,4 @@ permissions:
   vystormlocks.bypass:
     description: Open, break and manage every protected container.
     default: op
+folia-supported: true

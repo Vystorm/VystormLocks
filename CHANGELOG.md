@@ -1,3 +1,13 @@
+## 1.9.0 — 2026-12-16
+
+- Runs on Folia: saving, the public placement countdown, refused clicks and destroyed containers are handled on the thread of each player or region, and the lock data can be read by several regions at once. It still runs on Paper, Purpur and Spigot as before.
+- Requires Vystorm Core 0.88.0 or newer.
+- Deposit-only and view-only containers: in `/vlock` (or with `/vlock access private|deposit|view`) the owner chooses what everybody else may do with a locked container. Deposit-only lets others put items in but take nothing out (a donation or mail chest); view-only lets them look inside without changing anything. The owner, chest buddies and players with the password keep full access. Switch: `access-modes.enabled`.
+- Doors, trapdoors and fence gates can be locked and are locked when placed, like containers. Both halves of a door share the lock, and nobody else can break the block a locked door stands on. Iron doors are protected from breaking; redstone still opens them. Switch: `doors.enabled`, block list `doors.blocks`.
+- Lock limits per rank: `lock-limits.default` (0 = no limit) and `lock-limits.ranks`, given with the permission `vystormlocks.limit.<rank>` or as a number with `vystormlocks.limit.<number>`. The highest limit a player has applies. A container placed over the limit stays unlocked with a short note. Switch: `lock-limits.enabled`.
+- `/vlock info` also shows who else may open this one container and what everybody else may do.
+- Hoppers next to locked containers cost less: the check no longer copies the container's block state for every moved item, and double chests are recognised from the block itself.
+
 ## 1.8.3 — 2026-12-12
 
 - Minecraft 1.20.6 only: the Locks menu (`/vlock`) works again. Its buttons did nothing, and players could take the menu items into their own inventory.

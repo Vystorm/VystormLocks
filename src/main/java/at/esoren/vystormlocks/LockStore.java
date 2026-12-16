@@ -17,8 +17,32 @@ import org.bukkit.configuration.file.YamlConfiguration;
  * are kept only as salted SHA-256 hashes. Server thread; tested without a server.
  */
 final class LockStore {
+    /**
+     * What everybody without full access (owner, buddy, guest, password) may do with a locked container (1.9.0):
+     * nothing ({@link #PRIVATE}, the default), put items in but take none out ({@link #DEPOSIT}, a donation chest), or
+     * look inside without changing anything ({@link #VIEW}).
+     */
+    enum Access {
+        PRIVATE, DEPOSIT, VIEW;
+
+        /** The word in locks.yml, the command and the language keys. */
+        String id() { return name().toLowerCase(Locale.ROOT); }
+
+        /** The access of a saved word; anything unknown (an older or broken file) is the safe {@link #PRIVATE}. */
+        static Access of(String id) {
+            if (id != null) for (Access access : values()) if (access.id().equalsIgnoreCase(id.trim())) return access;
+            return PRIVATE;
+        }
+
+        /** The next mode of the menu's cycle button. */
+        Access next() { return values()[(ordinal() + 1) % values().length]; }
+    }
+
     /** A protected block: owner and optional password (salt + hash, both Base64; null = none). */
-    record Lock(UUID owner, String salt, String hash, int rememberMinutes, Set<UUID> guests, UUID passwordRevision) {
+    record Lock(UUID owner, String salt, String hash, int rememberMinutes, Set<UUID> guests, UUID passwordRevision, Access access) {
+        Lock(UUID owner, String salt, String hash, int minutes, Set<UUID> guests, UUID passwordRevision) {
+            this(owner, salt, hash, minutes, guests, passwordRevision, Access.PRIVATE);
+        }
         Lock(UUID owner, String salt, String hash, int minutes, Set<UUID> guests) {
             this(owner, salt, hash, minutes, guests, UUID.randomUUID());
         }
@@ -26,6 +50,7 @@ final class LockStore {
         Lock(UUID owner, String salt, String hash) { this(owner, salt, hash, 0, Set.of()); }
         Lock {
             guests = Set.copyOf(guests);
+            if (access == null) access = Access.PRIVATE;
             if (rememberMinutes < 0 || rememberMinutes > 60) throw new IllegalArgumentException("Invalid password duration");
         }
         boolean hasPassword() { return hash != null; }
@@ -34,11 +59,14 @@ final class LockStore {
                     Base64.getDecoder().decode(hash), digest(Base64.getDecoder().decode(salt), password));
         }
         Lock withPassword(String password) {
-            if (password == null) return new Lock(owner, null, null, rememberMinutes, guests);
+            if (password == null) return new Lock(owner, null, null, rememberMinutes, guests, UUID.randomUUID(), access);
             byte[] s = new byte[16];
             new SecureRandom().nextBytes(s);
-            return new Lock(owner, Base64.getEncoder().encodeToString(s), Base64.getEncoder().encodeToString(digest(s, password)), rememberMinutes, guests);
+            return new Lock(owner, Base64.getEncoder().encodeToString(s), Base64.getEncoder().encodeToString(digest(s, password)), rememberMinutes, guests,
+                    UUID.randomUUID(), access);
         }
+        /** The same lock with another access for everybody else; password grants stay valid. */
+        Lock withAccess(Access access) { return new Lock(owner, salt, hash, rememberMinutes, guests, passwordRevision, access); }
     }
 
     static byte[] digest(byte[] salt, String password) {
@@ -61,10 +89,13 @@ final class LockStore {
 
     final LockHistory history;
     final Writer files;
-    private final Set<String> reserved = new HashSet<>();
-    private final Map<String, Lock> locks = new HashMap<>();
-    private final Map<UUID, Set<UUID>> buddies = new HashMap<>();
-    private final Map<UUID, Set<UUID>> notices = new HashMap<>();
+    // Folia: hoppers and players in different regions read these from several threads at once. Reads go to the
+    // concurrent maps without a lock; every change (rare: a player locks, unlocks or edits) is synchronized on the
+    // store, so the journal sequence and the maps change together.
+    private final Set<String> reserved = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private final Map<String, Lock> locks = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<UUID, Set<UUID>> buddies = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<UUID, Set<UUID>> notices = new java.util.concurrent.ConcurrentHashMap<>();
 
     Set<UUID> notices(UUID buddy) { return Set.copyOf(notices.getOrDefault(buddy, Set.of())); }
 
@@ -74,7 +105,7 @@ final class LockStore {
         return owners;
     }
 
-    void notified(UUID owner, UUID buddy) throws IOException {
+    synchronized void notified(UUID owner, UUID buddy) throws IOException {
         if (!notices(buddy).contains(owner)) return;
         record("notified", owner.toString(), buddy.toString());
         clearNotice(owner, buddy);
@@ -87,7 +118,7 @@ final class LockStore {
     }
 
     /** The keys of the locks per chunk ({@code worldUUID:chunkX:chunkZ}), so a bulk edit looks at one chunk's locks only (1.5.1). */
-    private final Map<String, Set<String>> chunks = new HashMap<>();
+    private final Map<String, Set<String>> chunks = new java.util.concurrent.ConcurrentHashMap<>();
 
     /** @param files Core's file part, {@code api.data().files()} */
     LockStore(Path file, Writer files) { this(file, files, null); }
@@ -198,7 +229,7 @@ final class LockStore {
                 }
                 int remember = s.getInt("remember-minutes", 0);
                 if (remember < 0 || remember > 60) { rejected("locks." + key + ".remember-minutes"); remember = 0; }
-                locks.put(plain, new Lock(owner, salt, hash, remember, guests));
+                locks.put(plain, new Lock(owner, salt, hash, remember, guests, UUID.randomUUID(), Access.of(s.getString("access"))));
                 index(plain);
             }
             catch (IllegalArgumentException broken) { rejected("locks." + key); }
@@ -207,7 +238,7 @@ final class LockStore {
         if (b == null && yaml.contains("buddies")) rejected("buddies");
         if (b != null) for (String owner : b.getKeys(false)) {
             try {
-                Set<UUID> set = new LinkedHashSet<>();
+                Set<UUID> set = new java.util.concurrent.CopyOnWriteArraySet<>();
                 UUID ownerId = uuid(owner);
                 if (!b.isList(owner)) rejected("buddies." + owner);
                 for (String id : b.getStringList(owner)) {
@@ -223,7 +254,7 @@ final class LockStore {
             for (String ownerId : pending.getStringList(id)) {
                 try {
                     UUID owner = uuid(ownerId), buddy = uuid(id);
-                    if (isBuddy(owner, buddy)) notices.computeIfAbsent(buddy, k -> new HashSet<>()).add(owner);
+                    if (isBuddy(owner, buddy)) notices.computeIfAbsent(buddy, k -> new java.util.concurrent.CopyOnWriteArraySet<>()).add(owner);
                 } catch (IllegalArgumentException invalid) { rejected("notices." + id); }
             }
         }
@@ -253,7 +284,7 @@ final class LockStore {
     private long revision, reviewedAt;
     private long writtenSequence = -1;
 
-    void restore(LockStore candidate) throws IOException {
+    synchronized void restore(LockStore candidate) throws IOException {
         if (candidate.reviewedAt != revision) throw new IOException("Locks changed during review. Repeat the preview.");
         synchronized (writing) {
             if (candidate.repairPart != null) {
@@ -282,7 +313,7 @@ final class LockStore {
 
     boolean reserved(String key) { return reserved.contains(key); }
 
-    void reserve(List<String> keys, boolean enabled) throws IOException {
+    synchronized void reserve(List<String> keys, boolean enabled) throws IOException {
         for (String key : keys) checkWritable(key);
         var data = snapshot();
         for (String key : keys) {
@@ -292,7 +323,7 @@ final class LockStore {
         replace(data);
     }
 
-    void share(Map<String, Lock> reviewed, UUID guest, boolean grant) throws IOException {
+    synchronized void share(Map<String, Lock> reviewed, UUID guest, boolean grant) throws IOException {
         for (String key : reviewed.keySet()) checkWritable(key);
         var data = snapshot();
         for (var entry : reviewed.entrySet()) {
@@ -300,17 +331,17 @@ final class LockStore {
             if (locks.get(entry.getKey()) != lock) throw new IOException("Selection changed. Select the containers again.");
             Set<UUID> guests = new HashSet<>(lock.guests());
             if (grant) guests.add(guest); else guests.remove(guest);
-            data.locks().put(entry.getKey(), new Lock(lock.owner(), lock.salt(), lock.hash(), lock.rememberMinutes(), guests, lock.passwordRevision()));
+            data.locks().put(entry.getKey(), new Lock(lock.owner(), lock.salt(), lock.hash(), lock.rememberMinutes(), guests, lock.passwordRevision(), lock.access()));
         }
         replace(data);
     }
 
-    void transfer(Map<String, Lock> reviewed, UUID successor) throws IOException {
+    synchronized void transfer(Map<String, Lock> reviewed, UUID successor) throws IOException {
         for (String key : reviewed.keySet()) checkWritable(key);
         for (var entry : reviewed.entrySet())
             if (locks.get(entry.getKey()) != entry.getValue()) throw new IOException("Selection changed. Repeat the preview.");
         var data = snapshot();
-        reviewed.forEach((key, lock) -> data.locks().put(key, new Lock(successor, lock.salt(), lock.hash(), lock.rememberMinutes(), lock.guests())));
+        reviewed.forEach((key, lock) -> data.locks().put(key, new Lock(successor, lock.salt(), lock.hash(), lock.rememberMinutes(), lock.guests(), UUID.randomUUID(), lock.access())));
         replace(data);
     }
 
@@ -358,7 +389,7 @@ final class LockStore {
     int count(UUID owner) { int n = 0; for (Lock lock : locks.values()) if (lock.owner().equals(owner)) n++; return n; }
 
     /** Protected blocks per owner (the ranking {@code locks:containers}); counted again only after a lock changed. */
-    private Map<UUID, Integer> owners;
+    private volatile Map<UUID, Integer> owners;
 
     Map<UUID, Integer> owners() {
         Map<UUID, Integer> current = owners;
@@ -372,9 +403,9 @@ final class LockStore {
 
     void put(String key, Lock lock) throws IOException { put(key, lock, "system", "lock-update"); }
 
-    void put(String key, Lock lock, String actor, String action) throws IOException {
+    synchronized void put(String key, Lock lock, String actor, String action) throws IOException {
         record("put-access", key, lock.owner().toString(), lock.salt(), lock.hash(), Integer.toString(lock.rememberMinutes()),
-                String.join(",", lock.guests().stream().map(UUID::toString).toList()));
+                String.join(",", lock.guests().stream().map(UUID::toString).toList()), lock.access().id());
         locks.put(key, lock);
         index(key);
         owners = null;
@@ -384,7 +415,7 @@ final class LockStore {
 
     boolean remove(String key) throws IOException { return remove(key, "system"); }
 
-    boolean remove(String key, String actor) throws IOException {
+    synchronized boolean remove(String key, String actor) throws IOException {
         if (!locks.containsKey(key)) return false;
         record("remove", key);
         locks.remove(key);
@@ -405,7 +436,7 @@ final class LockStore {
 
     private void index(String key) {
         String chunk = chunkOf(key);
-        if (chunk != null) chunks.computeIfAbsent(chunk, c -> new HashSet<>()).add(key);
+        if (chunk != null) chunks.computeIfAbsent(chunk, c -> java.util.concurrent.ConcurrentHashMap.newKeySet()).add(key);
     }
 
     private void unindex(String key) {
@@ -422,15 +453,15 @@ final class LockStore {
 
     Set<UUID> buddies(UUID owner) { return Collections.unmodifiableSet(buddies.getOrDefault(owner, Set.of())); }
     boolean isBuddy(UUID owner, UUID player) { return buddies.getOrDefault(owner, Set.of()).contains(player); }
-    boolean addBuddy(UUID owner, UUID buddy) throws IOException {
+    synchronized boolean addBuddy(UUID owner, UUID buddy) throws IOException {
         if (isBuddy(owner, buddy)) return false;
         record("addBuddy", owner.toString(), buddy.toString());
-        buddies.computeIfAbsent(owner, k -> new LinkedHashSet<>()).add(buddy);
-        notices.computeIfAbsent(buddy, k -> new HashSet<>()).add(owner);
+        buddies.computeIfAbsent(owner, k -> new java.util.concurrent.CopyOnWriteArraySet<>()).add(buddy);
+        notices.computeIfAbsent(buddy, k -> new java.util.concurrent.CopyOnWriteArraySet<>()).add(owner);
         changed();
         return true;
     }
-    boolean removeBuddy(UUID owner, UUID buddy) throws IOException {
+    synchronized boolean removeBuddy(UUID owner, UUID buddy) throws IOException {
         Set<UUID> set = buddies.get(owner);
         if (set == null || !set.contains(buddy)) return false;
         record("removeBuddy", owner.toString(), buddy.toString());
@@ -488,19 +519,23 @@ final class LockStore {
                             String salt = data.readUTF(), hash = data.readUTF();
                             int minutes = 0;
                             Set<UUID> guests = new HashSet<>();
+                            Access access = Access.PRIVATE;
                             if (operation.equals("put-access")) {
                                 minutes = Integer.parseInt(data.readUTF());
                                 String guestIds = data.readUTF();
                                 if (!guestIds.isEmpty()) for (String id : guestIds.split(",")) guests.add(UUID.fromString(id));
+                                // the access mode came with 1.9.0 as a last field; entries of older versions end before it
+                                try { access = Access.of(data.readUTF()); } catch (java.io.EOFException olderEntry) { access = Access.PRIVATE; }
                             }
-                            locks.put(key, new Lock(owner, salt.isEmpty() ? null : salt, hash.isEmpty() ? null : hash, minutes, guests));
+                            locks.put(key, new Lock(owner, salt.isEmpty() ? null : salt, hash.isEmpty() ? null : hash, minutes, guests,
+                                    UUID.randomUUID(), access));
                             index(key);
                         }
                         case "remove" -> { locks.remove(key); unindex(key); }
                         case "addBuddy" -> {
                             UUID owner = UUID.fromString(key), buddy = UUID.fromString(data.readUTF());
-                            buddies.computeIfAbsent(owner, k -> new LinkedHashSet<>()).add(buddy);
-                            notices.computeIfAbsent(buddy, k -> new HashSet<>()).add(owner);
+                            buddies.computeIfAbsent(owner, k -> new java.util.concurrent.CopyOnWriteArraySet<>()).add(buddy);
+                            notices.computeIfAbsent(buddy, k -> new java.util.concurrent.CopyOnWriteArraySet<>()).add(owner);
                         }
                         case "notified" -> clearNotice(UUID.fromString(key), UUID.fromString(data.readUTF()));
                         case "removeBuddy" -> {
@@ -576,12 +611,12 @@ final class LockStore {
     void merge(Snapshot data) {
         locks.putAll(data.locks());
         data.locks().keySet().forEach(this::index);
-        data.buddies().forEach((id, ids) -> buddies.put(id, new LinkedHashSet<>(ids)));
-        data.notices().forEach((id, ids) -> notices.put(id, new HashSet<>(ids)));
+        data.buddies().forEach((id, ids) -> buddies.put(id, new java.util.concurrent.CopyOnWriteArraySet<>(ids)));
+        data.notices().forEach((id, ids) -> notices.put(id, new java.util.concurrent.CopyOnWriteArraySet<>(ids)));
         reserved.addAll(data.reserved());
     }
 
-    Snapshot snapshot() {
+    synchronized Snapshot snapshot() {
         Map<UUID, List<UUID>> b = new LinkedHashMap<>();
         buddies.forEach((owner, set) -> b.put(owner, List.copyOf(set)));
         Map<UUID, List<UUID>> pending = new HashMap<>();
@@ -590,7 +625,7 @@ final class LockStore {
     }
 
     /** Server thread, called every few seconds: hands the changes since the last call to the writer. */
-    void flush() {
+    synchronized void flush() {
         Executor current = writer;
         if (recoveryRequired || current == null || !dirty.getAndSet(false)) return;
         Snapshot snapshot = snapshot();
@@ -602,7 +637,7 @@ final class LockStore {
      * Server thread, at plugin stop: waits for the writer (up to 30 seconds), then writes the changes that are left on
      * this thread. Later changes are written at once.
      */
-    void close() {
+    synchronized void close() {
         Executor current = writer;
         writer = null;
         if (current instanceof java.util.concurrent.ExecutorService service) {
@@ -645,6 +680,7 @@ final class LockStore {
             yaml.set(path + ".owner", lock.owner().toString());
             if (lock.rememberMinutes() > 0) yaml.set(path + ".remember-minutes", lock.rememberMinutes());
             if (!lock.guests().isEmpty()) yaml.set(path + ".guests", lock.guests().stream().map(UUID::toString).toList());
+            if (lock.access() != Access.PRIVATE) yaml.set(path + ".access", lock.access().id());
             if (lock.hasPassword()) { yaml.set(path + ".salt", lock.salt()); yaml.set(path + ".hash", lock.hash()); }
         });
         snapshot.buddies().forEach((owner, list) -> yaml.set("buddies." + owner, list.stream().map(UUID::toString).toList()));

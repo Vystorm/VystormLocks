@@ -7,7 +7,7 @@ import java.util.UUID;
 /** Show the first denial immediately and suppress the same message for two seconds. */
 final class DenialMessages {
     private record Denial(String message, UUID owner, long when) {}
-    private final Map<UUID, Map<String, Denial>> last = new HashMap<>();
+    private final Map<UUID, Map<String, Denial>> last = new java.util.concurrent.ConcurrentHashMap<>();
 
     boolean show(UUID player, String key, String message, UUID owner) {
         long now = System.nanoTime();

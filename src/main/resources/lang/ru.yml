@@ -95,6 +95,12 @@ commands:
     description: "Открыть меню замков для управления контейнером и друзьями"
     aliases: []
     sub:
+      access:
+        name: access
+        aliases: []
+        description: "Что могут другие: private, deposit или view"
+        args:
+          mode: "РЕЖИМ"
       remember:
         description: "Запомнить пароль на ограниченное время"
       select:
@@ -152,6 +158,9 @@ commands:
         description: "Твои друзья по сундукам"
 feature-needs: "<red>Для этого нужна функция «{name}» ({switch}), а она отключена на этом сервере."
 switches:
+  doors: "Двери, люки и калитки можно запирать"
+  access-modes: "Владельцы могут сделать контейнер только для вклада или только для просмотра"
+  limits: "Максимум замков на игрока по рангу (lock-limits)"
   listed-only: "Отключите для сохранения защиты материалов, удалённых из списка."
   locks: "Весь плагин: защита контейнеров"
   auto-protect: "Защищать контейнеры при установке"
@@ -170,6 +179,9 @@ placeholder:
   locks_count: "Контейнеры, защищённые игроком"
   locks_total: "Защищённые блоки на сервере"
 switch-names:
+  doors: "Замки дверей"
+  access-modes: "Вклад и просмотр"
+  limits: "Лимиты замков"
   listed-only: "Учитывать список материалов"
   locks: "Защита контейнеров"
   auto-protect: "Автоматическая защита"
@@ -188,6 +200,10 @@ rankings:
     label: "Защищённые контейнеры"
     description: "Контейнеры, которые защитил игрок"
 menu:
+  access-private: "Другие: нет доступа"
+  access-deposit: "Другие: только вклад"
+  access-view: "Другие: только просмотр"
+  access-hint: "Клик: нет доступа → только вклад → только просмотр"
   title: "Замки"
   vmenu-desc: "Друзья сундуков и контейнер, на который ты смотришь"
   container: "Контейнер"
@@ -229,3 +245,18 @@ menu:
   entry-add-lore: "{player} сможет открывать все твои защищённые контейнеры"
   entry-remove: "Удалить {player} из друзей сундуков"
   entry-remove-lore: "{player} сейчас может открывать твои защищённые контейнеры"
+limited-deposit: "<gold>Только вклад: можно класть предметы, но не забирать."
+limited-view: "<gold>Только просмотр: можно смотреть, но ничего не менять."
+limit-reached: "<red>У вас {count} замков, ваш лимит — {max}. Этот блок не заперт."
+info-access: "<gray>Другим можно: {mode} · Доступ к этому: {guests}"
+access-set: "<green>Всем остальным теперь можно: {mode}"
+access-unknown: "<red>Выберите private, deposit или view."
+access-containers-only: "<red>Режим доступа есть только у контейнеров; двери остаются закрытыми."
+access:
+  private: "ничего (приватно)"
+  deposit: "только класть"
+  view: "только смотреть"
+access-word:
+  private: "приватно"
+  deposit: "вклад"
+  view: "просмотр"

@@ -71,6 +71,34 @@ manual-locks:
 # Maximum chest buddies per player.
 max-buddies: 32
 
+# Doors, trapdoors and fence gates (1.9.0): they can be locked like containers and are locked when placed while
+# auto-protect is on. Both halves of a door share the lock, and nobody else can break the block a locked door stands
+# on. Iron doors and trapdoors are only protected from breaking (redstone still opens them). Off: doors are not
+# locked any more; saved door locks stay and count again when it is back on.
+doors:
+  enabled: true
+  blocks:
+    - "*_DOOR"
+    - "*_TRAPDOOR"
+    - "*_FENCE_GATE"
+
+# Deposit-only and view-only containers (1.9.0): the owner chooses in /vlock (or /vlock access) what everybody else
+# may do: "private" (nothing, the default for every lock), "deposit" (put items in, take nothing out) or "view" (look
+# inside, change nothing). Owner, chest buddies and players with the password keep full access. Off: every lock is
+# private again; the chosen modes stay saved.
+access-modes:
+  enabled: true
+
+# Most locks one player may own (1.9.0). "default" applies to everybody, 0 = no limit. A player with the permission
+# vystormlocks.limit.<rank> gets the limit of that rank below, and vystormlocks.limit.<number> (e.g.
+# vystormlocks.limit.50) gives that number; the highest limit a player has applies, 0 counts as no limit. Players with
+# vystormlocks.bypass have no limit. Locks over the limit stay; only new ones are refused.
+lock-limits:
+  enabled: true
+  default: 0
+  ranks:
+    vip: 500
+
 # Ranking for Vystorm Boards and placeholders: locks:containers, the players with the most protected containers
 # (offline players included, no locations). Needs Vystorm Core 0.67.0 or newer; with an older Core nothing is offered
 # and the rest of the plugin works as before. Off: the ranking is not offered.

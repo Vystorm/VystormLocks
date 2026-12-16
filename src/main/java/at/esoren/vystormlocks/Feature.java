@@ -29,6 +29,12 @@ enum Feature {
     PISTONS("piston-protection.enabled"),
     WITHERS("wither-protection.enabled"),
     FIRE("fire-protection.enabled"),
+    /** Doors, trapdoors and fence gates can be locked and are locked when placed (1.9.0). */
+    DOORS("doors.enabled"),
+    /** Deposit-only and view-only containers for everybody without full access (1.9.0). */
+    ACCESS_MODES("access-modes.enabled"),
+    /** Most locks per player, by rank permission (1.9.0); the default limit is "no limit". */
+    LIMITS("lock-limits.enabled"),
     /** The ranking locks:containers in Core's placeholders (1.4.0; needs Core 0.67.0, otherwise nothing is offered). */
     RANKINGS("rankings.enabled"),
     /** Main-menu tutorial visibility. */

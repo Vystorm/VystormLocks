@@ -133,12 +133,19 @@ final class LocksMenu {
      * {@code manages}: the player owns it (or has bypass).
      */
     record View(boolean target, String owner, boolean manages, boolean password,
-                boolean manual, boolean passwords, boolean buddiesOn, List<Buddy> buddies, String targetLabel, boolean enforced, boolean buddiesOnly) {}
+                boolean manual, boolean passwords, boolean buddiesOn, List<Buddy> buddies, String targetLabel, boolean enforced, boolean buddiesOnly,
+                boolean accessModes, LockStore.Access access) {
+        View(boolean target, String owner, boolean manages, boolean password, boolean manual, boolean passwords, boolean buddiesOn,
+             List<Buddy> buddies, String targetLabel, boolean enforced, boolean buddiesOnly) {
+            this(target, owner, manages, password, manual, passwords, buddiesOn, buddies, targetLabel, enforced, buddiesOnly, false, LockStore.Access.PRIVATE);
+        }
+    }
 
     View view(Player player, Block block, boolean buddiesOnly) {
         boolean target = block != null;
         String owner = null;
         boolean manages = false, password = false;
+        LockStore.Access access = LockStore.Access.PRIVATE;
         if (target) {
             Optional<Map.Entry<String, LockStore.Lock>> lock = plugin.lockOf(block);
             if (lock.isPresent()) {
@@ -146,13 +153,15 @@ final class LocksMenu {
                 owner = plugin.name(l.owner());
                 manages = l.owner().equals(player.getUniqueId()) || player.hasPermission(LocksPlugin.BYPASS);
                 password = l.hasPassword();
+                access = l.access();
             }
         }
         List<Buddy> buddies = new ArrayList<>();
         for (UUID id : plugin.buddiesOf(player)) buddies.add(new Buddy(id, plugin.name(id)));
         buddies.sort(Comparator.comparing(b -> b.name().toLowerCase(java.util.Locale.ROOT)));
         return new View(target, owner, manages, password, plugin.on(Feature.MANUAL), plugin.passwords(), plugin.buddies(), buddies,
-                target ? LocksPlugin.targetLabel(block) : "", !target || plugin.enforced(block), buddiesOnly);
+                target ? LocksPlugin.targetLabel(block) : "", !target || plugin.enforced(block), buddiesOnly,
+                target && plugin.on(Feature.ACCESS_MODES) && !plugin.door(block), access);
     }
 
     String sessionTarget(PanelContext ctx) {
@@ -173,6 +182,7 @@ final class LocksMenu {
             @Override public Result unlock(PanelAction a, String value) { return withBlock(a, arg, b -> plugin.unlock(a.player(), b, value)); }
             @Override public Result addBuddy(PanelAction a) { return LocksMenu.this.addBuddy(a, arg); }
             @Override public Result removeBuddy(PanelAction a, Buddy buddy) { return result(a, plugin.removeBuddy(a.player(), buddy.id(), buddy.name())); }
+            @Override public Result access(PanelAction a, LockStore.Access next) { return withBlock(a, arg, b -> plugin.access(a.player(), b, next)); }
         });
     }
 
@@ -185,6 +195,8 @@ final class LocksMenu {
         Result unlock(PanelAction a, String value);
         Result addBuddy(PanelAction a);
         Result removeBuddy(PanelAction a, Buddy buddy);
+        /** Deposit-only and view-only (1.9.0): switch to the next mode. */
+        default Result access(PanelAction a, LockStore.Access next) { return Result.ok(); }
     }
 
     /** Texts with placeholders ({@code ctx::component} in game; tests get the key). */
@@ -209,6 +221,9 @@ final class LocksMenu {
             if (v.manages()) {
                 if (v.manual()) container.child(Ui.button("unprotect").label(ref.apply("menu.unprotect")).icon(Ui.item("minecraft:barrier", null)).danger()
                         .confirm(ref.apply("menu.unprotect-title"), text.of("menu.unprotect-text", "target", v.targetLabel())).onClick(actions::unprotect));
+                if (v.accessModes()) container.child(Ui.button("access").label(ref.apply("menu.access-" + v.access().id()))
+                        .icon(Ui.item(v.access() == LockStore.Access.PRIVATE ? "minecraft:iron_bars" : v.access() == LockStore.Access.DEPOSIT ? "minecraft:hopper" : "minecraft:glass", null))
+                        .tooltip(ref.apply("menu.access-hint")).onClick(a -> actions.access(a, v.access().next())));
                 if (v.passwords()) {
                     container.child(Ui.input("password", ref.apply("menu.password")).placeholder(ref.apply("menu.password-hint")).maxLength(64)
                             .tooltip(ref.apply("menu.password-hint")).onChange(actions::password));

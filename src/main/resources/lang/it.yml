@@ -95,6 +95,12 @@ commands:
     description: "Apri le serrature per gestire il contenitore e gli amici"
     aliases: []
     sub:
+      access:
+        name: access
+        aliases: []
+        description: "Cosa possono fare gli altri: private, deposit o view"
+        args:
+          mode: "MODALITÀ"
       remember:
         description: "Ricorda temporaneamente la password"
       select:
@@ -152,6 +158,9 @@ commands:
         description: "I tuoi amici di forziere"
 feature-needs: "<red>Questo richiede «{name}» ({switch}), che è disattivato su questo server."
 switches:
+  doors: "Porte, botole e cancelli si possono chiudere"
+  access-modes: "I proprietari possono rendere un contenitore solo deposito o solo visione"
+  limits: "Numero massimo di serrature per giocatore in base al rango (lock-limits)"
   listed-only: "Disattiva per conservare i blocchi sui materiali rimossi."
   locks: "Tutto il plugin: protezione dei contenitori"
   auto-protect: "Proteggere i contenitori quando vengono piazzati"
@@ -170,6 +179,9 @@ placeholder:
   locks_count: "Contenitori protetti dal giocatore"
   locks_total: "Blocchi protetti sul server"
 switch-names:
+  doors: "Serrature delle porte"
+  access-modes: "Deposito e solo visione"
+  limits: "Limiti di serrature"
   listed-only: "Applica la lista dei materiali"
   locks: "Protezione dei contenitori"
   auto-protect: "Protezione automatica"
@@ -188,6 +200,10 @@ rankings:
     label: "Contenitori protetti"
     description: "Contenitori protetti da un giocatore"
 menu:
+  access-private: "Altri: nessun accesso"
+  access-deposit: "Altri: solo deposito"
+  access-view: "Altri: solo visione"
+  access-hint: "Clic: nessun accesso → solo deposito → solo visione"
   title: "Lucchetti"
   vmenu-desc: "Amici dei bauli e il contenitore che guardi"
   container: "Contenitore"
@@ -229,3 +245,18 @@ menu:
   entry-add-lore: "{player} potrà aprire tutti i tuoi contenitori protetti"
   entry-remove: "Rimuovi {player} dagli amici dei bauli"
   entry-remove-lore: "{player} può aprire i tuoi contenitori protetti"
+limited-deposit: "<gold>Solo deposito: puoi inserire oggetti, non prenderli."
+limited-view: "<gold>Solo visione: puoi guardare dentro, senza cambiare nulla."
+limit-reached: "<red>Possiedi {count} serrature e il tuo limite è {max}. Questo non è stato chiuso."
+info-access: "<gray>Gli altri possono: {mode} · Autorizzati per questo: {guests}"
+access-set: "<green>Tutti gli altri ora possono: {mode}"
+access-unknown: "<red>Scegli private, deposit o view."
+access-containers-only: "<red>Solo i contenitori hanno una modalità di accesso; le porte restano private."
+access:
+  private: "niente (privato)"
+  deposit: "solo inserire"
+  view: "solo guardare"
+access-word:
+  private: "privato"
+  deposit: "deposito"
+  view: "vedere"

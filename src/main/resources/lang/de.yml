@@ -95,6 +95,12 @@ commands:
     description: "Schlösser öffnen und Behälter sowie Kistenfreunde verwalten"
     aliases: []
     sub:
+      access:
+        name: access
+        aliases: []
+        description: "Was andere dürfen: private, deposit oder view"
+        args:
+          mode: "MODUS"
       remember:
         description: "Passwortzugriff für begrenzte Zeit merken"
       select:
@@ -152,6 +158,9 @@ commands:
         description: "Deine Kisten-Buddies"
 feature-needs: "<red>Dafür braucht es „{name}“ ({switch}), das auf diesem Server ausgeschaltet ist."
 switches:
+  doors: "Türen, Falltüren und Zauntore lassen sich abschließen"
+  access-modes: "Besitzer können Behälter auf Nur-Einwurf oder Nur-Ansehen stellen"
+  limits: "Höchstzahl an Schlössern pro Spieler nach Rang (lock-limits)"
   listed-only: "Ausschalten, um bestehende Schlösser auf entfernten Materialien zu behalten."
   locks: "Das ganze Plugin: Schutz von Behältern"
   auto-protect: "Behälter beim Setzen schützen"
@@ -170,6 +179,9 @@ placeholder:
   locks_count: "Behälter, die der Spieler geschützt hat"
   locks_total: "Geschützte Blöcke auf dem Server"
 switch-names:
+  doors: "Türschlösser"
+  access-modes: "Einwurf und Ansehen"
+  limits: "Schloss-Limits"
   listed-only: "Materialliste durchsetzen"
   locks: "Behälterschutz"
   auto-protect: "Automatischer Schutz"
@@ -188,6 +200,10 @@ rankings:
     label: "Geschützte Behälter"
     description: "Behälter, die ein Spieler geschützt hat"
 menu:
+  access-private: "Andere: kein Zugriff"
+  access-deposit: "Andere: nur Einwurf"
+  access-view: "Andere: nur Ansehen"
+  access-hint: "Klick: kein Zugriff → nur Einwurf → nur Ansehen"
   title: "Schlösser"
   vmenu-desc: "Kistenfreunde und der Behälter, auf den du schaust"
   container: "Behälter"
@@ -229,3 +245,18 @@ menu:
   entry-add-lore: "{player} darf alle deine geschützten Behälter öffnen"
   entry-remove: "{player} als Kistenfreund entfernen"
   entry-remove-lore: "{player} kann deine geschützten Behälter gerade öffnen"
+limited-deposit: "<gold>Nur Einwurf: Du kannst Gegenstände hineinlegen, aber nichts herausnehmen."
+limited-view: "<gold>Nur Ansehen: Du kannst hineinschauen, aber nichts verändern."
+limit-reached: "<red>Du besitzt {count} Schlösser, dein Limit ist {max}. Dieser Block wurde nicht abgeschlossen."
+info-access: "<gray>Andere dürfen: {mode} · Für diesen freigegeben: {guests}"
+access-set: "<green>Alle anderen dürfen jetzt: {mode}"
+access-unknown: "<red>Wähle private, deposit oder view."
+access-containers-only: "<red>Nur Behälter haben einen Zugriffsmodus; Türen bleiben privat."
+access:
+  private: "nichts (privat)"
+  deposit: "nur hineinlegen"
+  view: "nur ansehen"
+access-word:
+  private: "privat"
+  deposit: "einwurf"
+  view: "ansehen"

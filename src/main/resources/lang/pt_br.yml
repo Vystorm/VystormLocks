@@ -95,6 +95,12 @@ commands:
     description: "Abra as trancas para gerenciar o contêiner e os amigos"
     aliases: []
     sub:
+      access:
+        name: access
+        aliases: []
+        description: "O que os outros podem fazer: private, deposit ou view"
+        args:
+          mode: "MODO"
       remember:
         description: "Lembrar a senha por tempo limitado"
       select:
@@ -152,6 +158,9 @@ commands:
         description: "Seus amigos de baú"
 feature-needs: "<red>Isto precisa de “{name}” ({switch}), que está desligado neste servidor."
 switches:
+  doors: "Portas, alçapões e portões podem ser trancados"
+  access-modes: "Donos podem deixar contêineres só para depósito ou só para visualização"
+  limits: "Máximo de trancas por jogador conforme o cargo (lock-limits)"
   listed-only: "Desative para manter a proteção dos materiais removidos."
   locks: "O plugin inteiro: proteção de contêineres"
   auto-protect: "Proteger contêineres ao colocá-los"
@@ -170,6 +179,9 @@ placeholder:
   locks_count: "Contêineres que o jogador protegeu"
   locks_total: "Blocos protegidos no servidor"
 switch-names:
+  doors: "Trancas de portas"
+  access-modes: "Depósito e visualização"
+  limits: "Limites de trancas"
   listed-only: "Aplicar lista de materiais"
   locks: "Proteção de contêineres"
   auto-protect: "Proteção automática"
@@ -188,6 +200,10 @@ rankings:
     label: "Contêineres protegidos"
     description: "Contêineres que um jogador protegeu"
 menu:
+  access-private: "Outros: sem acesso"
+  access-deposit: "Outros: só depósito"
+  access-view: "Outros: só visualização"
+  access-hint: "Clique: sem acesso → só depósito → só visualização"
   title: "Trancas"
   vmenu-desc: "Amigos de baú e o contêiner que você olha"
   container: "Contêiner"
@@ -229,3 +245,18 @@ menu:
   entry-add-lore: "{player} poderá abrir todos os seus contêineres protegidos"
   entry-remove: "Remover {player} dos amigos de baú"
   entry-remove-lore: "{player} pode abrir seus contêineres protegidos"
+limited-deposit: "<gold>Só depósito: você pode colocar itens, não retirar."
+limited-view: "<gold>Só visualização: você pode olhar, sem mudar nada."
+limit-reached: "<red>Você tem {count} trancas e seu limite é {max}. Este não foi trancado."
+info-access: "<gray>Outros podem: {mode} · Liberados para este: {guests}"
+access-set: "<green>Todos os outros agora podem: {mode}"
+access-unknown: "<red>Escolha private, deposit ou view."
+access-containers-only: "<red>Só contêineres têm modo de acesso; portas continuam privadas."
+access:
+  private: "nada (privado)"
+  deposit: "só colocar itens"
+  view: "só olhar"
+access-word:
+  private: "privado"
+  deposit: "deposito"
+  view: "ver"

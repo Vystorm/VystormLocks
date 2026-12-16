@@ -95,6 +95,12 @@ commands:
     description: "Ouvrir les verrous pour gérer le conteneur et les amis"
     aliases: []
     sub:
+      access:
+        name: access
+        aliases: []
+        description: "Ce que les autres peuvent faire : private, deposit ou view"
+        args:
+          mode: "MODE"
       remember:
         description: "Mémoriser temporairement un mot de passe"
       select:
@@ -152,6 +158,9 @@ commands:
         description: "Tes amis de coffre"
 feature-needs: "<red>Cela nécessite « {name} » ({switch}), qui est désactivé sur ce serveur."
 switches:
+  doors: "Portes, trappes et portillons peuvent être verrouillés"
+  access-modes: "Les propriétaires peuvent mettre un conteneur en dépôt seul ou en lecture seule"
+  limits: "Nombre maximal de verrous par joueur selon le rang (lock-limits)"
   listed-only: "Désactiver pour maintenir les verrous des matériaux retirés."
   locks: "Tout le plugin : protection des conteneurs"
   auto-protect: "Protéger les conteneurs à la pose"
@@ -170,6 +179,9 @@ placeholder:
   locks_count: "Conteneurs protégés par le joueur"
   locks_total: "Blocs protégés sur le serveur"
 switch-names:
+  doors: "Verrous de portes"
+  access-modes: "Dépôt et lecture seule"
+  limits: "Limites de verrous"
   listed-only: "Appliquer la liste de matériaux"
   locks: "Protection des conteneurs"
   auto-protect: "Protection automatique"
@@ -188,6 +200,10 @@ rankings:
     label: "Conteneurs protégés"
     description: "Conteneurs qu'un joueur a protégés"
 menu:
+  access-private: "Autres : aucun accès"
+  access-deposit: "Autres : dépôt seulement"
+  access-view: "Autres : lecture seule"
+  access-hint: "Clic : aucun accès → dépôt seulement → lecture seule"
   title: "Verrous"
   vmenu-desc: "Amis de coffre et le conteneur que tu regardes"
   container: "Conteneur"
@@ -229,3 +245,18 @@ menu:
   entry-add-lore: "{player} pourra ouvrir tous tes conteneurs protégés"
   entry-remove: "Retirer {player} des amis de coffre"
   entry-remove-lore: "{player} peut ouvrir tes conteneurs protégés"
+limited-deposit: "<gold>Dépôt seulement : vous pouvez déposer des objets, pas en retirer."
+limited-view: "<gold>Lecture seule : vous pouvez regarder, sans rien modifier."
+limit-reached: "<red>Vous possédez {count} verrous et votre limite est {max}. Celui-ci n’a pas été verrouillé."
+info-access: "<gray>Les autres peuvent : {mode} · Autorisés pour celui-ci : {guests}"
+access-set: "<green>Tous les autres peuvent maintenant : {mode}"
+access-unknown: "<red>Choisissez private, deposit ou view."
+access-containers-only: "<red>Seuls les conteneurs ont un mode d’accès ; les portes restent privées."
+access:
+  private: "rien (privé)"
+  deposit: "déposer seulement"
+  view: "regarder seulement"
+access-word:
+  private: "prive"
+  deposit: "depot"
+  view: "voir"
