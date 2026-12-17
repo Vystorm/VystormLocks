@@ -32,7 +32,7 @@ class FeatureLabelsTest {
 
     @Test void givenTheRealDeclaration_whenCoreRecordsIt_thenEverySwitchCoreListsGetsANamedLabelAndDescription() {
         RecordingConfigEditor core = new RecordingConfigEditor();
-        LocksPlugin.declareSwitches(core, org.mockito.Mockito.mock(org.bukkit.plugin.Plugin.class), RecordingConfigEditor.lang("vystormlocks"));
+        LocksSettings.declareSwitches(core, org.mockito.Mockito.mock(org.bukkit.plugin.Plugin.class), RecordingConfigEditor.lang("vystormlocks"));
         core.assertEverySwitchNamed(new File("src/main/resources/config.yml"), new File("src/main/resources/lang"));
     }
 

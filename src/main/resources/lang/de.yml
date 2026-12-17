@@ -260,3 +260,4 @@ access-word:
   private: "privat"
   deposit: "einwurf"
   view: "ansehen"
+admin-count: "× {count}"

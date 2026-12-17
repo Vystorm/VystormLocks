@@ -1,5 +1,15 @@
 package at.esoren.vystormlocks;
 
+import at.esoren.vystormlocks.command.LocksCommands;
+import at.esoren.vystormlocks.integration.LocksPlaceholders;
+import at.esoren.vystormlocks.locks.LocksFlags;
+import at.esoren.vystormlocks.locks.LocksListener;
+import at.esoren.vystormlocks.locks.internal.Lock;
+import at.esoren.vystormlocks.locks.internal.Patterns;
+import at.esoren.vystormlocks.locks.menu.LocksMenu;
+import at.esoren.vystormlocks.locks.menu.LocksMenuEntries;
+import at.esoren.vystormlocks.locks.storage.LockStore;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
@@ -100,18 +110,18 @@ class SwitchesTest {
         Block chest = block(Material.CHEST, 4);
         LocksPlugin on = plugin(chest);
         BlockBurnEvent burnOn = new BlockBurnEvent(chest, block(Material.FIRE, 5));
-        on.burn(burnOn);
+        new LocksListener(on).burn(burnOn);
         assertTrue(burnOn.isCancelled(), "on: fire does not burn it, as before");
         EntityChangeBlockEvent witherOn = new EntityChangeBlockEvent(mock(Entity.class), chest, mock(BlockData.class));
-        on.entityChange(witherOn);
+        new LocksListener(on).entityChange(witherOn);
         assertTrue(witherOn.isCancelled());
 
         LocksPlugin off = plugin(chest, Feature.FIRE, Feature.WITHERS);
         BlockBurnEvent burnOff = new BlockBurnEvent(chest, block(Material.FIRE, 5));
-        off.burn(burnOff);
+        new LocksListener(off).burn(burnOff);
         assertFalse(burnOff.isCancelled(), "fire-protection.enabled off");
         EntityChangeBlockEvent witherOff = new EntityChangeBlockEvent(mock(Entity.class), chest, mock(BlockData.class));
-        off.entityChange(witherOff);
+        new LocksListener(off).entityChange(witherOff);
         assertFalse(witherOff.isCancelled(), "wither-protection.enabled off");
         assertFalse(Feature.Switches.without(Feature.LOCKS).on(Feature.PISTONS), "piston protection needs locks.enabled");
     }
@@ -121,10 +131,10 @@ class SwitchesTest {
         LocksPlugin locks = plugin(chest, Feature.LOCKS);
         Player stranger = player(STRANGER);
         PlayerInteractEvent open = new PlayerInteractEvent(stranger, Action.RIGHT_CLICK_BLOCK, mock(ItemStack.class), chest, BlockFace.UP, EquipmentSlot.HAND);
-        locks.interact(open);
+        new LocksListener(locks).interact(open);
         assertFalse(open.isCancelled());
         BlockBreakEvent breaking = new BlockBreakEvent(chest, stranger);
-        locks.breaking(breaking);
+        new LocksListener(locks).breaking(breaking);
         assertFalse(breaking.isCancelled());
         assertTrue(storeOf(locks).get(LocksPlugin.key(chest)).isPresent(), "the lock stays saved");
 
@@ -138,9 +148,9 @@ class SwitchesTest {
         Block chest = block(Material.CHEST, 4);
         LocksPlugin locks = plugin(chest);
         Player owner = player(OWNER);
-        assertEquals("password-set", locks.password(owner, chest, "clear").key());
+        assertEquals("password-set", locks.actions().password(owner, chest, "clear").key());
         assertTrue(storeOf(locks).get(LocksPlugin.key(chest)).orElseThrow().matches("clear"));
-        assertEquals("password-cleared", locks.password(owner, chest, null).key());
+        assertEquals("password-cleared", locks.actions().password(owner, chest, null).key());
     }
 
     @Test void savingInAnAreaWithInactiveLocksReportsTheRuleAndKeepsTheLock() throws Exception {
@@ -148,18 +158,18 @@ class SwitchesTest {
         LocksPlugin locks = plugin(chest);
         storeOf(locks).remove(LocksPlugin.key(chest));
         doReturn(false).when(locks).enforced(chest);
-        assertEquals("area-inactive", locks.protect(player(OWNER), chest).key());
+        assertEquals("area-inactive", locks.actions().protect(player(OWNER), chest).key());
         assertEquals(OWNER, storeOf(locks).get(LocksPlugin.key(chest)).orElseThrow().owner());
     }
 
     @Test void denialWithPasswordsOffNamesOnlyTheOwner() throws Exception {
         Block chest = block(Material.CHEST, 4);
         LocksPlugin locks = plugin(chest, Feature.PASSWORDS);
-        storeOf(locks).put(LocksPlugin.key(chest), new LockStore.Lock(OWNER, null, null).withPassword("secret"));
+        storeOf(locks).put(LocksPlugin.key(chest), new Lock(OWNER, null, null).withPassword("secret"));
         doReturn("Alex").when(locks).name(OWNER);
         Player stranger = player(STRANGER);
         var open = new PlayerInteractEvent(stranger, Action.RIGHT_CLICK_BLOCK, mock(ItemStack.class), chest, BlockFace.UP, EquipmentSlot.HAND);
-        locks.interact(open);
+        new LocksListener(locks).interact(open);
         assertTrue(open.isCancelled());
         verify(langOf(locks)).send(stranger, "locked", "owner", "Alex");
     }
@@ -176,7 +186,7 @@ class SwitchesTest {
         when(owner.getLocation()).thenReturn(new Location(world, 4, 64, -7));
         doReturn("Alex").when(locks).name(OWNER);
         var dialogs = ((API) field(locks, "core")).dialogs();
-        locks.unprotect(owner);
+        locks.actions().unprotect(owner);
         var yes = org.mockito.ArgumentCaptor.forClass(Runnable.class);
         var cancel = org.mockito.ArgumentCaptor.forClass(Runnable.class);
         verify(dialogs).confirm(eq(locks.host()), eq(owner), any(), any(), yes.capture(), cancel.capture(), any());
@@ -195,13 +205,13 @@ class SwitchesTest {
         var f = LocksPlugin.class.getDeclaredField("menu");
         f.setAccessible(true);
         f.set(locks, menu);
-        locks.password(owner, chest, "secret");
-        locks.password(owner, (String) null);
+        locks.actions().password(owner, chest, "secret");
+        locks.actions().password(owner, (String) null);
         String arg = LocksPlugin.key(chest);
         verify(menu).prompt(eq(owner), eq("menu.password"), eq("menu.password-hint"), anyString(), any(), eq(arg));
-        locks.password(owner, "-");
+        locks.actions().password(owner, "-");
         assertTrue(storeOf(locks).get(LocksPlugin.key(chest)).orElseThrow().matches("secret"));
-        locks.password(owner, "clear");
+        locks.actions().password(owner, "clear");
         assertFalse(storeOf(locks).get(LocksPlugin.key(chest)).orElseThrow().hasPassword());
     }
 
@@ -213,13 +223,13 @@ class SwitchesTest {
         when(event.getPlayer()).thenReturn(buddy);
         doReturn("Owner").when(locks).name(OWNER);
         store.addBuddy(OWNER, STRANGER);
-        locks.joined(event);
-        locks.joined(event);
+        new LocksListener(locks).joined(event);
+        new LocksListener(locks).joined(event);
         verify(langOf(locks)).send(buddy, "buddy-added-you", "player", "Owner");
         store.removeBuddy(OWNER, STRANGER);
         store.addBuddy(OWNER, STRANGER);
         store.removeBuddy(OWNER, STRANGER);
-        locks.joined(event);
+        new LocksListener(locks).joined(event);
         verify(langOf(locks)).send(buddy, "buddy-added-you", "player", "Owner");
     }
 
@@ -230,13 +240,13 @@ class SwitchesTest {
         String key = LocksPlugin.key(chest);
         var visitor = player(STRANGER);
         var owner = player(OWNER);
-        store.put(key, new LockStore.Lock(OWNER, null, null, 5, Set.of()).withPassword("acorn"));
-        assertEquals("remembered", locks.unlock(visitor, chest, "acorn").key());
+        store.put(key, new Lock(OWNER, null, null, 5, Set.of()).withPassword("acorn"));
+        assertEquals("remembered", locks.actions().unlock(visitor, chest, "acorn").key());
         var quit = mock(org.bukkit.event.player.PlayerQuitEvent.class);
         when(quit.getPlayer()).thenReturn(visitor);
-        locks.quit(quit);
+        new LocksListener(locks).quit(quit);
         assertTrue(locks.mayOpen(visitor, key, store.get(key).orElseThrow()));
-        locks.password(owner, chest, "other");
+        locks.actions().password(owner, chest, "other");
         assertFalse(locks.mayOpen(visitor, key, store.get(key).orElseThrow()));
     }
 
@@ -269,7 +279,7 @@ class SwitchesTest {
         Player viewer = player(OWNER);
         var ctx = mock(Vystorm.vystorm_core.commands.CommandContext.class);
         when(ctx.player()).thenReturn(viewer);
-        var tree = LocksPlugin.chestbuddy(locks);
+        var tree = LocksCommands.chestbuddy(locks);
         tree.handler().execute(ctx);
         verify(locks).openBuddies(viewer);
         tree.children().get("list").handler().execute(ctx);
@@ -288,14 +298,14 @@ class SwitchesTest {
         when(ctx.player()).thenReturn(viewer);
         try (var bukkit = mockStatic(org.bukkit.Bukkit.class)) {
             bukkit.when(org.bukkit.Bukkit::getOnlinePlayers).thenReturn(List.of(viewer, friend, candidate));
-            var arg = LocksPlugin.chestbuddy(locks).children().get("add").args().getFirst();
+            var arg = LocksCommands.chestbuddy(locks).children().get("add").args().getFirst();
             assertEquals(List.of("Alice"), arg.suggester().suggest(ctx, "aL"));
         }
     }
 
     @Test void playerMenuConfirmsScopeBeforeCallingAddBuddy() {
         API core = mock(API.class, RETURNS_DEEP_STUBS);
-        LocksPlugin locks = mock(LocksPlugin.class);
+        LocksPlugin locks = mock(LocksPlugin.class, RETURNS_DEEP_STUBS);
         Player viewer = player(OWNER), target = player(STRANGER);
         when(target.getName()).thenReturn("Alex");
         when(viewer.hasPermission(LocksPlugin.USE)).thenReturn(true);
@@ -304,9 +314,9 @@ class SwitchesTest {
         LocksMenuEntries.confirmAdd(locks, core, lang, viewer, target);
         var yes = org.mockito.ArgumentCaptor.forClass(Runnable.class);
         verify(core.dialogs()).confirm(any(), eq(viewer), any(), eq("Alex may open all your protected containers"), yes.capture(), any(), any());
-        verify(locks, never()).addBuddy(any(), any(), any());
+        verify(locks.sharing(), never()).addBuddy(any(), any(), any());
         yes.getValue().run();
-        verify(locks).addBuddy(viewer, STRANGER, "Alex");
+        verify(locks.sharing()).addBuddy(viewer, STRANGER, "Alex");
     }
 
     private static Object field(LocksPlugin locks, String name) throws Exception {
@@ -321,21 +331,21 @@ class SwitchesTest {
         Block chest = block(Material.CHEST, 4);
         LocksPlugin noManual = plugin(chest, Feature.MANUAL);
         Player player = player(OWNER);
-        noManual.protect(player);
+        noManual.actions().protect(player);
         verify(langOf(noManual)).send(player, "feature-off");
         LocksPlugin noBuddies = plugin(chest, Feature.BUDDIES);
-        noBuddies.buddyList(player);
+        noBuddies.sharing().buddyList(player);
         verify(langOf(noBuddies)).send(player, "feature-off");
         LocksPlugin master = plugin(chest, Feature.LOCKS);
         when(langOf(master).plain(player, Feature.LOCKS.label())).thenReturn("Container locks");
-        master.password(player, "secret");
+        master.actions().password(player, "secret");
         verify(langOf(master)).send(player, "feature-needs", "switch", "locks.enabled", "name", "Container locks");
     }
 
     @Test void givenASwitchOff_whenTheCommandTreesAreAsked_thenItsCommandsAreHiddenAndReturnWhenItIsOnAgain() throws Exception {
         Block chest = block(Material.CHEST, 4);
         LocksPlugin plugin = plugin(chest);
-        CommandSpec vlock = LocksPlugin.vlock(plugin), chestbuddy = LocksPlugin.chestbuddy(plugin);
+        CommandSpec vlock = LocksCommands.vlock(plugin), chestbuddy = LocksCommands.chestbuddy(plugin);
         assertTrue(vlock.visibleTo(null));
         for (CommandSpec child : vlock.children().values()) assertTrue(child.visibleTo(null), child.name());
         assertTrue(chestbuddy.visibleTo(null));
@@ -394,9 +404,9 @@ class SwitchesTest {
     @Test void givenTheNamespace_whenResolved_thenValuesAndEmptyWhileOff() throws Exception {
         LockStore store = new LockStore(dir.resolve("p.yml"), AtomicFilesInterface.DEFAULT::write);
         OfflinePlayer viewer = PlaceholderTesting.viewer("Steve");
-        store.put("a", new LockStore.Lock(viewer.getUniqueId(), null, null));
-        store.put("b", new LockStore.Lock(viewer.getUniqueId(), null, null));
-        store.put("c", new LockStore.Lock(STRANGER, null, null));
+        store.put("a", new Lock(viewer.getUniqueId(), null, null));
+        store.put("b", new Lock(viewer.getUniqueId(), null, null));
+        store.put("c", new Lock(STRANGER, null, null));
         store.addBuddy(viewer.getUniqueId(), STRANGER);
         Set<Feature> off = EnumSet.noneOf(Feature.class);
         PlaceholderTesting testing = PlaceholderTesting.detached();
@@ -438,10 +448,10 @@ class SwitchesTest {
     /** A plugin object without a server; the chest is locked by OWNER. */
     private LocksPlugin plugin(Block chest, Feature... off) throws Exception {
         LockStore store = new LockStore(dir.resolve(UUID.randomUUID() + ".yml"), AtomicFilesInterface.DEFAULT::write);
-        store.put(LocksPlugin.key(chest), new LockStore.Lock(OWNER, null, null));
-        LocksPlugin locks = spy(new LocksPlugin(mock(org.bukkit.plugin.java.JavaPlugin.class)));
+        store.put(LocksPlugin.key(chest), new Lock(OWNER, null, null));
+        LocksPlugin locks = mock(LocksPlugin.class, withSettings().useConstructor(mock(org.bukkit.plugin.java.JavaPlugin.class)).defaultAnswer(CALLS_REAL_METHODS));
         for (var entry : Map.of("flags", LocksFlags.NONE, "store", store, "lang", mock(Lang.class), "core", mock(API.class, RETURNS_DEEP_STUBS),
-                "patterns", LocksPlugin.Patterns.of(List.of("CHEST")), "unlocked", new HashMap<UUID, Map<String, LockStore.Lock>>(),
+                "patterns", Patterns.of(List.of("CHEST")),
                 "switches", Feature.Switches.without(off)).entrySet()) {
             Field field = LocksPlugin.class.getDeclaredField(entry.getKey());
             field.setAccessible(true);

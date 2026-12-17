@@ -1,3 +1,8 @@
+## 1.9.1 — 2026-12-17
+
+- Inside: the code is split into smaller parts by feature, the way Vystorm Core is. Commands, permissions, configs and saved data stay exactly the same.
+- Requires Vystorm Core 0.88.0 or newer.
+
 ## 1.9.0 — 2026-12-16
 
 - Runs on Folia: saving, the public placement countdown, refused clicks and destroyed containers are handled on the thread of each player or region, and the lock data can be read by several regions at once. It still runs on Paper, Purpur and Spigot as before.

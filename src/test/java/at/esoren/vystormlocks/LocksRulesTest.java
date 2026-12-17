@@ -1,5 +1,9 @@
 package at.esoren.vystormlocks;
 
+import at.esoren.vystormlocks.locks.internal.Lock;
+import at.esoren.vystormlocks.locks.internal.Patterns;
+import at.esoren.vystormlocks.locks.storage.LockStore;
+
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
@@ -20,37 +24,37 @@ import org.junit.jupiter.api.io.TempDir;
 class LocksRulesTest {
     @Test
     void wildcardsMatchAtStartEndAndBothSides() {
-        assertTrue(LocksPlugin.matches("CHEST", List.of("CHEST")));
-        assertTrue(LocksPlugin.matches("TRAPPED_CHEST", List.of("*CHEST")));
-        assertTrue(LocksPlugin.matches("CHEST", List.of("*CHEST")));
-        assertFalse(LocksPlugin.matches("CHEST_MINECART", List.of("*CHEST")));
-        assertTrue(LocksPlugin.matches("CHEST_MINECART", List.of("CHEST*")));
-        assertTrue(LocksPlugin.matches("CHEST", List.of("CHEST*")));
-        assertFalse(LocksPlugin.matches("TRAPPED_CHEST", List.of("CHEST*")));
-        assertTrue(LocksPlugin.matches("TRAPPED_CHEST_MINECART", List.of("*CHEST*")));
-        assertTrue(LocksPlugin.matches("CHEST", List.of("*CHEST*")));
-        assertFalse(LocksPlugin.matches("BARREL", List.of("*CHEST*")));
+        assertTrue(Patterns.of(List.of("CHEST")).matches("CHEST"));
+        assertTrue(Patterns.of(List.of("*CHEST")).matches("TRAPPED_CHEST"));
+        assertTrue(Patterns.of(List.of("*CHEST")).matches("CHEST"));
+        assertFalse(Patterns.of(List.of("*CHEST")).matches("CHEST_MINECART"));
+        assertTrue(Patterns.of(List.of("CHEST*")).matches("CHEST_MINECART"));
+        assertTrue(Patterns.of(List.of("CHEST*")).matches("CHEST"));
+        assertFalse(Patterns.of(List.of("CHEST*")).matches("TRAPPED_CHEST"));
+        assertTrue(Patterns.of(List.of("*CHEST*")).matches("TRAPPED_CHEST_MINECART"));
+        assertTrue(Patterns.of(List.of("*CHEST*")).matches("CHEST"));
+        assertFalse(Patterns.of(List.of("*CHEST*")).matches("BARREL"));
     }
 
     @Test
     void wildcardsInTheMiddleAndRegexCharactersAreLiteral() {
-        assertTrue(LocksPlugin.matches("WAXED_COPPER_CHEST", List.of("WAXED_*_CHEST")));
-        assertFalse(LocksPlugin.matches("WAXED_CHEST", List.of("WAXED_*_CHEST")));
-        assertFalse(LocksPlugin.matches("CHESTX", List.of("CHEST.")));
-        assertFalse(LocksPlugin.matches("CHEST", List.of("CH(ES)T")));
-        assertTrue(LocksPlugin.matches("A.B", List.of("A.B")));
-        assertTrue(LocksPlugin.matches("A.B", List.of("A.*")));
-        assertFalse(LocksPlugin.matches("AXB", List.of("A.*B?")));
+        assertTrue(Patterns.of(List.of("WAXED_*_CHEST")).matches("WAXED_COPPER_CHEST"));
+        assertFalse(Patterns.of(List.of("WAXED_*_CHEST")).matches("WAXED_CHEST"));
+        assertFalse(Patterns.of(List.of("CHEST.")).matches("CHESTX"));
+        assertFalse(Patterns.of(List.of("CH(ES)T")).matches("CHEST"));
+        assertTrue(Patterns.of(List.of("A.B")).matches("A.B"));
+        assertTrue(Patterns.of(List.of("A.*")).matches("A.B"));
+        assertFalse(Patterns.of(List.of("A.*B?")).matches("AXB"));
     }
 
     @Test
     void emptyPatternListAndAnyOfSeveralPatterns() {
-        assertFalse(LocksPlugin.matches("CHEST", List.of()));
+        assertFalse(Patterns.of(List.of()).matches("CHEST"));
         List<String> p = List.of("BARREL", "*SHULKER_BOX", "CHEST*");
-        assertTrue(LocksPlugin.matches("BARREL", p));
-        assertTrue(LocksPlugin.matches("BLUE_SHULKER_BOX", p));
-        assertTrue(LocksPlugin.matches("CHEST", p));
-        assertFalse(LocksPlugin.matches("HOPPER", p));
+        assertTrue(Patterns.of(p).matches("BARREL"));
+        assertTrue(Patterns.of(p).matches("BLUE_SHULKER_BOX"));
+        assertTrue(Patterns.of(p).matches("CHEST"));
+        assertFalse(Patterns.of(p).matches("HOPPER"));
     }
 
     private static final UUID OWNER = UUID.randomUUID(), OTHER = UUID.randomUUID();
@@ -62,12 +66,13 @@ class LocksRulesTest {
         return player;
     }
 
-    private static LocksPlugin plugin(LockStore store, Map<UUID, Map<String, LockStore.Lock>> unlocked, boolean buddies, boolean passwords) throws Exception {
+    private static LocksPlugin plugin(LockStore store, Map<UUID, Map<String, Lock>> unlocked, boolean buddies, boolean passwords) throws Exception {
         LocksPlugin plugin = mock(LocksPlugin.class, org.mockito.Mockito.withSettings().useConstructor((Object) null).defaultAnswer(CALLS_REAL_METHODS));
         for (var entry : Map.of("store", store, "unlocked", unlocked).entrySet()) {
-            Field field = LocksPlugin.class.getDeclaredField(entry.getKey());
+            Object target = entry.getKey().equals("unlocked") ? plugin.sessions() : plugin;
+            Field field = target.getClass().getDeclaredField(entry.getKey());
             field.setAccessible(true);
-            field.set(plugin, entry.getValue());
+            field.set(target, entry.getValue());
         }
         doReturn(buddies).when(plugin).buddies();
         doReturn(passwords).when(plugin).passwords();
@@ -78,9 +83,9 @@ class LocksRulesTest {
     void mayOpenFollowsOwnerBypassBuddyAndPassword(@TempDir Path dir) throws Exception {
         LockStore store = new LockStore(dir.resolve("locks.yml"), Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT::write);
         store.addBuddy(OWNER, OTHER);
-        LockStore.Lock lock = new LockStore.Lock(OWNER, null, null).withPassword("old");
+        Lock lock = new Lock(OWNER, null, null).withPassword("old");
         String key = "k";
-        Map<UUID, Map<String, LockStore.Lock>> unlocked = new HashMap<>();
+        Map<UUID, Map<String, Lock>> unlocked = new HashMap<>();
 
         LocksPlugin on = plugin(store, unlocked, true, true);
         assertTrue(on.mayOpen(player(OWNER, false), key, lock), "owner");

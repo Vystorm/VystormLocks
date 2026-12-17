@@ -1,5 +1,9 @@
 package at.esoren.vystormlocks;
 
+import at.esoren.vystormlocks.locks.internal.Lock;
+import at.esoren.vystormlocks.locks.storage.LockStore;
+import at.esoren.vystormlocks.locks.storage.LockYaml;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -90,7 +94,7 @@ class BrokenYamlTest {
         Path file = dir.resolve("locks.yml");
         UUID owner = UUID.randomUUID();
         LockStore store = new LockStore(file, AtomicFilesInterface.DEFAULT::write);
-        store.put("00000000-0000-0000-0000-000000000001:1:2:3", new LockStore.Lock(owner, null, null));
+        store.put("00000000-0000-0000-0000-000000000001:1:2:3", new Lock(owner, null, null));
         Files.writeString(file, BROKEN);
         LockStore recovered = new LockStore(file, AtomicFilesInterface.DEFAULT::write);
         assertEquals(owner, recovered.get("00000000-0000-0000-0000-000000000001:1:2:3").orElseThrow().owner());
@@ -100,33 +104,33 @@ class BrokenYamlTest {
     @Test void repairRefusesStaleReviewAndReplacesOnlyOnExplicitRestore() throws Exception {
         Path file = dir.resolve("locks.yml");
         UUID owner = UUID.randomUUID(), restored = UUID.randomUUID();
-        LockStore store = new LockStore(file, LockStore::saveYaml);
-        store.put("00000000-0000-0000-0000-000000000001:1:2:3", new LockStore.Lock(owner, null, null));
-        new LockStore(dir.resolve("locks.repaired.yml"), LockStore::saveYaml)
-                .put("00000000-0000-0000-0000-000000000001:2:3:4", new LockStore.Lock(restored, null, null));
+        LockStore store = new LockStore(file, LockYaml::saveYaml);
+        store.put("00000000-0000-0000-0000-000000000001:1:2:3", new Lock(owner, null, null));
+        new LockStore(dir.resolve("locks.repaired.yml"), LockYaml::saveYaml)
+                .put("00000000-0000-0000-0000-000000000001:2:3:4", new Lock(restored, null, null));
         var candidate = store.readRepair();
         assertEquals(1, candidate.size());
         store.addBuddy(owner, restored);
         assertThrows(java.io.IOException.class, () -> store.restore(candidate));
         store.restore(store.readRepair());
         assertTrue(store.get("00000000-0000-0000-0000-000000000001:1:2:3").isEmpty());
-        assertEquals(restored, new LockStore(file, LockStore::saveYaml).get("00000000-0000-0000-0000-000000000001:2:3:4").orElseThrow().owner());
-        assertEquals(owner, new LockStore(dir.resolve("locks.before-restore.yml"), LockStore::saveYaml).get("00000000-0000-0000-0000-000000000001:1:2:3").orElseThrow().owner());
+        assertEquals(restored, new LockStore(file, LockYaml::saveYaml).get("00000000-0000-0000-0000-000000000001:2:3:4").orElseThrow().owner());
+        assertEquals(owner, new LockStore(dir.resolve("locks.before-restore.yml"), LockYaml::saveYaml).get("00000000-0000-0000-0000-000000000001:1:2:3").orElseThrow().owner());
     }
 
     @Test void corruptJournalKeepsProtectionClosedAndCanBeRepaired() throws Exception {
         Path file = dir.resolve("locks.yml");
         UUID owner = UUID.randomUUID();
         String key = LockStore.key(UUID.randomUUID(), 1, 2, 3);
-        LockStore original = new LockStore(file, LockStore::saveYaml);
-        original.put(key, new LockStore.Lock(owner, null, null));
+        LockStore original = new LockStore(file, LockYaml::saveYaml);
+        original.put(key, new Lock(owner, null, null));
         Path journal = Files.createDirectory(dir.resolve("locks.yml.journal"));
         Files.write(journal.resolve("00000000000000000001.entry"), new byte[]{1});
-        LockStore damaged = new LockStore(file, LockStore::saveYaml);
+        LockStore damaged = new LockStore(file, LockYaml::saveYaml);
         assertTrue(damaged.recoveryRequired());
         Files.copy(file, dir.resolve("locks.repaired.yml"));
         damaged.restore(damaged.readRepair());
-        LockStore reopened = new LockStore(file, LockStore::saveYaml);
+        LockStore reopened = new LockStore(file, LockYaml::saveYaml);
         assertFalse(reopened.recoveryRequired());
         assertEquals(owner, reopened.get(key).orElseThrow().owner());
     }
@@ -146,7 +150,7 @@ class BrokenYamlTest {
         LockStore store = new LockStore(file, AtomicFilesInterface.DEFAULT::write, Logger.getLogger("BrokenYamlTest"));
         assertArrayEquals(broken.getBytes(), Files.readAllBytes(file), "start path");
         assertTrue(store.recoveryRequired());
-        assertThrows(java.io.IOException.class, () -> store.put("00000000-0000-0000-0000-000000000001:4:5:6", new LockStore.Lock(UUID.randomUUID(), null, null)));
+        assertThrows(java.io.IOException.class, () -> store.put("00000000-0000-0000-0000-000000000001:4:5:6", new Lock(UUID.randomUUID(), null, null)));
         Files.writeString(dir.resolve("locks.repaired.yml"), "locks: {}\n");
         store.restore(store.readRepair());
         assertFalse(store.recoveryRequired());

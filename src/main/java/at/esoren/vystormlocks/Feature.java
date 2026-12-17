@@ -10,8 +10,10 @@ import org.bukkit.configuration.ConfigurationSection;
  * Every feature of the plugin with its on/off key in config.yml. All are on by default, so a config written before a
  * key existed behaves as before. The description shown in {@code /vadmin features} is the language key
  * {@code switches.<id>} ({@link #description()}). The five switches of 1.1.0 keep their names.
+ * Server thread only.
+ * Internal, not API.
  */
-enum Feature {
+public enum Feature {
     /** Master switch: no container is protected (nothing is denied), the locks stay saved; /vlock and /chestbuddy are off. */
     LOCKS("locks.enabled"),
     /** Older key that keeps its name. */
@@ -45,13 +47,15 @@ enum Feature {
     Feature(String path) { this.path = path; }
 
     /** Language key of the one-line description. */
-    String description() { return "switches." + name().toLowerCase(Locale.ROOT).replace('_', '-'); }
+    public String description() { return "switches." + name().toLowerCase(Locale.ROOT).replace('_', '-'); }
 
     /** Language key of the readable name shown in {@code /vadmin features}. */
-    String label() { return "switch-names." + name().toLowerCase(Locale.ROOT).replace('_', '-'); }
+    public String label() { return "switch-names." + name().toLowerCase(Locale.ROOT).replace('_', '-'); }
 
-    /** The switches as read from a config; a missing key counts as on. */
-    static final class Switches {
+    /** The switches as read from a config; a missing key counts as on. Server thread only.
+     * Internal, not API.
+     */
+    public static final class Switches {
         private final Set<Feature> off = EnumSet.noneOf(Feature.class);
 
         static Switches read(ConfigurationSection config) {
@@ -61,14 +65,14 @@ enum Feature {
         }
 
         /** Everything on, except the given features. */
-        static Switches without(Feature... off) {
+        public static Switches without(Feature... off) {
             Switches switches = new Switches();
             switches.off.addAll(List.of(off));
             return switches;
         }
 
         /** On when its own switch and locks.enabled are on (the tutorial does not depend on locks.enabled). */
-        boolean on(Feature feature) {
+        public boolean on(Feature feature) {
             if (off.contains(feature)) return false;
             return feature == LOCKS || feature == TUTORIAL || !off.contains(LOCKS);
         }

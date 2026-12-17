@@ -17,9 +17,10 @@ import org.bukkit.plugin.Plugin;
 /**
  * Records what a plugin's switch declaration hands to Core, with Core 0.66.0 semantics: {@code label(...)} and a
  * {@code feature(owner, path, label, desc)} with any non-null text set BOTH texts of the path, so a null label in a
- * later call drops an earlier label (the last call decides).
+ * later call drops an earlier label (the last call decides). Any thread with an isolated fixture.
+ * Internal, not API.
  */
-final class RecordingConfigEditor implements ConfigEditorInterface {
+public final class RecordingConfigEditor implements ConfigEditorInterface {
     static final List<String> LANGUAGES = List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn");
     /** Core's housekeeping names that are never listed as features (ConfigEditorService.NOT_FEATURES). */
     static final Set<String> NOT_FEATURES = Set.of("metrics", "debug", "verbose", "sound", "console-log", "placeholderapi", "update-check");
@@ -31,7 +32,7 @@ final class RecordingConfigEditor implements ConfigEditorInterface {
     final Map<String, String> descriptions = new HashMap<>();
 
     /** A Lang mock whose {@code ref} answers exactly like Core's {@code Lang.ref}. */
-    static Lang lang(String namespace) {
+    public static Lang lang(String namespace) {
         Lang lang = mock(Lang.class);
         when(lang.ref(anyString())).thenAnswer(call -> "{lang:" + namespace + ":" + call.getArgument(0) + "}");
         when(lang.namespace()).thenReturn(namespace);
