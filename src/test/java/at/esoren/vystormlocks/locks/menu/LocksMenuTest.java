@@ -206,6 +206,27 @@ class LocksMenuTest {
         }
     }
 
+    @Test void ownerSettingsComeBeforeTheDestructiveRemove() {
+        var v = new LocksMenu.View(true, "Me", true, true, true, true, true, List.of(), "chest", true, false, true,
+                at.esoren.vystormlocks.locks.internal.Access.PRIVATE, false, false);
+        List<String> ids = ids(v);
+        assertTrue(ids.indexOf("access") < ids.indexOf("unprotect"), ids.toString());
+        assertTrue(ids.indexOf("password") < ids.indexOf("unprotect"), ids.toString());
+        assertTrue(ids.indexOf("clear-password") < ids.indexOf("unprotect"), ids.toString());
+        assertFalse(ids.contains("public"));
+    }
+
+    @Test void publicPlacementHasAButtonThatShowsItsState() {
+        var idle = new LocksMenu.View(false, null, false, false, true, true, true, List.of(), "", true, false, false,
+                at.esoren.vystormlocks.locks.internal.Access.PRIVATE, true, false);
+        var running = new LocksMenu.View(false, null, false, false, true, true, true, List.of(), "", true, false, false,
+                at.esoren.vystormlocks.locks.internal.Access.PRIVATE, true, true);
+        var panel = LocksMenu.build(idle, key -> key, (key, args) -> key, NONE);
+        assertEquals("menu.public-start", PanelTesting.plain(PanelTesting.find(PanelTesting.render(panel), "public").get("label")));
+        var doc = PanelTesting.render(LocksMenu.build(running, key -> key, (key, args) -> key, NONE));
+        assertEquals("menu.public-stop", PanelTesting.plain(PanelTesting.find(doc, "public").get("label")));
+    }
+
     @Test void chestPagesReserveNavigationSlots() {
         var entries = java.util.stream.IntStream.range(0, 90).boxed().toList();
         assertEquals(entries.subList(0, 36), LocksChest.pageEntries(entries, 0));

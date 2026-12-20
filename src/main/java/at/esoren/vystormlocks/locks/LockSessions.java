@@ -119,6 +119,12 @@ public final class LockSessions {
         } else plugin.core().compat().platform().sendActionBar(player, plugin.lang().component(player, "public-remaining", "seconds", seconds));
     }
 
+    /** Whether the player's public placement window (from {@link #publicPlacement}) is still running. */
+    public boolean publicActive(Player player) {
+        Long until = publicUntil.get(player.getUniqueId());
+        return until != null && until > System.currentTimeMillis();
+    }
+
     public void publicPlacement(Player player) {
         if (plugin.off(player, Feature.AUTO_PROTECT)) return;
         long now = System.currentTimeMillis();

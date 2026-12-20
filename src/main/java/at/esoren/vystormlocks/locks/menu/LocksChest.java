@@ -28,7 +28,7 @@ import org.bukkit.inventory.ItemStack;
  */
 public final class LocksChest implements InventoryHolder {
     static final int SIZE = 54;
-    static final int SLOT_INFO = 0, SLOT_LOCK = 2, SLOT_PASSWORD = 3, SLOT_CLEAR = 4, SLOT_UNLOCK = 5, SLOT_ACCESS = 6, SLOT_ADD = 8, FIRST_BUDDY = 9;
+    static final int SLOT_INFO = 0, SLOT_LOCK = 2, SLOT_PASSWORD = 3, SLOT_CLEAR = 4, SLOT_UNLOCK = 5, SLOT_ACCESS = 6, SLOT_PUBLIC = 7, SLOT_ADD = 8, FIRST_BUDDY = 9;
     static final int PAGE_SIZE = 36, PREVIOUS = 45, BACK = 49, NEXT = 53;
     private int page;
 
@@ -103,6 +103,10 @@ public final class LocksChest implements InventoryHolder {
                                 text -> withBlock(p, b -> plugin.send(p, plugin.actions().unlock(p, b, text))), arg));
             }
         }
+        if (v.autoProtect() && !v.buddiesOnly()) put(SLOT_PUBLIC, item(platform, v.publicActive() ? Material.TRIPWIRE_HOOK : Material.OAK_DOOR,
+                lang.component(player, v.publicActive() ? "menu.public-stop" : "menu.public-start"),
+                lang.lines(player, v.publicActive() ? "menu.public-stop-hint" : "menu.public-start-hint")),
+                p -> { plugin.sessions().publicPlacement(p); draw(p); });
         if (v.target() && !v.enforced()) put(1, item(platform, Material.PAPER, lang.component(player, "menu.area-inactive"), List.of()), null);
         put(BACK, item(platform, Material.COMPASS, lang.component(player, "menu.back"), List.of()), p -> p.performCommand("vmenu"));
         // the buddies

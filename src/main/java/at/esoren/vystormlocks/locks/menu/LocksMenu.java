@@ -127,10 +127,10 @@ public final class LocksMenu {
      */
     record View(boolean target, String owner, boolean manages, boolean password,
                 boolean manual, boolean passwords, boolean buddiesOn, List<Buddy> buddies, String targetLabel, boolean enforced, boolean buddiesOnly,
-                boolean accessModes, Access access) {
+                boolean accessModes, Access access, boolean autoProtect, boolean publicActive) {
         View(boolean target, String owner, boolean manages, boolean password, boolean manual, boolean passwords, boolean buddiesOn,
              List<Buddy> buddies, String targetLabel, boolean enforced, boolean buddiesOnly) {
-            this(target, owner, manages, password, manual, passwords, buddiesOn, buddies, targetLabel, enforced, buddiesOnly, false, Access.PRIVATE);
+            this(target, owner, manages, password, manual, passwords, buddiesOn, buddies, targetLabel, enforced, buddiesOnly, false, Access.PRIVATE, false, false);
         }
     }
 
@@ -154,7 +154,8 @@ public final class LocksMenu {
         buddies.sort(Comparator.comparing(b -> b.name().toLowerCase(java.util.Locale.ROOT)));
         return new View(target, owner, manages, password, plugin.on(Feature.MANUAL), plugin.passwords(), plugin.buddies(), buddies,
                 target ? LocksPlugin.targetLabel(block) : "", !target || plugin.enforced(block), buddiesOnly,
-                target && plugin.on(Feature.ACCESS_MODES) && !plugin.door(block), access);
+                target && plugin.on(Feature.ACCESS_MODES) && !plugin.door(block), access,
+                plugin.on(Feature.AUTO_PROTECT), plugin.sessions().publicActive(player));
     }
 
     String sessionTarget(PanelContext ctx) {
@@ -176,6 +177,11 @@ public final class LocksMenu {
             @Override public Result addBuddy(PanelAction a) { return LocksMenu.this.addBuddy(a, arg); }
             @Override public Result removeBuddy(PanelAction a, Buddy buddy) { return result(a, plugin.sharing().removeBuddy(a.player(), buddy.id(), buddy.name())); }
             @Override public Result access(PanelAction a, Access next) { return withBlock(a, arg, b -> plugin.actions().access(a.player(), b, next)); }
+            @Override public Result togglePublic(PanelAction a) {
+                plugin.sessions().publicPlacement(a.player());
+                a.refresh();
+                return Result.ok();
+            }
         });
     }
 
@@ -190,6 +196,8 @@ public final class LocksMenu {
         Result removeBuddy(PanelAction a, Buddy buddy);
         /** Deposit-only and view-only (1.9.0): switch to the next mode. */
         default Result access(PanelAction a, Access next) { return Result.ok(); }
+        /** Same as {@code /vlock public} (1.10.0): start or end the unlocked placement window. */
+        default Result togglePublic(PanelAction a) { return Result.ok(); }
     }
 
     /** Texts with placeholders ({@code ctx::component} in game; tests get the key). */
@@ -213,23 +221,27 @@ public final class LocksMenu {
         } else {
             container.child(Ui.text(text.of(!v.passwords() ? "menu.owner-only" : v.password() ? "menu.owner-password" : "menu.owner", "owner", v.owner())));
             if (v.manages()) {
-                if (v.manual()) container.child(Ui.button("unprotect").label(ref.apply("menu.unprotect")).icon(Ui.item("minecraft:barrier", null)).danger()
-                        .confirm(ref.apply("menu.unprotect-title"), text.of("menu.unprotect-text", "target", v.targetLabel())).onClick(actions::unprotect));
+                // everyday settings first, the destructive "remove" last
                 if (v.accessModes()) container.child(Ui.button("access").label(ref.apply("menu.access-" + v.access().id()))
                         .icon(Ui.item(v.access() == Access.PRIVATE ? "minecraft:iron_bars" : v.access() == Access.DEPOSIT ? "minecraft:hopper" : "minecraft:glass", null))
                         .tooltip(ref.apply("menu.access-hint")).onClick(a -> actions.access(a, v.access().next())));
                 if (v.passwords()) {
-                    container.child(Ui.input("password", ref.apply("menu.password")).placeholder(ref.apply("menu.password-hint")).maxLength(64)
+                    container.child(Ui.input("password", ref.apply("menu.password")).placeholder(ref.apply("menu.password-short")).maxLength(64)
                             .tooltip(ref.apply("menu.password-hint")).onChange(actions::password));
                     if (v.password()) container.child(Ui.button("clear-password").label(ref.apply("menu.clear-password")).icon(Ui.item("minecraft:shears", null))
                             .onClick(actions::clearPassword));
                 }
+                if (v.manual()) container.child(Ui.button("unprotect").label(ref.apply("menu.unprotect")).icon(Ui.item("minecraft:barrier", null)).danger()
+                        .confirm(ref.apply("menu.unprotect-title"), text.of("menu.unprotect-text", "target", v.targetLabel())).onClick(actions::unprotect));
             } else if (v.password() && v.passwords()) {
-                container.child(Ui.input("unlock", ref.apply("menu.unlock")).placeholder(ref.apply("menu.unlock-hint")).maxLength(64)
+                container.child(Ui.input("unlock", ref.apply("menu.unlock")).placeholder(ref.apply("menu.unlock-short")).maxLength(64)
                         .tooltip(ref.apply("menu.unlock-hint")).onChange(actions::unlock));
             }
         }
-        if (v.target() && !v.enforced()) container.child(Ui.text(ref.apply("menu.area-inactive")));
+        if (v.target() && !v.enforced()) container.child(Ui.text(ref.apply("menu.area-inactive")).style(Ui.TextStyle.MUTED));
+        if (v.autoProtect()) container.child(Ui.button("public").label(ref.apply(v.publicActive() ? "menu.public-stop" : "menu.public-start"))
+                .icon(Ui.item(v.publicActive() ? "minecraft:tripwire_hook" : "minecraft:oak_door", null))
+                .tooltip(ref.apply(v.publicActive() ? "menu.public-stop-hint" : "menu.public-start-hint")).onClick(actions::togglePublic));
         if (!v.buddiesOnly()) panel.child(container);
         if (v.buddiesOn()) {
             Ui.Section buddies = listLayout(Ui.section(text.of("menu.buddies", "count", v.buddies().size())));

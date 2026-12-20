@@ -1,3 +1,10 @@
+## 1.10.0 — 2026-12-20
+
+- The Locks menu (`/vlock`) is simpler: your own container shows its everyday settings first (who else may use it, password) and "Remove protection" last.
+- New button "Place unlocked" in `/vlock`: containers you place in the next 5 minutes stay unlocked, the same as `/vlock public`. While it runs the button reads "Lock new ones" and ends it early. It shows when automatic protection is on.
+- Shorter texts in the menu: the hint without a container, "Not protected.", the area-rules note and the password fields (a short placeholder, the full explanation stays in the tooltip). The way back to the main menu is now simply "Menu".
+- Requires Vystorm Core 0.88.0 or newer.
+
 ## 1.9.1 — 2026-12-17
 
 - Inside: the code is split into smaller parts by feature, the way Vystorm Core is. Commands, permissions, configs and saved data stay exactly the same.
