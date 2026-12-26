@@ -1,3 +1,13 @@
+## 1.11.0 — 2026-12-26
+
+- Needs Vystorm Core 0.91.0 or newer.
+- YAML error handling now comes from Vystorm Core: a config.yml or lock file with a typo is still left as it is and reported with line and column, and a lock file that could not be read is still copied aside before it is written again.
+
+## 1.10.1 — 2026-12-26
+
+- The staff history (`locks-history.log`) is written in the background: granting, revoking or transferring many containers at once no longer makes the server wait for the disk, and `/vlockadmin history` reads the log without holding up the server. Everything still queued is written on shutdown.
+- `/vlockadmin` messages that were English only are now translated: the radius hint for the console, the "OK" save status and the errors when the history or the repair file cannot be read. The container count line now exists in every language.
+
 ## 1.10.0 — 2026-12-20
 
 - The Locks menu (`/vlock`) is simpler: your own container shows its everyday settings first (who else may use it, password) and "Remove protection" last.

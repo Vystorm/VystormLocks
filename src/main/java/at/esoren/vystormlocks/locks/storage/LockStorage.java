@@ -15,8 +15,9 @@ import org.bukkit.configuration.file.YamlConfiguration;
 public final class LockStorage {
     private LockStorage() {}
 
-    public static LockStore open(Path file, LockStore.Writer writer, Logger logger) {
-        LockStore result = new LockStore(file, writer, logger, false);
+    /** @param yaml Core's YAML part, {@code api.data().yaml()} */
+    public static LockStore open(Path file, LockStore.Writer writer, Logger logger, Vystorm.vystorm_core.config.YamlFilesInterface yaml) {
+        LockStore result = new LockStore(file, writer, logger, yaml, false);
         Path root = file.resolveSibling("parts");
         try {
             sweep(file.getParent(), root, logger);
@@ -29,7 +30,7 @@ public final class LockStorage {
                 }
                 if (!Files.notExists(file) && !Files.isRegularFile(file))
                     throw new IOException("Cannot read legacy file " + file);
-                LockStore legacy = new LockStore(file, writer, logger);
+                LockStore legacy = new LockStore(file, writer, logger, yaml);
                 if (legacy.recoveryRequired()) {
                     LockStore recovered = recoverTabs(legacy);
                     if (recovered == null) return legacy;
@@ -104,7 +105,7 @@ public final class LockStorage {
         var yaml = new YamlConfiguration();
         try { yaml.loadFromString(fixed); }
         catch (InvalidConfigurationException invalid) { return null; }
-        var candidate = new LockStore(old.file, old.files, old.logger, false);
+        var candidate = new LockStore(old.file, old.files, old.logger, old.yaml, false);
         LockYaml.loadRecords(candidate, yaml);
         if (candidate.problem != null || candidate.size() == 0) return null;
         LockJournal.replayJournal(candidate);

@@ -266,3 +266,8 @@ access-word:
   private: "приватно"
   deposit: "вклад"
   view: "просмотр"
+admin-count: "× {count}"
+admin-history-failed: "<red>Не удалось прочитать историю замков: {error}"
+admin-repair-failed: "<red>Не удалось использовать файл восстановления: {error}"
+admin-radius-player: "<red>Для радиуса нужна позиция игрока; используй команду в игре."
+store-ok: "ОК"

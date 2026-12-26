@@ -84,19 +84,19 @@ class LocksWishesTest {
         UUID world = UUID.randomUUID(), owner = UUID.randomUUID();
         String key = LockStore.key(world, 1, 64, 1), other = LockStore.key(world, 2, 64, 1);
         // the whole file
-        LockStore store = new LockStore(file, LockYaml::saveYaml);
+        LockStore store = new LockStore(file, LockYaml::saveYaml, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         store.put(key, new Lock(owner, null, null).withAccess(D));
         store.put(other, new Lock(owner, null, null));
-        LockStore again = new LockStore(file, LockYaml::saveYaml);
+        LockStore again = new LockStore(file, LockYaml::saveYaml, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         assertEquals(D, again.get(key).orElseThrow().access());
         assertEquals(P, again.get(other).orElseThrow().access());
         assertEquals(D, again.get(key).orElseThrow().withPassword("sesam").access(), "a password keeps the mode");
         // only the journal (deferred writes never ran)
         Path journaled = dir.resolve("j").resolve("locks.yml");
         java.nio.file.Files.createDirectories(journaled.getParent());
-        LockStore deferred = new LockStore(journaled, LockYaml::saveYaml).deferWrites(task -> {});
+        LockStore deferred = new LockStore(journaled, LockYaml::saveYaml, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT).deferWrites(task -> {});
         deferred.put(key, new Lock(owner, null, null).withAccess(V));
-        assertEquals(V, new LockStore(journaled, LockYaml::saveYaml).get(key).orElseThrow().access());
+        assertEquals(V, new LockStore(journaled, LockYaml::saveYaml, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT).get(key).orElseThrow().access());
     }
 
     @Test void givenAPluginWithAccessModesOff_whenAskingTheMode_thenEveryLockIsPrivate() {

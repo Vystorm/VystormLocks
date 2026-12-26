@@ -19,12 +19,12 @@ public final class LockYaml {
 
     static void load(LockStore store, Path file) {
         if (!Files.isRegularFile(file)) file = store.lastGood();
-        try { loadRecords(store, readYaml(file)); }
+        try { loadRecords(store, readYaml(store.yaml, file)); }
         catch (IOException invalid) {
             store.problem = invalid.getMessage();
             if (store.logger != null) store.logger.severe(file.getFileName() + ": " + store.problem);
             try {
-                loadRecords(store, readYaml(store.lastGood()));
+                loadRecords(store, readYaml(store.yaml, store.lastGood()));
                 if (store.logger != null) store.logger.warning("Loading locks and buddies from " + store.lastGood().getFileName());
             } catch (IOException missingBackup) {
                 store.recoveryRequired = true;
@@ -38,10 +38,10 @@ public final class LockYaml {
         Path part = store.split == null ? null : store.split.partToRepair();
         Path input = part == null ? store.file.resolveSibling("locks.repaired.yml") : SplitLockStore.repairPath(part);
         if (!Files.isRegularFile(input)) throw new IOException("Missing " + input.getFileName());
-        YamlConfiguration repair = readYaml(input);
+        YamlConfiguration repair = readYaml(store.yaml, input);
         Set<String> fields = Set.of("storage-part", "journal-sequence", "locks", "buddies", "notices", "public-containers");
         if (!fields.containsAll(repair.getKeys(false))) throw new IOException("Unrecognized sections in " + input.getFileName());
-        LockStore candidate = new LockStore(input, store.files, store.logger, false);
+        LockStore candidate = new LockStore(input, store.files, store.logger, store.yaml, false);
         loadRecords(candidate, repair);
         if (candidate.problem != null) throw new IOException(input.getFileName() + ": " + candidate.problem);
         if (part != null) {
@@ -54,13 +54,26 @@ public final class LockYaml {
         return candidate;
     }
 
-    static YamlConfiguration readYaml(Path path) throws IOException {
-        var yaml = new YamlConfiguration();
-        try { yaml.load(path.toFile()); }
+    /** Reads a lock file strictly through Core's YAML part; a YAML error throws with {@code "line L, column C: problem"}. */
+    static YamlConfiguration readYaml(Vystorm.vystorm_core.config.YamlFilesInterface strict, Path path) throws IOException {
+        if (!Files.isRegularFile(path)) throw new java.io.FileNotFoundException(path + " (No such file or directory)");
+        try { return strict.loadStrict(path.toFile()); }
         catch (org.bukkit.configuration.InvalidConfigurationException invalid) {
-            throw new IOException(YamlCheck.describe(invalid.getMessage()), invalid);
+            throw new IOException(invalid.getMessage(), invalid);
         }
-        return yaml;
+    }
+
+    /**
+     * Copies a lock file that could not be read (a YAML error or invalid records) to {@code <name>.broken-<yyyyMMdd-HHmmss>}
+     * before it is written again, and logs the copy. Core's copy covers YAML errors only, so this one stays.
+     */
+    static java.io.File copyAside(java.io.File file, java.util.logging.Logger logger) throws IOException {
+        String stamp = java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"));
+        java.io.File copy = new java.io.File(file.getParentFile(), file.getName() + ".broken-" + stamp);
+        while (copy.exists()) copy = new java.io.File(file.getParentFile(), file.getName() + ".broken-" + stamp + "-" + UUID.randomUUID());
+        Files.copy(file.toPath(), copy.toPath(), java.nio.file.StandardCopyOption.COPY_ATTRIBUTES);
+        if (logger != null) logger.warning(file.getName() + " had a YAML error; the old file was copied to " + copy.getName() + " before it was written again.");
+        return copy;
     }
 
     private static UUID uuid(String text) {
@@ -167,8 +180,10 @@ public final class LockYaml {
         try {
             yaml.save(tmp.toFile());
             if (file.getFileName().toString().endsWith(".last-good")) {
-                String problem = YamlCheck.problem(tmp.toFile());
-                if (problem != null) throw new IOException("Recovery snapshot validation failed: " + problem);
+                try { new YamlConfiguration().load(tmp.toFile()); }
+                catch (org.bukkit.configuration.InvalidConfigurationException | RuntimeException invalid) {
+                    throw new IOException("Recovery snapshot validation failed: " + invalid.getMessage(), invalid);
+                }
             }
             try (var channel = java.nio.channels.FileChannel.open(tmp, java.nio.file.StandardOpenOption.WRITE)) {
                 channel.force(true);

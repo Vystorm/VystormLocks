@@ -266,3 +266,8 @@ access-word:
   private: "privato"
   deposit: "deposito"
   view: "vedere"
+admin-count: "× {count}"
+admin-history-failed: "<red>Impossibile leggere la cronologia delle serrature: {error}"
+admin-repair-failed: "<red>Impossibile usare il file di riparazione: {error}"
+admin-radius-player: "<red>Un raggio richiede la posizione di un giocatore; usalo in gioco."
+store-ok: "OK"

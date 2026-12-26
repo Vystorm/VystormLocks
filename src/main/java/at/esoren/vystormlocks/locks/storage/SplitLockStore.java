@@ -71,8 +71,8 @@ final class SplitLockStore {
     }
 
     private LockStore readPart(Path part, Path input) throws IOException {
-        var reader = new LockStore(part, store.files, store.logger, false);
-        var yaml = LockYaml.readYaml(input);
+        var reader = new LockStore(part, store.files, store.logger, store.yaml, false);
+        var yaml = LockYaml.readYaml(store.yaml, input);
         if (!label(part).equals(yaml.getString("storage-part")))
             throw new IOException("Wrong or missing storage-part in " + input);
         LockYaml.loadRecords(reader, yaml);
@@ -82,7 +82,7 @@ final class SplitLockStore {
     }
 
     private void load(Path part) throws IOException {
-        var reader = new LockStore(part, store.files, store.logger, false);
+        var reader = new LockStore(part, store.files, store.logger, store.yaml, false);
         boolean fromCopy = false;
         boolean journalOnly = !part.equals(players) && Files.notExists(part) && Files.notExists(backup(part))
                 && Files.notExists(known(part));
@@ -300,7 +300,7 @@ final class SplitLockStore {
         Path transaction = pending.resolve(TRANSACTION);
         Path repaired;
         if (Files.isRegularFile(transaction)) {
-            var yaml = LockYaml.readYaml(transaction);
+            var yaml = LockYaml.readYaml(store.yaml, transaction);
             repaired = yaml.isString("repair") ? part(yaml.getString("repair")) : null;
             for (Map<?, ?> entry : yaml.getMapList("parts")) {
                 if (!(entry.get("part") instanceof String label) || !(entry.get("data") instanceof String data))
@@ -316,7 +316,7 @@ final class SplitLockStore {
             repaired = Files.isRegularFile(marker) ? root.resolve(Files.readString(marker)) : null;
             List<Path> files;
             try (var paths = Files.walk(pending)) { files = paths.filter(p -> p.toString().endsWith(".yml")).sorted().toList(); }
-            for (Path path : files) parts.add(Map.entry(root.resolve(pending.relativize(path)), LockYaml.readYaml(path)));
+            for (Path path : files) parts.add(Map.entry(root.resolve(pending.relativize(path)), LockYaml.readYaml(store.yaml, path)));
         }
         return new Step(pending, parts, repaired, new int[1]);
     }
@@ -364,7 +364,7 @@ final class SplitLockStore {
 
     private void install(Path part, YamlConfiguration yaml, boolean repairing) throws IOException {
         Files.createDirectories(part.getParent());
-        if ((repairing || preserve.contains(part)) && Files.isRegularFile(part)) YamlCheck.backup(part.toFile(), store.logger);
+        if ((repairing || preserve.contains(part)) && Files.isRegularFile(part)) LockYaml.copyAside(part.toFile(), store.logger);
         store.files.write(part, yaml);
         try (var channel = java.nio.channels.FileChannel.open(part, StandardOpenOption.WRITE)) {
             channel.force(true);

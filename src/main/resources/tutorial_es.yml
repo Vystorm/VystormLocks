@@ -1,0 +1,18 @@
+title: 'Locks'
+pages:
+  - title: 'Protección automática'
+    feature: AUTO_PROTECT
+    text: |
+      Los cofres, barriles, cajas de shulker, hornos y tolvas que colocas quedan protegidos al instante.
+  - title: '/vlock'
+    feature: MANUAL
+    text: |
+      /vlock muestra quién es el propietario del contenedor que miras; /vlock off quita la protección.
+  - title: '/chestbuddy'
+    feature: BUDDIES
+    text: |
+      En Locks, elige “Añadir compañero” para que un amigo pueda abrir todos tus contenedores protegidos.
+  - title: '/vlock'
+    feature: PASSWORDS
+    text: |
+      Mira tu contenedor y elige “Fijar una contraseña”. Los visitantes pueden elegir “Introducir la contraseña” para abrirlo hasta que se desconecten.

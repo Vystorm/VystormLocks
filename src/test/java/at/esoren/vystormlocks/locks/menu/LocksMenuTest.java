@@ -116,7 +116,7 @@ class LocksMenuTest {
     void givenLanguages_whenRead_thenEveryMenuKeyIsThere() throws IOException {
         java.util.Map<String, Object> en = menuKeys("en");
         assertTrue(en.size() > 30);
-        for (String language : List.of("de", "fr", "it", "pt_br", "ru", "zh_cn")) {
+        for (String language : List.of("de", "fr", "es", "it", "pt_br", "ru", "zh_cn")) {
             java.util.Map<String, Object> other = menuKeys(language);
             assertEquals(en.keySet(), other.keySet(), language);
             for (String key : en.keySet()) {
@@ -145,7 +145,7 @@ class LocksMenuTest {
     }
 
     @Test void tutorialsTeachTheActualButtonLabelsInEveryLanguage() throws IOException {
-        for (String code : List.of("de", "en", "fr", "it", "pt_br", "ru", "zh_cn")) {
+        for (String code : List.of("de", "en", "fr", "es", "it", "pt_br", "ru", "zh_cn")) {
             var labels = menuKeys(code);
             try (var in = LocksMenuTest.class.getResourceAsStream("/tutorial_" + code + ".yml")) {
                 String text = new String(in.readAllBytes(), StandardCharsets.UTF_8);

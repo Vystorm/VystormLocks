@@ -64,10 +64,14 @@ public final class LockStore {
     /** The keys of the locks per chunk ({@code worldUUID:chunkX:chunkZ}), so a bulk edit looks at one chunk's locks only (1.5.1). */
     final ChunkIndex chunks = new ChunkIndex();
 
-    /** @param files Core's file part, {@code api.data().files()} */
-    public LockStore(Path file, Writer files) { this(file, files, null); }
+    /**
+     * @param files Core's file part, {@code api.data().files()}
+     * @param yaml Core's YAML part, {@code api.data().yaml()}: strict reads that name the line and column of an error
+     */
+    public LockStore(Path file, Writer files, Vystorm.vystorm_core.config.YamlFilesInterface yaml) { this(file, files, null, yaml); }
 
     final java.util.logging.Logger logger;
+    final Vystorm.vystorm_core.config.YamlFilesInterface yaml;
     /** The YAML error the file had when it was read; the file is copied aside before the first write (1.3.1). */
     String problem;
     boolean recoveryRequired;
@@ -77,15 +81,16 @@ public final class LockStore {
         if (recoveryRequired(key)) throw new IOException("Lock storage needs repair.");
     }
 
-    public LockStore(Path file, Writer files, java.util.logging.Logger logger) {
-        this(file, files, logger, true);
+    public LockStore(Path file, Writer files, java.util.logging.Logger logger, Vystorm.vystorm_core.config.YamlFilesInterface yaml) {
+        this(file, files, logger, yaml, true);
     }
 
-    LockStore(Path file, Writer files, java.util.logging.Logger logger, boolean loadExisting) {
+    LockStore(Path file, Writer files, java.util.logging.Logger logger, Vystorm.vystorm_core.config.YamlFilesInterface yaml, boolean loadExisting) {
         this.file = file;
         this.history = new LockHistory(file, logger);
         this.files = files;
         this.logger = logger;
+        this.yaml = yaml;
         if (!loadExisting) return;
         if (Files.isRegularFile(file) || Files.isRegularFile(lastGood())) {
             LockYaml.load(this, file);
@@ -343,6 +348,7 @@ public final class LockStore {
             } catch (InterruptedException interrupted) { Thread.currentThread().interrupt(); }
         }
         if (!recoveryRequired && dirty.getAndSet(false)) writeLogged(snapshot());
+        history.close();
     }
 
     private volatile String saveProblem;
@@ -386,7 +392,7 @@ public final class LockStore {
 
     void savePrimary(YamlConfiguration yaml) throws IOException {
         Files.createDirectories(file.getParent());
-        if (problem != null && Files.exists(file)) YamlCheck.backup(file.toFile(), logger);
+        if (problem != null && Files.exists(file)) LockYaml.copyAside(file.toFile(), logger);
         files.write(file, yaml);
         try (var channel = java.nio.channels.FileChannel.open(file, java.nio.file.StandardOpenOption.WRITE)) {
             channel.force(true);

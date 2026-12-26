@@ -52,7 +52,7 @@ import org.junit.jupiter.api.io.TempDir;
  * an old config.yml gains the new keys, and the placeholders resolve and are empty while their feature is off.
  */
 class SwitchesTest {
-    private static final List<String> LANGUAGES = List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn");
+    private static final List<String> LANGUAGES = List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn");
     private static final List<String> PLACEHOLDERS = List.of("buddies_count", "locks_count", "locks_total");
     private static final Path CONFIG = Path.of("src/main/resources/config.yml");
     private static final Path OLD = Path.of("src/test/resources/config-1.2.yml");
@@ -402,7 +402,7 @@ class SwitchesTest {
     // ------------------------------------------------------------------ placeholders
 
     @Test void givenTheNamespace_whenResolved_thenValuesAndEmptyWhileOff() throws Exception {
-        LockStore store = new LockStore(dir.resolve("p.yml"), AtomicFilesInterface.DEFAULT::write);
+        LockStore store = new LockStore(dir.resolve("p.yml"), AtomicFilesInterface.DEFAULT::write, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         OfflinePlayer viewer = PlaceholderTesting.viewer("Steve");
         store.put("a", new Lock(viewer.getUniqueId(), null, null));
         store.put("b", new Lock(viewer.getUniqueId(), null, null));
@@ -447,7 +447,7 @@ class SwitchesTest {
 
     /** A plugin object without a server; the chest is locked by OWNER. */
     private LocksPlugin plugin(Block chest, Feature... off) throws Exception {
-        LockStore store = new LockStore(dir.resolve(UUID.randomUUID() + ".yml"), AtomicFilesInterface.DEFAULT::write);
+        LockStore store = new LockStore(dir.resolve(UUID.randomUUID() + ".yml"), AtomicFilesInterface.DEFAULT::write, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         store.put(LocksPlugin.key(chest), new Lock(OWNER, null, null));
         LocksPlugin locks = mock(LocksPlugin.class, withSettings().useConstructor(mock(org.bukkit.plugin.java.JavaPlugin.class)).defaultAnswer(CALLS_REAL_METHODS));
         for (var entry : Map.of("flags", LocksFlags.NONE, "store", store, "lang", mock(Lang.class), "core", mock(API.class, RETURNS_DEEP_STUBS),

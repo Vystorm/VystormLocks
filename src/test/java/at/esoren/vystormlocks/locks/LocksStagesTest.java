@@ -64,7 +64,7 @@ class LocksStagesTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        store = new LockStore(dir.resolve("locks.yml"), AtomicFilesInterface.DEFAULT::write);
+        store = new LockStore(dir.resolve("locks.yml"), AtomicFilesInterface.DEFAULT::write, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         lang = mock(Lang.class);
         locks = mock(LocksPlugin.class, org.mockito.Mockito.withSettings().useConstructor((Object) null).defaultAnswer(CALLS_REAL_METHODS));
         for (var entry : Map.of("flags", flags, "store", store, "lang", lang, "core", mock(API.class, RETURNS_DEEP_STUBS),

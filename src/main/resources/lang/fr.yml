@@ -266,3 +266,8 @@ access-word:
   private: "prive"
   deposit: "depot"
   view: "voir"
+admin-count: "× {count}"
+admin-history-failed: "<red>Impossible de lire l'historique des verrous : {error}"
+admin-repair-failed: "<red>Impossible d'utiliser le fichier de réparation : {error}"
+admin-radius-player: "<red>Un rayon demande la position d'un joueur ; utilise-le en jeu."
+store-ok: "OK"

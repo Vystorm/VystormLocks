@@ -22,7 +22,7 @@ import org.junit.jupiter.api.io.TempDir;
 /** The ranking locks:containers in Core's placeholders (Core 0.67.0). Runs on any thread with isolated fixtures.
  */
 class LocksRankingsTest {
-    private static final List<String> LANGUAGES = List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn");
+    private static final List<String> LANGUAGES = List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn");
     private static final UUID WORLD = UUID.randomUUID();
     private static final UUID ALEX = UUID.nameUUIDFromBytes("alex".getBytes()), SAM = UUID.nameUUIDFromBytes("sam".getBytes()),
             KIM = UUID.nameUUIDFromBytes("kim".getBytes());
@@ -32,7 +32,7 @@ class LocksRankingsTest {
 
     /** Sam 3 containers, Alex 1234, Kim 1; all three are offline (names come from the remembered names). */
     private static LockStore fixture(Path dir) throws Exception {
-        LockStore store = new LockStore(dir.resolve("locks.yml"), AtomicFilesInterface.DEFAULT::write).deferWrites(task -> { });   // no file writes in the test
+        LockStore store = new LockStore(dir.resolve("locks.yml"), AtomicFilesInterface.DEFAULT::write, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT).deferWrites(task -> { });   // no file writes in the test
         for (int i = 0; i < 3; i++) store.put(LockStore.key(WORLD, i, 64, 0), new Lock(SAM, null, null));
         for (int i = 0; i < 1234; i++) store.put(LockStore.key(WORLD, i, 70, 5), new Lock(ALEX, null, null));
         store.put(LockStore.key(WORLD, 0, 80, 9), new Lock(KIM, null, null).withPassword("secret"));
@@ -129,7 +129,7 @@ class LocksRankingsTest {
         }
         YamlConfiguration config = YamlConfiguration.loadConfiguration(new File("src/main/resources/config.yml"));
         assertTrue(config.getBoolean("rankings.enabled", false), "on by default");
-        assertEquals("0.88.0", LocksPlugin.MIN_CORE, "the minimum Core version (Folia task groups since 1.9.0)");
+        assertEquals("0.91.0", LocksPlugin.MIN_CORE, "the minimum Core version (YAML checks from Core since 1.11.0)");
     }
 
     /** Only LocksRankings may name Core's ranking types: on an older Core a class that does fails to load. */

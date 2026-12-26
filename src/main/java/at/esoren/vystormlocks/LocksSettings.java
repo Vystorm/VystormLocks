@@ -1,7 +1,6 @@
 package at.esoren.vystormlocks;
 
 import at.esoren.vystormlocks.locks.storage.LockYaml;
-import at.esoren.vystormlocks.locks.storage.YamlCheck;
 
 import Vystorm.vystorm_core.lang.Lang;
 import java.io.IOException;
@@ -28,9 +27,10 @@ final class LocksSettings {
     boolean readConfig(boolean configLoaded) {
         java.io.File file = new java.io.File(runtime.getDataFolder(), "config.yml");
         java.io.File backup = new java.io.File(runtime.getDataFolder(), "config.yml.last-good");
-        configProblem = YamlCheck.problem(file);
+        var yaml = runtime.core().data().yaml();
+        configProblem = yaml.problem(file);
         if (configProblem != null) {
-            if (backup.isFile() && YamlCheck.problem(backup) == null) {
+            if (backup.isFile() && yaml.problem(backup) == null) {
                 recoveredConfig = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(backup);
                 var defaults = runtime.host().getConfig().getDefaults();
                 if (defaults != null) recoveredConfig.setDefaults(defaults);

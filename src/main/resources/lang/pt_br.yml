@@ -266,3 +266,8 @@ access-word:
   private: "privado"
   deposit: "deposito"
   view: "ver"
+admin-count: "× {count}"
+admin-history-failed: "<red>Não foi possível ler o histórico das trancas: {error}"
+admin-repair-failed: "<red>Não foi possível usar o arquivo de reparo: {error}"
+admin-radius-player: "<red>Um raio precisa da posição de um jogador; use dentro do jogo."
+store-ok: "OK"

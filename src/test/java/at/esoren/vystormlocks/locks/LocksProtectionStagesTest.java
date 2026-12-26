@@ -78,7 +78,7 @@ class LocksProtectionStagesTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        store = new LockStore(dir.resolve("locks.yml"), AtomicFilesInterface.DEFAULT::write);
+        store = new LockStore(dir.resolve("locks.yml"), AtomicFilesInterface.DEFAULT::write, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         lang = mock(Lang.class);
         locks = mock(LocksPlugin.class, org.mockito.Mockito.withSettings().useConstructor((Object) null).defaultAnswer(CALLS_REAL_METHODS));
         API api = mock(API.class, RETURNS_DEEP_STUBS);
@@ -151,7 +151,7 @@ class LocksProtectionStagesTest {
     void legacyLocksSuppliedAfterEmptyFirstBootProtectTheProofBlocks() throws Exception {
         Path file = dir.resolve("proof/locks.yml");
         java.nio.file.Files.createDirectories(file.getParent());
-        LockStorage.open(file, LockYaml::saveYaml, null).close();
+        LockStorage.open(file, LockYaml::saveYaml, null, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT).close();
         StringBuilder yaml = new StringBuilder("locks:\n");
         for (int z : List.of(600, 630)) {
             for (int x : List.of(600, 610, 620, 630, 640)) {
@@ -163,7 +163,7 @@ class LocksProtectionStagesTest {
         java.nio.file.Files.writeString(file, yaml.append("buddies: {}\n"));
         Field field = LocksPlugin.class.getDeclaredField("store");
         field.setAccessible(true);
-        field.set(locks, LockStorage.open(file, LockYaml::saveYaml, null));
+        field.set(locks, LockStorage.open(file, LockYaml::saveYaml, null, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT));
         new LocksListener(locks).handleProtectionEvents(stages.stages());
 
         Block tntChest = block(Material.CHEST, 600, -60, 600), tntControl = block(Material.CHEST, 600, -60, 604);
@@ -194,7 +194,7 @@ class LocksProtectionStagesTest {
         String original = "locks:\n  00000000-0000-0000-0000-000000000000|100|-60|100:\n"
                 + "    owner: 00000000-0000-0000-0000-0000000000aa\n\tproof-broken: tab-indented line\nbuddies: {}\n";
         java.nio.file.Files.writeString(file, original);
-        LockStore migrated = LockStorage.open(file, AtomicFilesInterface.DEFAULT::write, null);
+        LockStore migrated = LockStorage.open(file, AtomicFilesInterface.DEFAULT::write, null, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         Field field = LocksPlugin.class.getDeclaredField("store");
         field.setAccessible(true);
         field.set(locks, migrated);
@@ -211,13 +211,13 @@ class LocksProtectionStagesTest {
     void damagedRegionProtectsBothHalvesAcrossBoundaryAndLeavesControlAlone() throws Exception {
         Path file = dir.resolve("split/locks.yml");
         Block damaged = block(Material.CHEST, -1), joined = block(Material.CHEST, 0), control = block(Material.CHEST, 1);
-        LockStorage.open(file, LockYaml::saveYaml, null).put(LocksPlugin.key(damaged), new Lock(OWNER, null, null));
+        LockStorage.open(file, LockYaml::saveYaml, null, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT).put(LocksPlugin.key(damaged), new Lock(OWNER, null, null));
         Path part = file.resolveSibling("parts").resolve(world.getUID().toString()).resolve("r.-1.-1.yml");
         java.nio.file.Files.writeString(part, "[");
         java.nio.file.Files.delete(Path.of(part + ".last-good"));
         Field field = LocksPlugin.class.getDeclaredField("store");
         field.setAccessible(true);
-        field.set(locks, LockStorage.open(file, LockYaml::saveYaml, null));
+        field.set(locks, LockStorage.open(file, LockYaml::saveYaml, null, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT));
 
         var joinedState = mock(org.bukkit.block.Chest.class);
         var partnerState = mock(org.bukkit.block.Chest.class);

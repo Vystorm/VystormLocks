@@ -81,7 +81,7 @@ class LocksRulesTest {
 
     @Test
     void mayOpenFollowsOwnerBypassBuddyAndPassword(@TempDir Path dir) throws Exception {
-        LockStore store = new LockStore(dir.resolve("locks.yml"), Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT::write);
+        LockStore store = new LockStore(dir.resolve("locks.yml"), Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT::write, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         store.addBuddy(OWNER, OTHER);
         Lock lock = new Lock(OWNER, null, null).withPassword("old");
         String key = "k";

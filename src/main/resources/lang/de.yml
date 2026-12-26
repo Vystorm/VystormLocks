@@ -267,3 +267,7 @@ access-word:
   deposit: "einwurf"
   view: "ansehen"
 admin-count: "× {count}"
+admin-history-failed: "<red>Der Schloss-Verlauf kann nicht gelesen werden: {error}"
+admin-repair-failed: "<red>Die Reparaturdatei kann nicht verwendet werden: {error}"
+admin-radius-player: "<red>Ein Radius braucht die Position eines Spielers; im Spiel verwenden."
+store-ok: "OK"

@@ -57,6 +57,18 @@ public final class LocksPlugin {
         var group = tasks;
         if (group == null) work.run(); else group.runFor(player, work);
     }
+    /** Runs {@code work} off the server thread (file reads); inline when there is no task group (tests). */
+    public void async(Runnable work) {
+        var group = tasks;
+        if (group == null) work.run(); else group.async(work);
+    }
+    /** Runs {@code work} on the thread that may message {@code sender}: the player's own thread, else the main thread. */
+    public void reply(org.bukkit.command.CommandSender sender, Runnable work) {
+        var group = tasks;
+        if (group == null) work.run();
+        else if (sender instanceof Player player) group.runFor(player, work);
+        else group.runGlobal(work);
+    }
     /** Runs {@code work} one tick later on the thread of the player (Folia: it follows him). */
     public void nextTick(Player player, Runnable work) {
         var group = tasks;
@@ -146,7 +158,7 @@ public final class LocksPlugin {
         settings.registerSettings();
         settings.refreshTutorial();
         core.admin().updates().spigot(host, 140627);
-        store = LockStorage.open(getDataFolder().toPath().resolve("locks.yml"), core.data().files()::write, getLogger())
+        store = LockStorage.open(getDataFolder().toPath().resolve("locks.yml"), core.data().files()::write, getLogger(), core.data().yaml())
                 .deferWrites(java.util.concurrent.Executors.newSingleThreadExecutor(task -> {
                     Thread thread = new Thread(task, "VystormLocks locks.yml");
                     thread.setDaemon(true);

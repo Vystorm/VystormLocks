@@ -267,3 +267,7 @@ access-word:
   deposit: "deposit"
   view: "view"
 admin-count: "× {count}"
+admin-history-failed: "<red>Cannot read the lock history: {error}"
+admin-repair-failed: "<red>Cannot use the repair file: {error}"
+admin-radius-player: "<red>A radius needs a player's position; use it in game."
+store-ok: "OK"

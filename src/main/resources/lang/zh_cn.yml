@@ -266,3 +266,8 @@ access-word:
   private: "私有"
   deposit: "存入"
   view: "查看"
+admin-count: "× {count}"
+admin-history-failed: "<red>无法读取锁的历史记录：{error}"
+admin-repair-failed: "<red>无法使用修复文件：{error}"
+admin-radius-player: "<red>半径需要玩家的位置；请在游戏内使用。"
+store-ok: "正常"

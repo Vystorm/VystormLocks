@@ -50,13 +50,7 @@ public final class LocksAdmin {
                 .sub("review", s -> s.playerOnly().executes(ctx -> review(ctx.player())))
                 .sub("assign", s -> s.playerOnly().arg(Arg.word("owner")).executes(ctx -> assign(ctx.player(), ctx.input("owner"))))
                 .sub("reserve", s -> s.playerOnly().executes(ctx -> assign(ctx.player(), null)))
-                .sub("history", s -> s.arg(Arg.word("term").optional()).executes(ctx -> {
-                    try {
-                        var rows = store.history.find(ctx.input("term"));
-                        sendCount(ctx.sender(), rows.size());
-                        rows.forEach(ctx.sender()::sendMessage);
-                    } catch (IOException failure) { ctx.sender().sendMessage(failure.getMessage()); }
-                }))
+                .sub("history", s -> s.arg(Arg.word("term").optional()).executes(ctx -> history(ctx.sender(), ctx.input("term"))))
                 .sub("materials", s -> s.arg(Arg.word("patterns").optional())
                         .executes(ctx -> previewMaterials(ctx.sender(), ctx.input("patterns"))))
                 .sub("find", s -> s.arg(Arg.word("owner")).arg(Arg.integer("radius", 1, 512).optional())
@@ -68,6 +62,23 @@ public final class LocksAdmin {
                 .build());
     }
 
+    /** Reads the history (up to 2 MB) off the server thread and answers on the sender's thread. */
+    void history(CommandSender sender, String term) {
+        plugin.async(() -> {
+            List<String> rows;
+            try { rows = store.history.find(term); }
+            catch (IOException failure) {
+                plugin.getLogger().warning("Cannot read the lock history: " + failure);
+                plugin.reply(sender, () -> lang.send(sender, "admin-history-failed", "error", String.valueOf(failure.getMessage())));
+                return;
+            }
+            plugin.reply(sender, () -> {
+                sendCount(sender, rows.size());
+                rows.forEach(sender::sendMessage);
+            });
+        });
+    }
+
     private void sendCount(CommandSender sender, int count) {
         String line = sender instanceof Player ? lang.plain(sender, "admin-count", "count", Integer.toString(count)) : "× " + count;
         sender.sendMessage(line);
@@ -77,7 +88,7 @@ public final class LocksAdmin {
         UUID owner = plugin.sharing().account(sender, input), successor = next == null ? null : plugin.sharing().account(sender, next);
         if (owner == null || (next != null && successor == null)) return;
         Location center = sender instanceof Player p ? p.getLocation() : null;
-        if (radius > 0 && center == null) { sender.sendMessage("A radius requires a player location."); return; }
+        if (radius > 0 && center == null) { lang.send(sender, "admin-radius-player"); return; }
         Map<String, Lock> selection = new TreeMap<>();
         for (String key : store.keys()) {
             var lock = store.get(key).orElseThrow();
@@ -151,7 +162,7 @@ public final class LocksAdmin {
     void storageStatus(CommandSender sender) {
         String state = store.saveProblem();
         if (store.recoveryRequired() && state == null) state = lang.plain(sender, "repair-required") + " locks.repaired.yml → /vlockadmin restore";
-        lang.send(sender, "store-status", "count", store.size(), "state", state == null ? "OK" : state);
+        lang.send(sender, "store-status", "count", store.size(), "state", state == null ? lang.plain(sender, "store-ok") : state);
     }
 
     void previewMaterials(CommandSender sender, String input) {
@@ -197,6 +208,6 @@ public final class LocksAdmin {
                     lang.plain(player, key, args), restore, () -> {},
                     p -> p.isOnline() && p.hasPermission("vystormlocks.admin"));
             else restore.run();
-        } catch (IOException failure) { sender.sendMessage(failure.getMessage()); }
+        } catch (IOException failure) { lang.send(sender, "admin-repair-failed", "error", String.valueOf(failure.getMessage())); }
     }
 }

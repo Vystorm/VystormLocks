@@ -1,0 +1,273 @@
+public-remaining: "Colocación pública · {seconds}s"
+auto-both: "Protegido. Usa /vlock para compartirlo con un compañero o una contraseña."
+auto-password: "Protegido. Usa /vlock para fijar una contraseña."
+repair-required: "El almacenamiento de cerraduras necesita que el staff lo repare."
+reserved: "Reservado para uso público."
+remembered: "Desbloqueado durante {minutes} minutos."
+remember-setting: "Recordar acceso (minutos, 0 = sesión): {minutes}"
+selected: "Cerraduras seleccionadas: {count}. /vlock select"
+share-result: "Cerraduras seleccionadas: {count}. {player}: {allowed}"
+transfer-title: "¿Transferir estas cerraduras?"
+hopper-output: "Salida de tolva {from} → {to}: {allowed} Se permite una salida pública o una del mismo propietario."
+store-status: "Cerraduras: {count}. Estado de guardado: {state}"
+material-preview: "Cerraduras guardadas fuera de esta lista: {count}. Sin cargar o desconocidas: {unknown}."
+repair-part-preview: "Restaurar {count} cerraduras de {part}."
+repair-preview: "Sustituir cerraduras y compañeros por locks.repaired.yml ({count} cerraduras)."
+restore-title: "¿Restaurar las cerraduras revisadas?"
+placement-count: "Contenedores protegidos: {count}"
+public-placement: "Colocación pública durante cinco minutos. /vlock public la termina antes."
+public-ended: "La protección automática se reanuda."
+shared-by: "Compartido contigo: {players}"
+unsaved: "Las cerraduras en memoria tienen cambios sin guardar."
+area-inactive: "Cerradura guardada. Las reglas de zona permiten abrir o romper este contenedor."
+auto-protected: "<gray>🔒 Protegido. Solo tú y tus compañeros de cofre podéis abrirlo. <dark_gray>(/vlock)"
+protected: "<green>🔒 Este contenedor ahora está protegido."
+unprotected: "<yellow>🔓 Protección quitada."
+already-yours: "<gray>Ya proteges este contenedor."
+locked: "<red>🔒 Cerrado por <yellow>{owner}</yellow>."
+locked-password: "<red>🔒 Cerrado por <yellow>{owner}</yellow>. <gray>Abre /vlock y elige “Introducir la contraseña”."
+not-yours: "<red>Este contenedor pertenece a <yellow>{owner}</yellow>."
+no-target: "<red>Mira un cofre u otro contenedor (máx. 6 bloques)."
+info-free: "<gray>Este contenedor no está protegido. <dark_gray>{command}"
+info: "<gold>🔒 Propietario: <yellow>{owner}</yellow> <gray>· Contraseña: {password} · Compañeros de cofre: {buddies}"
+"yes": "sí"
+"no": "no"
+password-set: "<green>Contraseña fijada. Otros pueden abrirlo con {command} hasta que se desconecten."
+password-cleared: "<yellow>Contraseña quitada."
+password-length: "<red>Usa de 3 a 64 caracteres para la contraseña."
+no-password: "<red>Este contenedor no tiene contraseña."
+wrong-password: "<red>Contraseña incorrecta."
+unlocked: "<green>🔓 Desbloqueado para ti hasta que te desconectes."
+unknown-player: "<red>Jugador desconocido: {player}"
+buddy-self: "<red>Siempre puedes abrir tus propios contenedores."
+buddy-limit: "<red>Puedes tener como máximo {max} compañeros de cofre."
+buddy-added: "<green>{player} ahora puede abrir todos tus contenedores protegidos."
+buddy-added-you: "<green>{player} te ha añadido como compañero de cofre: puedes abrir sus contenedores protegidos."
+buddy-already: "<gray>{player} ya es tu compañero de cofre."
+buddy-removed: "<yellow>{player} ya no es tu compañero de cofre."
+buddy-missing: "<red>{player} no es tu compañero de cofre."
+buddy-none: "<gray>Aún no tienes compañeros de cofre. {command}"
+buddy-list: "<gold>Compañeros de cofre: <white>{players}"
+save-failed: "<red>Error al guardar; mira el registro del servidor."
+feature-off: "<red>Esta función está desactivada en este servidor."
+area-flag:
+  lock-explosions: "Protección contra explosiones"
+  lock-explosions-desc: "Hereda el ajuste combinado de protección del mundo salvo que se cambie aquí."
+  lock-pistons: "Protección contra pistones"
+  lock-pistons-desc: "Hereda el ajuste combinado de protección del mundo salvo que se cambie aquí."
+  lock-fire: "Protección contra el fuego"
+  lock-fire-desc: "Hereda el ajuste combinado de protección del mundo salvo que se cambie aquí."
+  lock-mobs: "Protección contra criaturas"
+  lock-mobs-desc: "Hereda el ajuste combinado de protección del mundo salvo que se cambie aquí."
+  lock-hoppers: "Protección contra tolvas"
+  lock-hoppers-desc: "Hereda el ajuste combinado de protección del mundo salvo que se cambie aquí."
+  container-locks: "Cerraduras de contenedores"
+  container-locks-desc: "Denegar esta bandera permite a los jugadores abrir o romper contenedores cerrados y unirles cofres."
+  auto-lock: "Cierre automático"
+  auto-lock-desc: "Denegar esta bandera deja sin cerrar los contenedores recién colocados."
+  lock-world-protection: "Protección de contenedores frente a efectos del mundo"
+  lock-world-protection-desc: "Denegar esta bandera permite que explosiones, pistones, withers y fuego afecten a los contenedores cerrados y que las tolvas saquen sus objetos."
+commands:
+  vlockadmin:
+    description: "Herramientas de cerraduras para el staff"
+    sub:
+      status:
+        description: "Muestra el estado del almacenamiento de cerraduras"
+      materials:
+        description: "Muestra los bloques que coinciden y el número de cerraduras"
+      review:
+        description: "Busca contenedores sin dueño cercanos"
+      assign:
+        description: "Asigna este contenedor a un propietario"
+      reserve:
+        description: "Reserva o libera este sitio público"
+      history:
+        description: "Busca en el historial reciente de cerraduras"
+      find:
+        description: "Busca contenedores por propietario"
+      transfer:
+        description: "Transfiere los contenedores que coincidan"
+      validate:
+        description: "Comprueba locks.repaired.yml"
+      restore:
+        description: "Restaura la base de datos revisada"
+  vlock:
+    description: "Abre Locks para gestionar el contenedor seleccionado y los compañeros de cofre"
+    aliases: []
+    sub:
+      access:
+        name: access
+        aliases: []
+        description: "Qué pueden hacer los demás: private, deposit o view"
+        args:
+          mode: "MODO"
+      remember:
+        description: "Conserva el acceso por contraseña durante un tiempo limitado"
+      select:
+        description: "Selecciona o deselecciona este contenedor"
+      grant:
+        description: "Da acceso a los contenedores seleccionados"
+      revoke:
+        description: "Retira el acceso a los contenedores seleccionados"
+      public:
+        name: public
+        description: "Colocación pública durante cinco minutos. /vlock public la termina antes."
+      info:
+        name: info
+        aliases: []
+        description: "Quién es el propietario del contenedor que miras"
+      "on":
+        name: "on"
+        aliases: []
+        description: "Protege el contenedor que miras"
+      "off":
+        name: "off"
+        aliases: []
+        description: "Confirma la retirada de la cerradura y su contraseña"
+      password:
+        name: password
+        aliases: []
+        description: "Abre el campo de contraseña, fija una contraseña o usa clear para quitarla"
+        args:
+          password: CONTRASEÑA
+      unlock:
+        name: unlock
+        aliases: []
+        description: "Abre un contenedor con su contraseña"
+        args:
+          password: CONTRASEÑA
+  chestbuddy:
+    description: "Abre los controles de compañeros, da acceso o lista los compañeros de cofre"
+    aliases: []
+    sub:
+      add:
+        name: add
+        aliases: []
+        description: "Añade un compañero de cofre"
+        args:
+          player: JUGADOR
+      remove:
+        name: remove
+        aliases: []
+        description: "Quita un compañero de cofre"
+        args:
+          player: JUGADOR
+      list:
+        name: list
+        aliases: []
+        description: "Tus compañeros de cofre"
+feature-needs: "<red>Esto necesita “{name}” ({switch}), que está desactivado en este servidor."
+switches:
+  doors: "Se pueden cerrar puertas, trampillas y puertas de valla"
+  access-modes: "Los propietarios pueden hacer contenedores solo para depositar o solo para ver"
+  limits: "Máximo de cerraduras por jugador según el rango (lock-limits)"
+  listed-only: "Desactívalo para mantener activas las cerraduras guardadas en materiales quitados de la lista."
+  locks: "Todo el plugin: protección de contenedores"
+  auto-protect: "Proteger los contenedores al colocarlos"
+  manual: "Proteger y desproteger a mano con /vlock"
+  buddies: "Compañeros de cofre"
+  passwords: "Contraseñas en contenedores"
+  hoppers: "Las tolvas no pueden sacar de los contenedores de otros jugadores"
+  explosions: "Las explosiones no afectan a los contenedores protegidos"
+  pistons: "Los pistones no pueden mover contenedores protegidos"
+  withers: "Los withers y las criaturas no pueden romper contenedores protegidos"
+  fire: "El fuego no quema los contenedores protegidos"
+  rankings: "Clasificación locks:containers para paneles y placeholders (necesita Vystorm Core 0.67.0)"
+  tutorial: "Tutorial en el menú principal"
+placeholder:
+  buddies_count: "Compañeros de cofre del jugador"
+  locks_count: "Contenedores que ha protegido el jugador"
+  locks_total: "Bloques protegidos en el servidor"
+switch-names:
+  doors: "Cerraduras de puertas"
+  access-modes: "Depositar y solo ver"
+  limits: "Límites de cerraduras"
+  listed-only: "Aplicar la lista de materiales"
+  locks: "Protección de contenedores"
+  auto-protect: "Protección automática"
+  manual: "Control manual"
+  buddies: "Compañeros de cofre"
+  passwords: "Contraseñas"
+  hoppers: "Protección contra tolvas"
+  explosions: "Protección contra explosiones"
+  pistons: "Protección contra pistones"
+  withers: "Protección contra withers y criaturas"
+  fire: "Protección contra el fuego"
+  rankings: "Clasificaciones"
+  tutorial: "Tutorial"
+rankings:
+  containers:
+    label: "Contenedores protegidos"
+    description: "Contenedores que ha protegido un jugador"
+menu:
+  access-private: "Otros: sin acceso"
+  access-deposit: "Otros: solo depositar"
+  access-view: "Otros: solo ver"
+  access-hint: "Clic: sin acceso → solo depositar → solo ver"
+  title: "Locks"
+  vmenu-desc: "Compañeros de cofre y el contenedor que miras"
+  container: "Contenedor"
+  no-target: "Mira un contenedor y escribe /vlock."
+  free: "Sin proteger."
+  owner: "Propietario: {owner} · sin contraseña"
+  owner-password: "Propietario: {owner} · con contraseña"
+  protect: "Proteger"
+  unprotect: "Quitar protección"
+  unprotect-title: "¿Quitar la protección?"
+  unprotect-text: "¿Quitar la cerradura de {target}? Volver a cerrarlo no restaurará su contraseña."
+  password: "Fijar una contraseña"
+  password-hint: "De 3 a 64 caracteres. Otros lo abren con la contraseña hasta que se desconecten."
+  clear-password: "Quitar contraseña"
+  unlock: "Introducir la contraseña"
+  unlock-hint: "Lo abre para ti hasta que te desconectes."
+  password-short: "De 3 a 64 caracteres"
+  unlock-short: "Contraseña"
+  public-start: "Colocar sin cerrar"
+  public-start-hint: "Los contenedores que coloques en los próximos 5 minutos se quedan sin cerrar."
+  public-stop: "Cerrar los nuevos"
+  public-stop-hint: "Los contenedores que coloques vuelven a cerrarse."
+  buddies: "Compañeros de cofre ({count})"
+  add-buddy: "Añadir compañero"
+  add-buddy-hint: "Un compañero de cofre puede abrir todos tus contenedores protegidos."
+  buddies-none: "Aún no tienes compañeros de cofre."
+  buddy-remove-hint: "Clic para quitar"
+  buddy-remove-title: "¿Quitar compañero de cofre?"
+  buddy-remove-text: "{player} ya no podrá abrir tus contenedores protegidos."
+  pick-title: "Añadir un compañero de cofre"
+  pick-subtitle: "Podrá abrir todos tus contenedores protegidos"
+  prompt-buddy-title: "Añadir un compañero de cofre"
+  prompt-buddy: "Nombre del jugador"
+  prompt-failed: "<red>Aquí no hay ventana de entrada. Escribe el comando: <white>{command}"
+  chest-title: "Locks"
+  chest-buddy: "Clic para quitar a {player}"
+  chest-buddy-armed: "Clic otra vez para quitar a {player}"
+  area-inactive: "Las reglas de zona ignoran aquí las cerraduras."
+  owner-only: "Propietario: {owner}"
+  back: "Menú"
+  previous: "Página anterior"
+  next: "Página siguiente"
+  unavailable: "Menú no disponible. {commands}"
+  entry-add: "Añadir a {player} como compañero de cofre"
+  entry-add-lore: "{player} podrá abrir todos tus contenedores protegidos"
+  entry-remove: "Quitar a {player} como compañero de cofre"
+  entry-remove-lore: "{player} puede abrir ahora tus contenedores protegidos"
+limited-deposit: "<gold>Solo depositar: puedes meter objetos, no sacarlos."
+limited-view: "<gold>Solo ver: puedes mirar dentro, no cambiar nada."
+limit-reached: "<red>Tienes {count} cerraduras y tu límite es {max}. Este no se ha cerrado."
+info-access: "<gray>Los demás pueden: {mode} · Permitidos para este: {guests}"
+access-set: "<green>Ahora todos los demás pueden: {mode}"
+access-unknown: "<red>Elige private, deposit o view."
+access-containers-only: "<red>Solo los contenedores tienen modo de acceso; las puertas siguen siendo privadas."
+access:
+  private: "nada (privado)"
+  deposit: "solo meter objetos"
+  view: "solo mirar dentro"
+access-word:
+  private: "privado"
+  deposit: "depositar"
+  view: "ver"
+admin-count: "× {count}"
+admin-history-failed: "<red>No se puede leer el historial de cerraduras: {error}"
+admin-repair-failed: "<red>No se puede usar el archivo de reparación: {error}"
+admin-radius-player: "<red>Un radio necesita la posición de un jugador; úsalo dentro del juego."
+store-ok: "OK"

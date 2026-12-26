@@ -16,7 +16,7 @@ class SplitLockStoreTest {
     final String west = LockStore.key(world, -1, 64, 0), east = LockStore.key(world, 0, 64, 0);
     Path legacy() { return dir.resolve("locks.yml"); }
     Path westFile() { return dir.resolve("parts/" + world + "/r.-1.0.yml"); }
-    LockStore open() { return LockStorage.open(legacy(), LockYaml::saveYaml, null); }
+    LockStore open() { return LockStorage.open(legacy(), LockYaml::saveYaml, null, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT); }
     java.util.List<Path> queued() throws IOException {
         if (!Files.isDirectory(dir.resolve("parts"))) return java.util.List.of();
         try (var files = Files.list(dir.resolve("parts"))) {
@@ -28,7 +28,7 @@ class SplitLockStoreTest {
         var store = open().deferWrites(task -> {});
         store.put(west, new Lock(owner, null, null));
         assertFalse(Files.exists(westFile()));
-        new LockStore(legacy(), LockYaml::saveYaml).put(east, new Lock(buddy, null, null));
+        new LockStore(legacy(), LockYaml::saveYaml, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT).put(east, new Lock(buddy, null, null));
 
         var restarted = open();
         assertFalse(restarted.recoveryRequired());
@@ -37,7 +37,7 @@ class SplitLockStoreTest {
     }
 
     @Test void migrateSnapshotAndPendingJournalOnce() throws Exception {
-        var old = new LockStore(legacy(), LockYaml::saveYaml);
+        var old = new LockStore(legacy(), LockYaml::saveYaml, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         old.put(west, new Lock(owner, null, null).withPassword("secret"));
         byte[] original = Files.readAllBytes(legacy());
         old.deferWrites(task -> {});
@@ -52,9 +52,9 @@ class SplitLockStoreTest {
     }
 
     @Test void migrationFailureLeavesOriginalAndRetriesOnRestart() throws Exception {
-        new LockStore(legacy(), LockYaml::saveYaml).put(west, new Lock(owner, null, null));
+        new LockStore(legacy(), LockYaml::saveYaml, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT).put(west, new Lock(owner, null, null));
         byte[] before = Files.readAllBytes(legacy());
-        var failed = LockStorage.open(legacy(), (path, yaml) -> { throw new IOException("disk full"); }, null);
+        var failed = LockStorage.open(legacy(), (path, yaml) -> { throw new IOException("disk full"); }, null, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         assertTrue(failed.recoveryRequired(east));
         assertArrayEquals(before, Files.readAllBytes(legacy()));
         assertFalse(Files.exists(dir.resolve("parts")));
@@ -97,11 +97,11 @@ class SplitLockStoreTest {
             @Override public void close() {}
         });
         Files.writeString(westFile(), "[");
-        LockStorage.open(legacy(), LockYaml::saveYaml, logger);
+        LockStorage.open(legacy(), LockYaml::saveYaml, logger, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         assertTrue(lines.stream().anyMatch(l -> l.contains("last good copy") && l.contains("x -512..-1 z 0..511")), lines.toString());
         lines.clear();
         Files.writeString(Path.of(westFile() + ".last-good"), "[");
-        LockStorage.open(legacy(), LockYaml::saveYaml, logger);
+        LockStorage.open(legacy(), LockYaml::saveYaml, logger, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         assertTrue(lines.stream().anyMatch(l -> l.contains("x -512..-1 z 0..511") && l.contains("all other locks work normally")
                 && l.contains("r.-1.0.repaired.yml")), lines.toString());
     }
@@ -109,7 +109,7 @@ class SplitLockStoreTest {
     @Test void failedSnapshotKeepsPreviousFileAndJournal() throws Exception {
         open().put(west, new Lock(owner, null, null));
         byte[] previous = Files.readAllBytes(westFile());
-        var store = LockStorage.open(legacy(), (path, yaml) -> { throw new IOException("disk full"); }, null)
+        var store = LockStorage.open(legacy(), (path, yaml) -> { throw new IOException("disk full"); }, null, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT)
                 .deferWrites(Runnable::run);
         store.put(west, new Lock(buddy, null, null));
         store.flush();
@@ -191,7 +191,7 @@ class SplitLockStoreTest {
         var interrupted = LockStorage.open(legacy(), (path, yaml) -> {
             if (path.equals(westFile())) throw new IOException("injected write failure");
             LockYaml.saveYaml(path, yaml);
-        }, null);
+        }, null, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         interrupted.transfer(java.util.Map.of(west, interrupted.get(west).orElseThrow(),
                 east, interrupted.get(east).orElseThrow()), buddy);
         assertTrue(interrupted.pending());
@@ -212,7 +212,7 @@ class SplitLockStoreTest {
         for (int i = 0; i < 40; i++) seed.put(LockStore.key(world, i * 512, 64, 0), new Lock(owner, null, null));
         var writes = new java.util.ArrayList<Path>();
         var tasks = new java.util.ArrayList<Runnable>();
-        var store = LockStorage.open(legacy(), (path, yaml) -> { writes.add(path); LockYaml.saveYaml(path, yaml); }, null)
+        var store = LockStorage.open(legacy(), (path, yaml) -> { writes.add(path); LockYaml.saveYaml(path, yaml); }, null, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT)
                 .deferWrites(tasks::add);
         for (String key : store.keys()) selection.put(key, store.get(key).orElseThrow());
         store.transfer(selection, buddy);
@@ -233,7 +233,7 @@ class SplitLockStoreTest {
     LockStore twoQueuedEdits(java.util.List<Path> writes, java.util.List<Runnable> tasks, UUID third) throws Exception {
         var seed = open();
         for (int i = 0; i < 20; i++) seed.put(LockStore.key(world, i * 512, 64, 0), new Lock(owner, null, null));
-        var store = LockStorage.open(legacy(), (path, yaml) -> { writes.add(path); LockYaml.saveYaml(path, yaml); }, null)
+        var store = LockStorage.open(legacy(), (path, yaml) -> { writes.add(path); LockYaml.saveYaml(path, yaml); }, null, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT)
                 .deferWrites(tasks::add);
         for (UUID next : java.util.List.of(buddy, third)) {
             var selection = new java.util.HashMap<String, Lock>();
@@ -283,7 +283,7 @@ class SplitLockStoreTest {
         store.flush();
         tasks.forEach(Runnable::run);
         assertEquals(java.util.List.of(), queued());
-        assertTrue(LockYaml.readYaml(westFile()).getString("locks." + west.replace(':', '|') + ".owner").equals(buddy.toString()));
+        assertTrue(LockYaml.readYaml(Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT, westFile()).getString("locks." + west.replace(':', '|') + ".owner").equals(buddy.toString()));
         var reopened = open();
         assertEquals(buddy, reopened.get(west).orElseThrow().owner());
         assertTrue(reopened.get(east).isEmpty());
@@ -304,7 +304,7 @@ class SplitLockStoreTest {
     }
 
     @Test void leftoversOfAKilledServerAreRemovedAndMigrationRuns() throws Exception {
-        new LockStore(legacy(), LockYaml::saveYaml).put(west, new Lock(owner, null, null));
+        new LockStore(legacy(), LockYaml::saveYaml, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT).put(west, new Lock(owner, null, null));
         // a migration killed half way: an unpublished stage folder next to locks.yml
         Path stage = dir.resolve(".lock-stage-123/" + world + "/r.-1.0.yml");
         Files.createDirectories(stage.getParent());
@@ -332,8 +332,82 @@ class SplitLockStoreTest {
         var loaded = LockStorage.open(legacy(), (path, yaml) -> {
             writes.add(path);
             LockYaml.saveYaml(path, yaml);
-        }, null);
+        }, null, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         loaded.remove(west);
         assertEquals(java.util.List.of(westFile()), writes);
+    }
+    /** Copies the journal entries of a part, as they were before a writer could retire them. */
+    java.util.Map<Path, byte[]> entries(Path part) throws IOException {
+        var copies = new java.util.LinkedHashMap<Path, byte[]>();
+        Path journal = Path.of(part + ".journal");
+        if (!Files.isDirectory(journal)) return copies;
+        try (var files = Files.list(journal)) {
+            for (Path entry : files.filter(f -> f.toString().endsWith(".entry")).sorted().toList()) copies.put(entry, Files.readAllBytes(entry));
+        }
+        return copies;
+    }
+
+    @Test void crashBeforeTheJournalWasRetiredNeverBringsBackARemovedBuddyOrLock() throws Exception {
+        var tasks = new java.util.ArrayList<Runnable>();
+        var store = open().deferWrites(tasks::add);
+        store.put(west, new Lock(owner, null, null));
+        store.addBuddy(owner, buddy);
+        store.removeBuddy(owner, buddy);
+        store.remove(west);
+        var stale = new java.util.LinkedHashMap<Path, byte[]>(entries(dir.resolve("parts/players.yml")));
+        stale.putAll(entries(westFile()));
+        assertEquals(4, stale.size());
+        store.flush();
+        tasks.forEach(Runnable::run);
+        // the server died after the snapshots were written, before the old entries were deleted
+        for (var entry : stale.entrySet()) {
+            Files.createDirectories(entry.getKey().getParent());
+            Files.write(entry.getKey(), entry.getValue());
+        }
+        var restarted = open();
+        assertFalse(restarted.recoveryRequired());
+        assertFalse(restarted.isBuddy(owner, buddy), "a removed buddy must not get access back");
+        assertTrue(restarted.get(west).isEmpty(), "a removed lock must not come back");
+    }
+
+    @Test void unreadablePartAfterACrashUsesTheLastGoodCopyPlusTheNewerJournal() throws Exception {
+        open().put(west, new Lock(owner, null, null));
+        var store = open().deferWrites(task -> {}); // the writer never ran: the change exists only in the journal
+        store.put(west, new Lock(buddy, null, null));
+        Files.writeString(westFile(), "locks: [");
+        var restarted = open();
+        assertFalse(restarted.recoveryRequired(west));
+        assertEquals(buddy, restarted.get(west).orElseThrow().owner(), "the journaled change is replayed on the copy");
+        restarted.put(east, new Lock(owner, null, null));
+        assertEquals(buddy, open().get(west).orElseThrow().owner());
+        assertEquals(owner, open().get(east).orElseThrow().owner());
+    }
+
+    @Test void entryCutOffBeforeItsRenameIsIgnoredAndTheRegionStaysUsable() throws Exception {
+        var store = open();
+        store.put(west, new Lock(owner, null, null));
+        Path journal = Path.of(westFile() + ".journal");
+        Files.createDirectories(journal);
+        Files.write(journal.resolve("entry-4711.tmp"), new byte[] {0, 3, 'p', 'u'}); // half an entry
+        var restarted = open();
+        assertFalse(restarted.recoveryRequired(west));
+        assertEquals(owner, restarted.get(west).orElseThrow().owner());
+        restarted.put(west, new Lock(buddy, null, null));
+        assertEquals(buddy, open().get(west).orElseThrow().owner());
+    }
+
+    @Test void damagedQueuedTransactionKeepsEveryContainerLockedAndKeepsTheEvidence() throws Exception {
+        var store = open();
+        store.put(west, new Lock(owner, null, null));
+        byte[] part = Files.readAllBytes(westFile());
+        Path pending = dir.resolve("parts/.pending-00000000000000000009");
+        Files.createDirectories(pending);
+        Files.writeString(pending.resolve("transaction.yml"), "parts:\n- part: 42\n");
+        var damaged = open();
+        assertTrue(damaged.recoveryRequired(west));
+        assertTrue(damaged.recoveryRequired(east), "unknown state: nothing is opened for everyone");
+        assertThrows(IOException.class, () -> damaged.put(east, new Lock(buddy, null, null)));
+        assertTrue(Files.isRegularFile(pending.resolve("transaction.yml")));
+        assertArrayEquals(part, Files.readAllBytes(westFile()));
     }
 }

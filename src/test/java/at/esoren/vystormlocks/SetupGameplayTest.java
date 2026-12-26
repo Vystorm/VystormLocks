@@ -36,7 +36,7 @@ class SetupGameplayTest {
     @Test void givenEveryGroup_whenRead_thenItHasAllSevenLanguagesAndTheChoicesResolve() throws Exception {
         var gameplay = SetupDefinition.fromResources(Path.of("src/main/resources")).gameplay();
         for (var group : gameplay.groups())
-            for (String code : List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn")) {
+            for (String code : List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn")) {
                 assertFalse(group.label().getOrDefault(code, "").isBlank(), group.id() + " label " + code);
                 assertFalse(group.description().getOrDefault(code, "").isBlank(), group.id() + " description " + code);
             }

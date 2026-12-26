@@ -52,7 +52,7 @@ class LocksBulkEditTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        store = new LockStore(dir.resolve("locks.yml"), AtomicFilesInterface.DEFAULT::write);
+        store = new LockStore(dir.resolve("locks.yml"), AtomicFilesInterface.DEFAULT::write, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         locks = mock(LocksPlugin.class, CALLS_REAL_METHODS);
         for (var entry : Map.of("store", store, "core", mock(API.class, RETURNS_DEEP_STUBS),
                 "patterns", Patterns.of(List.of("CHEST", "BARREL"))).entrySet()) {
@@ -223,7 +223,7 @@ class LocksBulkEditTest {
         lock(4, 64, 5);
         lock(-17, 3, 40);
         store.close();
-        LockStore again = new LockStore(dir.resolve("locks.yml"), AtomicFilesInterface.DEFAULT::write);
+        LockStore again = new LockStore(dir.resolve("locks.yml"), AtomicFilesInterface.DEFAULT::write, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         assertEquals(List.of(key(4, 64, 5)), again.keysIn(world.getUID(), 0, 0));
         assertEquals(List.of(key(-17, 3, 40)), again.keysIn(world.getUID(), -2, 2));
         assertEquals(new ArrayList<String>(), again.keysIn(world.getUID(), 1, 1));

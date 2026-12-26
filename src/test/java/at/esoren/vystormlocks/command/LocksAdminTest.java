@@ -19,4 +19,13 @@ class LocksAdminTest {
             assertEquals("× 1234", messages.plain(code, "admin-count", "count", "1234"));
         }
     }
+
+    @Test void givenEveryBundledLanguage_whenAdminTextsAreLooked_thenEachHasItsOwnText() throws Exception {
+        Path lang = Path.of("src/main/resources/lang");
+        for (String code : java.util.List.of("en", "de", "es", "fr", "it", "pt_br", "ru", "zh_cn")) {
+            var yaml = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(lang.resolve(code + ".yml").toFile());
+            for (String key : java.util.List.of("admin-count", "admin-history-failed", "admin-repair-failed", "admin-radius-player", "store-ok"))
+                assertTrue(yaml.isString(key), code + " lacks " + key);
+        }
+    }
 }

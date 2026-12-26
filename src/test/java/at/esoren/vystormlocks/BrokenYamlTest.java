@@ -27,6 +27,8 @@ import org.junit.jupiter.api.io.TempDir;
 class BrokenYamlTest {
     private static final String BROKEN = "# my locks\nprotect:\n  - CHEST\nthis line has no colon\nauto-protect: true\n";
     @TempDir Path dir;
+    /** Core's YAML part (0.91.0): the config check goes through it. */
+    private final Vystorm.vystorm_core.config.YamlFilesInterface yaml = spy(new Vystorm.vystorm_core.config.YamlFilesInterface() {});
     /** Bukkit's loadConfiguration logs through Bukkit.getLogger(), which needs a server. */
     private org.mockito.MockedStatic<org.bukkit.Bukkit> bukkit;
 
@@ -47,6 +49,11 @@ class BrokenYamlTest {
         doAnswer(call -> config.get()).when(host).getConfig();
         doAnswer(call -> { config.set(bukkitLoad(configFile)); return null; }).when(host).reloadConfig();
         doAnswer(call -> { config.get().save(configFile); return null; }).when(host).saveConfig();
+        var core = mock(Vystorm.vystorm_core.API.class, RETURNS_DEEP_STUBS);
+        when(core.data().yaml()).thenReturn(yaml);
+        var hub = LocksPlugin.class.getDeclaredField("core");
+        hub.setAccessible(true);
+        hub.set(plugin, core);
         return plugin;
     }
 
@@ -63,6 +70,7 @@ class BrokenYamlTest {
         assertFalse(plugin.readConfig());
         verify(host, never()).saveConfig();
         assertArrayEquals(BROKEN.getBytes(), Files.readAllBytes(config));
+        verify(yaml).problem(config.toFile());
     }
 
     @Test void givenABrokenConfig_whenReloaded_thenTheLastGoodSettingsStayAndTheProblemNamesLineAndColumn() throws Exception {
@@ -93,10 +101,10 @@ class BrokenYamlTest {
     @Test void corruptedFileRecoversLastSavedLocks() throws Exception {
         Path file = dir.resolve("locks.yml");
         UUID owner = UUID.randomUUID();
-        LockStore store = new LockStore(file, AtomicFilesInterface.DEFAULT::write);
+        LockStore store = new LockStore(file, AtomicFilesInterface.DEFAULT::write, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         store.put("00000000-0000-0000-0000-000000000001:1:2:3", new Lock(owner, null, null));
         Files.writeString(file, BROKEN);
-        LockStore recovered = new LockStore(file, AtomicFilesInterface.DEFAULT::write);
+        LockStore recovered = new LockStore(file, AtomicFilesInterface.DEFAULT::write, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         assertEquals(owner, recovered.get("00000000-0000-0000-0000-000000000001:1:2:3").orElseThrow().owner());
         assertEquals(BROKEN, Files.readString(file));
     }
@@ -104,9 +112,9 @@ class BrokenYamlTest {
     @Test void repairRefusesStaleReviewAndReplacesOnlyOnExplicitRestore() throws Exception {
         Path file = dir.resolve("locks.yml");
         UUID owner = UUID.randomUUID(), restored = UUID.randomUUID();
-        LockStore store = new LockStore(file, LockYaml::saveYaml);
+        LockStore store = new LockStore(file, LockYaml::saveYaml, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         store.put("00000000-0000-0000-0000-000000000001:1:2:3", new Lock(owner, null, null));
-        new LockStore(dir.resolve("locks.repaired.yml"), LockYaml::saveYaml)
+        new LockStore(dir.resolve("locks.repaired.yml"), LockYaml::saveYaml, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT)
                 .put("00000000-0000-0000-0000-000000000001:2:3:4", new Lock(restored, null, null));
         var candidate = store.readRepair();
         assertEquals(1, candidate.size());
@@ -114,23 +122,23 @@ class BrokenYamlTest {
         assertThrows(java.io.IOException.class, () -> store.restore(candidate));
         store.restore(store.readRepair());
         assertTrue(store.get("00000000-0000-0000-0000-000000000001:1:2:3").isEmpty());
-        assertEquals(restored, new LockStore(file, LockYaml::saveYaml).get("00000000-0000-0000-0000-000000000001:2:3:4").orElseThrow().owner());
-        assertEquals(owner, new LockStore(dir.resolve("locks.before-restore.yml"), LockYaml::saveYaml).get("00000000-0000-0000-0000-000000000001:1:2:3").orElseThrow().owner());
+        assertEquals(restored, new LockStore(file, LockYaml::saveYaml, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT).get("00000000-0000-0000-0000-000000000001:2:3:4").orElseThrow().owner());
+        assertEquals(owner, new LockStore(dir.resolve("locks.before-restore.yml"), LockYaml::saveYaml, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT).get("00000000-0000-0000-0000-000000000001:1:2:3").orElseThrow().owner());
     }
 
     @Test void corruptJournalKeepsProtectionClosedAndCanBeRepaired() throws Exception {
         Path file = dir.resolve("locks.yml");
         UUID owner = UUID.randomUUID();
         String key = LockStore.key(UUID.randomUUID(), 1, 2, 3);
-        LockStore original = new LockStore(file, LockYaml::saveYaml);
+        LockStore original = new LockStore(file, LockYaml::saveYaml, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         original.put(key, new Lock(owner, null, null));
         Path journal = Files.createDirectory(dir.resolve("locks.yml.journal"));
         Files.write(journal.resolve("00000000000000000001.entry"), new byte[]{1});
-        LockStore damaged = new LockStore(file, LockYaml::saveYaml);
+        LockStore damaged = new LockStore(file, LockYaml::saveYaml, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         assertTrue(damaged.recoveryRequired());
         Files.copy(file, dir.resolve("locks.repaired.yml"));
         damaged.restore(damaged.readRepair());
-        LockStore reopened = new LockStore(file, LockYaml::saveYaml);
+        LockStore reopened = new LockStore(file, LockYaml::saveYaml, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         assertFalse(reopened.recoveryRequired());
         assertEquals(owner, reopened.get(key).orElseThrow().owner());
     }
@@ -138,7 +146,7 @@ class BrokenYamlTest {
     @Test void invalidBuddyKeepsValidSiblingsAndOriginalFile() throws Exception {
         UUID owner = UUID.randomUUID(), buddy = UUID.randomUUID();
         Path file = Files.writeString(dir.resolve("locks.yml"), "buddies:\n  " + owner + ": [" + buddy + ", invalid]\n");
-        LockStore store = new LockStore(file, AtomicFilesInterface.DEFAULT::write);
+        LockStore store = new LockStore(file, AtomicFilesInterface.DEFAULT::write, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         assertTrue(store.isBuddy(owner, buddy));
         store.removeBuddy(owner, buddy);
         assertEquals(1, dir.toFile().listFiles((d, n) -> n.startsWith("locks.yml.broken-")).length);
@@ -147,7 +155,7 @@ class BrokenYamlTest {
     @Test void givenABrokenLocksFile_whenLoadedAndLaterChanged_thenItIsCopiedAsideBeforeTheWrite() throws Exception {
         String broken = "locks:\n  world|1|2|3:\n    owner: [" + UUID.randomUUID() + "\n";
         Path file = Files.writeString(dir.resolve("locks.yml"), broken);
-        LockStore store = new LockStore(file, AtomicFilesInterface.DEFAULT::write, Logger.getLogger("BrokenYamlTest"));
+        LockStore store = new LockStore(file, AtomicFilesInterface.DEFAULT::write, Logger.getLogger("BrokenYamlTest"), Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         assertArrayEquals(broken.getBytes(), Files.readAllBytes(file), "start path");
         assertTrue(store.recoveryRequired());
         assertThrows(java.io.IOException.class, () -> store.put("00000000-0000-0000-0000-000000000001:4:5:6", new Lock(UUID.randomUUID(), null, null)));
