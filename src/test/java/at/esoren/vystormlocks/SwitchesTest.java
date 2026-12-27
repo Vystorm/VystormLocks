@@ -52,7 +52,7 @@ import org.junit.jupiter.api.io.TempDir;
  * an old config.yml gains the new keys, and the placeholders resolve and are empty while their feature is off.
  */
 class SwitchesTest {
-    private static final List<String> LANGUAGES = List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn");
+    private static final List<String> LANGUAGES = List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn", "nl", "pl", "id", "ja", "ko", "tr", "vi", "el");
     private static final List<String> PLACEHOLDERS = List.of("buddies_count", "locks_count", "locks_total");
     private static final Path CONFIG = Path.of("src/main/resources/config.yml");
     private static final Path OLD = Path.of("src/test/resources/config-1.2.yml");

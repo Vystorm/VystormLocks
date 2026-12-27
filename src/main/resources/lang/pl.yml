@@ -1,0 +1,273 @@
+public-remaining: "Publiczne stawianie · {seconds}s"
+auto-both: "Chronione. Użyj /vlock, aby udostępnić przez kumpli od skrzyń lub hasło."
+auto-password: "Chronione. Użyj /vlock, aby ustawić hasło."
+repair-required: "Magazyn zamków wymaga naprawy przez obsługę."
+reserved: "Zarezerwowane do użytku publicznego."
+remembered: "Odblokowano na {minutes} minut."
+remember-setting: "Zapamiętaj dostęp (minuty, 0 = sesja): {minutes}"
+selected: "Wybrane zamki: {count}. /vlock select"
+share-result: "Wybrane zamki: {count}. {player}: {allowed}"
+transfer-title: "Przekazać te zamki?"
+hopper-output: "Wyjście leja {from} → {to}: {allowed} Dozwolone jest wyjście publiczne lub z tym samym właścicielem."
+store-status: "Zamki: {count}. Stan zapisu: {state}"
+material-preview: "Zapisane zamki spoza tej listy: {count}. Niezaładowane lub nieznane: {unknown}."
+repair-part-preview: "Przywróć {count} zamków z {part}."
+repair-preview: "Zastąp zamki i kumpli plikiem locks.repaired.yml ({count} zamków)."
+restore-title: "Przywrócić sprawdzone zamki?"
+placement-count: "Chronione pojemniki: {count}"
+public-placement: "Publiczne stawianie przez pięć minut. /vlock public kończy je wcześniej."
+public-ended: "Automatyczna ochrona wznowiona."
+shared-by: "Udostępnione tobie: {players}"
+unsaved: "Zamki w pamięci mają niezapisane zmiany."
+area-inactive: "Zamek zapisany. Zasady obszaru pozwalają otwierać lub niszczyć ten pojemnik."
+auto-protected: "<gray>🔒 Chronione. Otworzyć je możesz tylko ty i twoi kumple od skrzyń. <dark_gray>(/vlock)"
+protected: "<green>🔒 Ten pojemnik jest teraz chroniony."
+unprotected: "<yellow>🔓 Ochrona usunięta."
+already-yours: "<gray>Ten pojemnik jest już przez ciebie chroniony."
+locked: "<red>🔒 Zablokowane przez <yellow>{owner}</yellow>."
+locked-password: "<red>🔒 Zablokowane przez <yellow>{owner}</yellow>. <gray>Otwórz /vlock i wybierz „Wpisz hasło”."
+not-yours: "<red>Ten pojemnik należy do <yellow>{owner}</yellow>."
+no-target: "<red>Spójrz na skrzynię lub inny pojemnik (maks. 6 bloków)."
+info-free: "<gray>Ten pojemnik nie jest chroniony. <dark_gray>{command}"
+info: "<gold>🔒 Właściciel: <yellow>{owner}</yellow> <gray>· Hasło: {password} · Kumple od skrzyń: {buddies}"
+"yes": "tak"
+"no": "nie"
+password-set: "<green>Hasło ustawione. Inni mogą otworzyć pojemnik przez {command} do czasu wylogowania."
+password-cleared: "<yellow>Hasło usunięte."
+password-length: "<red>Hasło musi mieć 3–64 znaki."
+no-password: "<red>Ten pojemnik nie ma hasła."
+wrong-password: "<red>Złe hasło."
+unlocked: "<green>🔓 Odblokowano dla ciebie do czasu wylogowania."
+unknown-player: "<red>Nieznany gracz: {player}"
+buddy-self: "<red>Własne pojemniki zawsze możesz otworzyć."
+buddy-limit: "<red>Możesz mieć najwyżej {max} kumpli od skrzyń."
+buddy-added: "<green>{player} może teraz otworzyć wszystkie twoje chronione pojemniki."
+buddy-added-you: "<green>{player} dodał(a) cię jako kumpla od skrzyń: możesz otwierać jego/jej chronione pojemniki."
+buddy-already: "<gray>{player} jest już twoim kumplem od skrzyń."
+buddy-removed: "<yellow>{player} nie jest już twoim kumplem od skrzyń."
+buddy-missing: "<red>{player} nie jest twoim kumplem od skrzyń."
+buddy-none: "<gray>Brak kumpli od skrzyń. {command}"
+buddy-list: "<gold>Kumple od skrzyń: <white>{players}"
+save-failed: "<red>Zapis nie powiódł się; sprawdź log serwera."
+feature-off: "<red>Ta funkcja jest wyłączona na tym serwerze."
+area-flag:
+  lock-explosions: "Ochrona przed wybuchami"
+  lock-explosions-desc: "Dziedzicz łączne ustawienie ochrony świata, chyba że nadpisano je tutaj."
+  lock-pistons: "Ochrona przed tłokami"
+  lock-pistons-desc: "Dziedzicz łączne ustawienie ochrony świata, chyba że nadpisano je tutaj."
+  lock-fire: "Ochrona przed ogniem"
+  lock-fire-desc: "Dziedzicz łączne ustawienie ochrony świata, chyba że nadpisano je tutaj."
+  lock-mobs: "Ochrona przed mobami"
+  lock-mobs-desc: "Dziedzicz łączne ustawienie ochrony świata, chyba że nadpisano je tutaj."
+  lock-hoppers: "Ochrona przed lejami"
+  lock-hoppers-desc: "Dziedzicz łączne ustawienie ochrony świata, chyba że nadpisano je tutaj."
+  container-locks: "Zamki pojemników"
+  container-locks-desc: "Zabronienie tej flagi pozwala graczom otwierać lub niszczyć zablokowane pojemniki i łączyć z nimi skrzynie."
+  auto-lock: "Automatyczne blokowanie"
+  auto-lock-desc: "Zabronienie tej flagi zostawia nowo postawione pojemniki odblokowane."
+  lock-world-protection: "Ochrona pojemników przed efektami świata"
+  lock-world-protection-desc: "Zabronienie tej flagi pozwala wybuchom, tłokom, witherom i ogniowi wpływać na zablokowane pojemniki, a lejom wyciągać z nich przedmioty."
+commands:
+  vlockadmin:
+    description: "Narzędzia obsługi do zamków"
+    sub:
+      status:
+        description: "Pokaż stan magazynu zamków"
+      materials:
+        description: "Pokaż pasujące bloki i liczby zamków"
+      review:
+        description: "Znajdź w pobliżu pojemniki bez właściciela"
+      assign:
+        description: "Przypisz ten pojemnik właścicielowi"
+      reserve:
+        description: "Zarezerwuj lub zwolnij to miejsce publiczne"
+      history:
+        description: "Przeszukaj niedawną historię zamków"
+      find:
+        description: "Znajdź pojemniki według właściciela"
+      transfer:
+        description: "Przekaż pasujące pojemniki"
+      validate:
+        description: "Sprawdź locks.repaired.yml"
+      restore:
+        description: "Przywróć sprawdzoną bazę danych"
+  vlock:
+    description: "Otwórz Locks, aby zarządzać wybranym pojemnikiem i kumplami od skrzyń"
+    aliases: []
+    sub:
+      access:
+        name: access
+        aliases: []
+        description: "Co mogą robić inni: private, deposit lub view"
+        args:
+          mode: "MODE"
+      remember:
+        description: "Zachowaj dostęp przez hasło na ograniczony czas"
+      select:
+        description: "Wybierz lub odznacz ten pojemnik"
+      grant:
+        description: "Nadaj dostęp do wybranych pojemników"
+      revoke:
+        description: "Odbierz dostęp do wybranych pojemników"
+      public:
+        name: public
+        description: "Publiczne stawianie przez pięć minut. /vlock public kończy je wcześniej."
+      info:
+        name: info
+        aliases: []
+        description: "Kto jest właścicielem pojemnika, na który patrzysz"
+      "on":
+        name: "on"
+        aliases: []
+        description: "Chroń pojemnik, na który patrzysz"
+      "off":
+        name: "off"
+        aliases: []
+        description: "Potwierdź usunięcie zamka i jego hasła"
+      password:
+        name: password
+        aliases: []
+        description: "Otwórz pole hasła, ustaw hasło lub użyj clear, aby je usunąć"
+        args:
+          password: PASSWORD
+      unlock:
+        name: unlock
+        aliases: []
+        description: "Otwórz pojemnik jego hasłem"
+        args:
+          password: PASSWORD
+  chestbuddy:
+    description: "Otwórz sterowanie kumplami, nadaj dostęp lub wyświetl kumpli od skrzyń"
+    aliases: []
+    sub:
+      add:
+        name: add
+        aliases: []
+        description: "Dodaj kumpla od skrzyń"
+        args:
+          player: PLAYER
+      remove:
+        name: remove
+        aliases: []
+        description: "Usuń kumpla od skrzyń"
+        args:
+          player: PLAYER
+      list:
+        name: list
+        aliases: []
+        description: "Twoi kumple od skrzyń"
+feature-needs: "<red>To wymaga „{name}” ({switch}), które jest wyłączone na tym serwerze."
+switches:
+  doors: "Drzwi, klapy i furtki można zablokować"
+  access-modes: "Właściciele mogą ustawić pojemniki tylko do wrzucania lub tylko do podglądu"
+  limits: "Maksymalna liczba zamków na gracza według rangi (lock-limits)"
+  listed-only: "Wyłącz, aby zapisane zamki pozostały aktywne na materiałach usuniętych z listy."
+  locks: "Cały plugin: ochrona pojemników"
+  auto-protect: "Chroń pojemniki po postawieniu"
+  manual: "Chroń i zdejmuj ochronę ręcznie przez /vlock"
+  buddies: "Kumple od skrzyń"
+  passwords: "Hasła na pojemnikach"
+  hoppers: "Leje nie mogą wyciągać z pojemników innych graczy"
+  explosions: "Wybuchy omijają chronione pojemniki"
+  pistons: "Tłoki nie mogą przesuwać chronionych pojemników"
+  withers: "Withery i moby nie mogą niszczyć chronionych pojemników"
+  fire: "Ogień nie pali chronionych pojemników"
+  rankings: "Ranking locks:containers dla tablic i placeholderów (wymaga Vystorm Core 0.67.0)"
+  tutorial: "Samouczek w menu głównym"
+placeholder:
+  buddies_count: "Kumple od skrzyń gracza"
+  locks_count: "Pojemniki chronione przez gracza"
+  locks_total: "Chronione bloki na serwerze"
+switch-names:
+  doors: "Zamki drzwi"
+  access-modes: "Wrzucanie i podgląd"
+  limits: "Limity zamków"
+  listed-only: "Wymuszaj listę materiałów"
+  locks: "Ochrona pojemników"
+  auto-protect: "Automatyczna ochrona"
+  manual: "Sterowanie ręczne"
+  buddies: "Kumple od skrzyń"
+  passwords: "Hasła"
+  hoppers: "Ochrona przed lejami"
+  explosions: "Ochrona przed wybuchami"
+  pistons: "Ochrona przed tłokami"
+  withers: "Ochrona przed witherami i mobami"
+  fire: "Ochrona przed ogniem"
+  rankings: "Rankingi"
+  tutorial: "Samouczek"
+rankings:
+  containers:
+    label: "Chronione pojemniki"
+    description: "Pojemniki chronione przez gracza"
+menu:
+  access-private: "Inni: brak dostępu"
+  access-deposit: "Inni: tylko wrzucanie"
+  access-view: "Inni: tylko podgląd"
+  access-hint: "Kliknij: brak dostępu → tylko wrzucanie → tylko podgląd"
+  title: "Locks"
+  vmenu-desc: "Kumple od skrzyń i pojemnik, na który patrzysz"
+  container: "Pojemnik"
+  no-target: "Spójrz na pojemnik i wpisz /vlock."
+  free: "Niechroniony."
+  owner: "Właściciel: {owner} · bez hasła"
+  owner-password: "Właściciel: {owner} · z hasłem"
+  protect: "Chroń"
+  unprotect: "Usuń ochronę"
+  unprotect-title: "Usunąć ochronę?"
+  unprotect-text: "Usunąć zamek z {target}? Ponowne zablokowanie nie przywróci jego hasła."
+  password: "Ustaw hasło"
+  password-hint: "3 do 64 znaków. Inni otwierają go hasłem do czasu wylogowania."
+  clear-password: "Usuń hasło"
+  unlock: "Wpisz hasło"
+  unlock-hint: "Otwiera go dla ciebie do czasu wylogowania."
+  password-short: "3 do 64 znaków"
+  unlock-short: "Hasło"
+  public-start: "Stawiaj odblokowane"
+  public-start-hint: "Pojemniki, które postawisz w ciągu 5 minut, zostają odblokowane."
+  public-stop: "Blokuj nowe"
+  public-stop-hint: "Pojemniki, które postawisz, są znowu blokowane."
+  buddies: "Kumple od skrzyń ({count})"
+  add-buddy: "Dodaj kumpla"
+  add-buddy-hint: "Kumpel od skrzyń może otwierać wszystkie twoje chronione pojemniki."
+  buddies-none: "Brak kumpli od skrzyń."
+  buddy-remove-hint: "Kliknij, aby usunąć"
+  buddy-remove-title: "Usunąć kumpla od skrzyń?"
+  buddy-remove-text: "{player} nie będzie już mógł(a) otwierać twoich chronionych pojemników."
+  pick-title: "Dodaj kumpla od skrzyń"
+  pick-subtitle: "Może otwierać wszystkie twoje chronione pojemniki"
+  prompt-buddy-title: "Dodaj kumpla od skrzyń"
+  prompt-buddy: "Nazwa gracza"
+  prompt-failed: "<red>Tu nie ma okna wprowadzania. Wpisz zamiast tego komendę: <white>{command}"
+  chest-title: "Locks"
+  chest-buddy: "Kliknij, aby usunąć: {player}"
+  chest-buddy-armed: "Kliknij ponownie, aby usunąć: {player}"
+  area-inactive: "Zasady obszaru ignorują tu zamki."
+  owner-only: "Właściciel: {owner}"
+  back: "Menu"
+  previous: "Poprzednia strona"
+  next: "Następna strona"
+  unavailable: "Menu niedostępne. {commands}"
+  entry-add: "Dodaj {player} jako kumpla od skrzyń"
+  entry-add-lore: "{player} może otwierać wszystkie twoje chronione pojemniki"
+  entry-remove: "Usuń {player} z kumpli od skrzyń"
+  entry-remove-lore: "{player} może teraz otwierać twoje chronione pojemniki"
+limited-deposit: "<gold>Tylko wrzucanie: możesz wkładać przedmioty, ale nie możesz ich wyjmować."
+limited-view: "<gold>Tylko podgląd: możesz zajrzeć do środka, ale nic nie zmienisz."
+limit-reached: "<red>Masz {count} zamków, a twój limit to {max}. Ten nie został zablokowany."
+info-access: "<gray>Inni mogą: {mode} · Dozwolone dla tego: {guests}"
+access-set: "<green>Wszyscy pozostali mogą teraz: {mode}"
+access-unknown: "<red>Wybierz private, deposit lub view."
+access-containers-only: "<red>Tylko pojemniki mają tryb dostępu; drzwi pozostają prywatne."
+access:
+  private: "nic (prywatne)"
+  deposit: "tylko wkładać przedmioty"
+  view: "tylko zaglądać do środka"
+access-word:
+  private: "prywatne"
+  deposit: "wrzucanie"
+  view: "podgląd"
+admin-count: "× {count}"
+admin-history-failed: "<red>Nie można odczytać historii zamków: {error}"
+admin-repair-failed: "<red>Nie można użyć pliku naprawczego: {error}"
+admin-radius-player: "<red>Promień wymaga pozycji gracza; użyj go w grze."
+store-ok: "OK"

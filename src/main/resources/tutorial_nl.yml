@@ -1,0 +1,18 @@
+title: 'Locks'
+pages:
+  - title: 'Automatisch beschermd'
+    feature: AUTO_PROTECT
+    text: |
+      Kisten, vaten, shulkerdozen, ovens en trechters die je plaatst, zijn meteen beschermd.
+  - title: '/vlock'
+    feature: MANUAL
+    text: |
+      /vlock toont wie de eigenaar is van de container waar je naar kijkt; /vlock off verwijdert de bescherming.
+  - title: '/chestbuddy'
+    feature: BUDDIES
+    text: |
+      Kies in Locks “Vriend toevoegen” om een vriend al je beschermde containers te laten openen.
+  - title: '/vlock'
+    feature: PASSWORDS
+    text: |
+      Kijk naar je container en kies “Wachtwoord instellen”. Bezoekers kunnen “Wachtwoord invoeren” kiezen om hem te openen totdat ze uitloggen.

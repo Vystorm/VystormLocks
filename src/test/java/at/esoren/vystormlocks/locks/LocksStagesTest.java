@@ -75,6 +75,7 @@ class LocksStagesTest {
         }
         var host = mock(org.bukkit.plugin.java.JavaPlugin.class);
         org.mockito.Mockito.when(host.getName()).thenReturn("VystormLocks");
+        org.mockito.Mockito.when(host.namespace()).thenReturn("vystormlocks");   // Core PlayerPrefs keys
         org.mockito.Mockito.when(host.isEnabled()).thenReturn(true);
         org.mockito.Mockito.doReturn(host).when(locks).host();
         doReturn("Owner").when(locks).name(any());
@@ -104,6 +105,19 @@ class LocksStagesTest {
         new LocksListener(locks).placed(placing(owner));
         verify(lang).send(owner, "auto-both");
         verify(lang).component(owner, "placement-count", "count", 2);
+    }
+
+    @Test void theFirstLockTipIsShownOnceAndNotAgainAfterRejoining() {
+        Player owner = player(OWNER);
+        new LocksListener(locks).placed(placing(owner));
+        new LocksListener(locks).placed(placing(owner));   // the same spot again: placing drops the old lock first
+        verify(lang).send(owner, "auto-both");
+        verify(lang).component(owner, "placement-count", "count", 2);
+        locks.sessions().quit(owner);
+        Player rejoined = player(OWNER);
+        new LocksListener(locks).placed(placing(rejoined));
+        verify(lang, never()).send(rejoined, "auto-both");
+        verify(lang).component(rejoined, "placement-count", "count", 1);
     }
 
     @Test void adjacentSingleChestCannotBlockPlacementOrStealAutomaticProtection() throws Exception {
@@ -149,9 +163,18 @@ class LocksStagesTest {
         assertEquals(OWNER, store.get(key).orElseThrow().owner());
     }
 
-    private static Player player(UUID id) {
+    /** Stored player data per id, kept across "sessions" the way the server keeps a player's data container. */
+    private final Map<UUID, Map<org.bukkit.NamespacedKey, Object>> stored = new java.util.HashMap<>();
+
+    private Player player(UUID id) {
         Player player = mock(Player.class);
         when(player.getUniqueId()).thenReturn(id);
+        Map<org.bukkit.NamespacedKey, Object> data = stored.computeIfAbsent(id, x -> new java.util.HashMap<>());
+        var container = mock(org.bukkit.persistence.PersistentDataContainer.class);
+        when(container.get(any(), any())).thenAnswer(call -> data.get(call.<org.bukkit.NamespacedKey>getArgument(0)));
+        when(container.has(any(), any())).thenAnswer(call -> data.containsKey(call.<org.bukkit.NamespacedKey>getArgument(0)));
+        org.mockito.Mockito.doAnswer(call -> data.put(call.getArgument(0), call.getArgument(2))).when(container).set(any(), any(), any());
+        when(player.getPersistentDataContainer()).thenReturn(container);
         when(player.hasPermission(LocksPlugin.USE)).thenReturn(true);
         return player;
     }

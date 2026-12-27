@@ -1,0 +1,18 @@
+title: 'Locks'
+pages:
+  - title: 'Automatyczna ochrona'
+    feature: AUTO_PROTECT
+    text: |
+      Skrzynie, beczki, shulkery, piece i leje, które postawisz, są chronione od razu.
+  - title: '/vlock'
+    feature: MANUAL
+    text: |
+      /vlock pokazuje, kto jest właścicielem pojemnika, na który patrzysz; /vlock off usuwa ochronę.
+  - title: '/chestbuddy'
+    feature: BUDDIES
+    text: |
+      W Locks wybierz „Dodaj kumpla”, aby znajomy mógł otwierać wszystkie twoje chronione pojemniki.
+  - title: '/vlock'
+    feature: PASSWORDS
+    text: |
+      Spójrz na swój pojemnik i wybierz „Ustaw hasło”. Odwiedzający mogą wybrać „Wpisz hasło”, aby otworzyć go do czasu wylogowania.

@@ -1,0 +1,18 @@
+title: 'Locks'
+pages:
+  - title: 'Tự động bảo vệ'
+    feature: AUTO_PROTECT
+    text: |
+      Rương, thùng, hộp shulker, lò nung và phễu bạn đặt sẽ được bảo vệ ngay.
+  - title: '/vlock'
+    feature: MANUAL
+    text: |
+      /vlock cho biết ai sở hữu vật chứa bạn đang nhìn; /vlock off gỡ bảo vệ.
+  - title: '/chestbuddy'
+    feature: BUDDIES
+    text: |
+      Trong Locks, chọn “Thêm bạn” để một người bạn mở được mọi vật chứa được bảo vệ của bạn.
+  - title: '/vlock'
+    feature: PASSWORDS
+    text: |
+      Nhìn vào vật chứa của bạn và chọn “Đặt mật khẩu”. Khách có thể chọn “Nhập mật khẩu” để mở nó cho đến khi họ đăng xuất.

@@ -124,10 +124,11 @@ public final class LocksListener implements Listener {
             }
             plugin.store().put(key(block), new Lock(player.getUniqueId(), null, null), player.getUniqueId().toString(), "protect");
             int count = plugin.sessions().placements.merge(player.getUniqueId(), 1, Integer::sum);
-            if (count == 1) {
+            if (!plugin.sessions().firstTipShown(player)) {
                 String hint = plugin.buddies() ? "auto-protected" : "protected";
                 if (plugin.passwords()) hint = plugin.buddies() ? "auto-both" : "auto-password";
                 plugin.lang().send(player, hint);
+                plugin.sessions().rememberFirstTip(player);
             }
             else plugin.core().compat().platform().sendActionBar(player, plugin.lang().component(player, "placement-count", "count", count));
         } catch (IOException failure) { plugin.fail(player, failure); }

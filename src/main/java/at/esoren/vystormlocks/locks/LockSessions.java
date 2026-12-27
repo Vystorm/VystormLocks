@@ -9,6 +9,7 @@ import at.esoren.vystormlocks.locks.internal.Lock;
 import static at.esoren.vystormlocks.LocksPlugin.parts;
 import static at.esoren.vystormlocks.LocksPlugin.key;
 
+import Vystorm.vystorm_core._uiMethods.settings.PlayerPrefs;
 import java.util.*;
 import org.bukkit.Bukkit;
 import org.bukkit.block.Block;
@@ -36,6 +37,13 @@ public final class LockSessions {
     final Map<UUID, Map<String, Remembered>> remembered = new java.util.concurrent.ConcurrentHashMap<>();
     final Map<UUID, Long> publicUntil = new java.util.concurrent.ConcurrentHashMap<>();
     final Map<UUID, Map<String, Lock>> unlocked = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Core PlayerPrefs key: the player has seen the first-lock tip, kept across quits and restarts. */
+    static final String FIRST_TIP = "first_lock_tip";
+
+    boolean firstTipShown(Player player) { return PlayerPrefs.bool(plugin.host(), player, FIRST_TIP, false); }
+
+    void rememberFirstTip(Player player) { PlayerPrefs.setBool(plugin.host(), player, FIRST_TIP, true); }
 
     void quit(Player player) {
         denials.forget(player.getUniqueId());

@@ -12,7 +12,7 @@ Free container protection for Paper 1.20.6–26.x, Java 21 or newer (the build c
 - **Lock limits:** `lock-limits.default` (0 = no limit) and `lock-limits.ranks`; permission `vystormlocks.limit.<rank>` or `vystormlocks.limit.<number>`, the highest applies.
 - **No loopholes:** strangers cannot break protected containers, hoppers cannot pull items out (unless they belong to the same owner), and explosions, pistons, withers and fire do not get them either.
 - **Permissions:** `vystormlocks.use` (default true) and `vystormlocks.bypass` (op).
-- **Languages:** 7 languages through the Vystorm Core language system, with a tutorial in `/vmenu`.
+- **Languages:** 16 languages (English, German, French, Spanish, Italian, Brazilian Portuguese, Russian, Simplified Chinese, Dutch, Polish, Indonesian, Japanese, Korean, Turkish, Vietnamese and Greek) through the Vystorm Core language system, with a tutorial in `/vmenu`.
 
 Settings are in `config.yml`: `protect` (block list, `*` wildcards), `max-buddies` and the switches.
 

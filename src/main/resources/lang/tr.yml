@@ -1,0 +1,273 @@
+public-remaining: "Herkese açık yerleştirme · {seconds} sn"
+auto-both: "Korumalı. Sandık arkadaşı veya parola ile paylaşmak için /vlock kullan."
+auto-password: "Korumalı. Parola belirlemek için /vlock kullan."
+repair-required: "Kilit depolaması yetkili tarafından onarılmalı."
+reserved: "Herkese açık kullanım için ayrıldı."
+remembered: "{minutes} dakikalığına kilidi açıldı."
+remember-setting: "Erişimi hatırla (dakika, 0 = oturum): {minutes}"
+selected: "Seçili kilitler: {count}. /vlock select"
+share-result: "Seçili kilitler: {count}. {player}: {allowed}"
+transfer-title: "Bu kilitler devredilsin mi?"
+hopper-output: "Huni çıkışı {from} → {to}: {allowed} Herkese açık bir çıkışa veya aynı sahibe ait çıkışa izin verilir."
+store-status: "Kilitler: {count}. Kayıt durumu: {state}"
+material-preview: "Bu listenin dışındaki kayıtlı kilitler: {count}. Yüklü olmayan veya bilinmeyen: {unknown}."
+repair-part-preview: "{part} içinden {count} kilit geri yüklensin."
+repair-preview: "Kilitleri ve arkadaşları locks.repaired.yml ile değiştir ({count} kilit)."
+restore-title: "İncelenen kilitler geri yüklensin mi?"
+placement-count: "Korumalı kaplar: {count}"
+public-placement: "Beş dakika boyunca herkese açık yerleştirme. /vlock public erken bitirir."
+public-ended: "Otomatik koruma sürdürüldü."
+shared-by: "Seninle paylaşılan: {players}"
+unsaved: "Bellekteki kilitlerde kaydedilmemiş değişiklikler var."
+area-inactive: "Kilit kaydedildi. Alan kuralları bu kabı açmaya veya kırmaya izin veriyor."
+auto-protected: "<gray>🔒 Korumalı. Yalnızca sen ve sandık arkadaşların açabilir. <dark_gray>(/vlock)"
+protected: "<green>🔒 Bu kap artık korumalı."
+unprotected: "<yellow>🔓 Koruma kaldırıldı."
+already-yours: "<gray>Bu kabı zaten sen koruyorsun."
+locked: "<red>🔒 <yellow>{owner}</yellow> tarafından kilitlendi."
+locked-password: "<red>🔒 <yellow>{owner}</yellow> tarafından kilitlendi. <gray>/vlock'u aç ve “Parolayı gir”i seç."
+not-yours: "<red>Bu kap <yellow>{owner}</yellow> oyuncusuna ait."
+no-target: "<red>Bir sandığa veya başka bir kaba bak (en fazla 6 blok)."
+info-free: "<gray>Bu kap korumalı değil. <dark_gray>{command}"
+info: "<gold>🔒 Sahip: <yellow>{owner}</yellow> <gray>· Parola: {password} · Sandık arkadaşları: {buddies}"
+"yes": "evet"
+"no": "hayır"
+password-set: "<green>Parola belirlendi. Başkaları çıkış yapana kadar {command} ile açabilir."
+password-cleared: "<yellow>Parola kaldırıldı."
+password-length: "<red>Parola için 3–64 karakter kullan."
+no-password: "<red>Bu kabın parolası yok."
+wrong-password: "<red>Yanlış parola."
+unlocked: "<green>🔓 Çıkış yapana kadar senin için açıldı."
+unknown-player: "<red>Bilinmeyen oyuncu: {player}"
+buddy-self: "<red>Kendi kaplarını her zaman açabilirsin."
+buddy-limit: "<red>En fazla {max} sandık arkadaşın olabilir."
+buddy-added: "<green>{player} artık tüm korumalı kaplarını açabilir."
+buddy-added-you: "<green>{player} seni sandık arkadaşı olarak ekledi: korumalı kaplarını açabilirsin."
+buddy-already: "<gray>{player} zaten senin sandık arkadaşın."
+buddy-removed: "<yellow>{player} artık senin sandık arkadaşın değil."
+buddy-missing: "<red>{player} senin sandık arkadaşın değil."
+buddy-none: "<gray>Henüz sandık arkadaşın yok. {command}"
+buddy-list: "<gold>Sandık arkadaşları: <white>{players}"
+save-failed: "<red>Kaydetme başarısız oldu; sunucu günlüğüne bak."
+feature-off: "<red>Bu özellik bu sunucuda kapalı."
+area-flag:
+  lock-explosions: "Patlama koruması"
+  lock-explosions-desc: "Burada geçersiz kılınmadıkça birleşik dünya koruma ayarını devral."
+  lock-pistons: "Piston koruması"
+  lock-pistons-desc: "Burada geçersiz kılınmadıkça birleşik dünya koruma ayarını devral."
+  lock-fire: "Ateş koruması"
+  lock-fire-desc: "Burada geçersiz kılınmadıkça birleşik dünya koruma ayarını devral."
+  lock-mobs: "Mob koruması"
+  lock-mobs-desc: "Burada geçersiz kılınmadıkça birleşik dünya koruma ayarını devral."
+  lock-hoppers: "Huni koruması"
+  lock-hoppers-desc: "Burada geçersiz kılınmadıkça birleşik dünya koruma ayarını devral."
+  container-locks: "Kap kilitleri"
+  container-locks-desc: "Bu bayrağı reddetmek, oyuncuların kilitli kapları açmasına veya kırmasına ve onlara sandık bağlamasına izin verir."
+  auto-lock: "Otomatik kilitleme"
+  auto-lock-desc: "Bu bayrağı reddetmek, yeni yerleştirilen kapları kilitsiz bırakır."
+  lock-world-protection: "Dünya etkilerine karşı kap koruması"
+  lock-world-protection-desc: "Bu bayrağı reddetmek, patlamaların, pistonların, wither'ların ve ateşin kilitli kapları etkilemesine ve hunilerin eşyalarını çekmesine izin verir."
+commands:
+  vlockadmin:
+    description: "Yetkili kilit araçları"
+    sub:
+      status:
+        description: "Kilit depolaması durumunu göster"
+      materials:
+        description: "Eşleşen blokları ve kilit sayılarını göster"
+      review:
+        description: "Yakındaki sahipsiz kapları bul"
+      assign:
+        description: "Bu kabı bir sahibe ata"
+      reserve:
+        description: "Bu herkese açık alanı ayır veya serbest bırak"
+      history:
+        description: "Son kilit geçmişinde ara"
+      find:
+        description: "Kapları sahibine göre bul"
+      transfer:
+        description: "Eşleşen kapları devret"
+      validate:
+        description: "locks.repaired.yml dosyasını denetle"
+      restore:
+        description: "İncelenen veritabanını geri yükle"
+  vlock:
+    description: "Seçili kabı ve sandık arkadaşlarını yönetmek için Locks'u aç"
+    aliases: []
+    sub:
+      access:
+        name: access
+        aliases: []
+        description: "Başkalarının yapabilecekleri: private, deposit veya view"
+        args:
+          mode: "MODE"
+      remember:
+        description: "Parola erişimini sınırlı bir süre tut"
+      select:
+        description: "Bu kabı seç veya seçimini kaldır"
+      grant:
+        description: "Seçili kaplara erişim ver"
+      revoke:
+        description: "Seçili kaplara erişimi geri al"
+      public:
+        name: public
+        description: "Beş dakika boyunca herkese açık yerleştirme. /vlock public erken bitirir."
+      info:
+        name: info
+        aliases: []
+        description: "Baktığın kabın sahibi kim"
+      "on":
+        name: "on"
+        aliases: []
+        description: "Baktığın kabı koru"
+      "off":
+        name: "off"
+        aliases: []
+        description: "Kilidin ve parolasının kaldırılmasını onayla"
+      password:
+        name: password
+        aliases: []
+        description: "Parola alanını aç, parola belirle veya kaldırmak için clear kullan"
+        args:
+          password: PASSWORD
+      unlock:
+        name: unlock
+        aliases: []
+        description: "Bir kabı parolasıyla aç"
+        args:
+          password: PASSWORD
+  chestbuddy:
+    description: "Arkadaş kontrollerini aç, erişim ver veya sandık arkadaşlarını listele"
+    aliases: []
+    sub:
+      add:
+        name: add
+        aliases: []
+        description: "Sandık arkadaşı ekle"
+        args:
+          player: PLAYER
+      remove:
+        name: remove
+        aliases: []
+        description: "Sandık arkadaşını kaldır"
+        args:
+          player: PLAYER
+      list:
+        name: list
+        aliases: []
+        description: "Sandık arkadaşların"
+feature-needs: "<red>Bunun için bu sunucuda kapalı olan “{name}” ({switch}) gerekiyor."
+switches:
+  doors: "Kapılar, tuzak kapılar ve çit kapıları kilitlenebilir"
+  access-modes: "Sahipler kapları yalnızca-bırakma veya yalnızca-bakma moduna alabilir"
+  limits: "Rütbeye göre oyuncu başına en fazla kilit (lock-limits)"
+  listed-only: "Listeden çıkarılan malzemelerde kayıtlı kilitlerin etkin kalması için kapat."
+  locks: "Eklentinin tamamı: kap koruması"
+  auto-protect: "Kapları yerleştirildiklerinde koru"
+  manual: "/vlock ile elle koru ve korumayı kaldır"
+  buddies: "Sandık arkadaşları"
+  passwords: "Kaplarda parolalar"
+  hoppers: "Huniler başka oyuncuların kaplarından çekemez"
+  explosions: "Patlamalar korumalı kaplara dokunmaz"
+  pistons: "Pistonlar korumalı kapları hareket ettiremez"
+  withers: "Wither'lar ve mob'lar korumalı kapları kıramaz"
+  fire: "Ateş korumalı kapları yakmaz"
+  rankings: "Panolar ve yer tutucular için locks:containers sıralaması (Vystorm Core 0.67.0 gerekir)"
+  tutorial: "Ana menüde eğitim"
+placeholder:
+  buddies_count: "Oyuncunun sandık arkadaşları"
+  locks_count: "Oyuncunun koruduğu kaplar"
+  locks_total: "Sunucudaki korumalı bloklar"
+switch-names:
+  doors: "Kapı kilitleri"
+  access-modes: "Yalnızca bırakma ve bakma"
+  limits: "Kilit sınırları"
+  listed-only: "Malzeme listesini uygula"
+  locks: "Kap koruması"
+  auto-protect: "Otomatik koruma"
+  manual: "Elle kontrol"
+  buddies: "Sandık arkadaşları"
+  passwords: "Parolalar"
+  hoppers: "Huni koruması"
+  explosions: "Patlama koruması"
+  pistons: "Piston koruması"
+  withers: "Wither ve mob koruması"
+  fire: "Ateş koruması"
+  rankings: "Sıralamalar"
+  tutorial: "Eğitim"
+rankings:
+  containers:
+    label: "Korumalı kaplar"
+    description: "Bir oyuncunun koruduğu kaplar"
+menu:
+  access-private: "Diğerleri: erişim yok"
+  access-deposit: "Diğerleri: yalnızca bırakma"
+  access-view: "Diğerleri: yalnızca bakma"
+  access-hint: "Tıkla: erişim yok → yalnızca bırakma → yalnızca bakma"
+  title: "Locks"
+  vmenu-desc: "Sandık arkadaşları ve baktığın kap"
+  container: "Kap"
+  no-target: "Bir kaba bak ve /vlock yaz."
+  free: "Korumalı değil."
+  owner: "Sahip: {owner} · parola yok"
+  owner-password: "Sahip: {owner} · parolalı"
+  protect: "Koru"
+  unprotect: "Korumayı kaldır"
+  unprotect-title: "Koruma kaldırılsın mı?"
+  unprotect-text: "{target} üzerindeki kilit kaldırılsın mı? Tekrar kilitlemek parolasını geri getirmez."
+  password: "Parola belirle"
+  password-hint: "3 ila 64 karakter. Başkaları çıkış yapana kadar parolayla açar."
+  clear-password: "Parolayı kaldır"
+  unlock: "Parolayı gir"
+  unlock-hint: "Çıkış yapana kadar senin için açar."
+  password-short: "3 ila 64 karakter"
+  unlock-short: "Parola"
+  public-start: "Kilitsiz yerleştir"
+  public-start-hint: "Önümüzdeki 5 dakika içinde yerleştirdiğin kaplar kilitsiz kalır."
+  public-stop: "Yenileri kilitle"
+  public-stop-hint: "Yerleştirdiğin kaplar yine kilitlenir."
+  buddies: "Sandık arkadaşları ({count})"
+  add-buddy: "Arkadaş ekle"
+  add-buddy-hint: "Bir sandık arkadaşı tüm korumalı kaplarını açabilir."
+  buddies-none: "Henüz sandık arkadaşı yok."
+  buddy-remove-hint: "Kaldırmak için tıkla"
+  buddy-remove-title: "Sandık arkadaşı kaldırılsın mı?"
+  buddy-remove-text: "{player} artık korumalı kaplarını açamayacak."
+  pick-title: "Sandık arkadaşı ekle"
+  pick-subtitle: "Tüm korumalı kaplarını açabilir"
+  prompt-buddy-title: "Sandık arkadaşı ekle"
+  prompt-buddy: "Oyuncunun adı"
+  prompt-failed: "<red>Burada giriş penceresi yok. Bunun yerine komutu yaz: <white>{command}"
+  chest-title: "Locks"
+  chest-buddy: "{player} oyuncusunu kaldırmak için tıkla"
+  chest-buddy-armed: "{player} oyuncusunu kaldırmak için tekrar tıkla"
+  area-inactive: "Alan kuralları burada kilitleri yok sayar."
+  owner-only: "Sahip: {owner}"
+  back: "Menü"
+  previous: "Önceki sayfa"
+  next: "Sonraki sayfa"
+  unavailable: "Menü kullanılamıyor. {commands}"
+  entry-add: "{player} oyuncusunu sandık arkadaşı olarak ekle"
+  entry-add-lore: "{player} tüm korumalı kaplarını açabilir"
+  entry-remove: "{player} oyuncusunu sandık arkadaşlığından çıkar"
+  entry-remove-lore: "{player} şu anda korumalı kaplarını açabilir"
+limited-deposit: "<gold>Yalnızca bırakma: eşya koyabilirsin ama alamazsın."
+limited-view: "<gold>Yalnızca bakma: içine bakabilirsin ama hiçbir şeyi değiştiremezsin."
+limit-reached: "<red>{count} kilidin var ve sınırın {max}. Bu kilitlenmedi."
+info-access: "<gray>Başkalarının yapabilecekleri: {mode} · Bunun için izin verilen: {guests}"
+access-set: "<green>Diğer herkes artık şunu yapabilir: {mode}"
+access-unknown: "<red>private, deposit veya view seç."
+access-containers-only: "<red>Yalnızca kapların erişim modu vardır; kapılar özel kalır."
+access:
+  private: "hiçbir şey (özel)"
+  deposit: "yalnızca eşya koymak"
+  view: "yalnızca içine bakmak"
+access-word:
+  private: "özel"
+  deposit: "bırakma"
+  view: "bakma"
+admin-count: "× {count}"
+admin-history-failed: "<red>Kilit geçmişi okunamıyor: {error}"
+admin-repair-failed: "<red>Onarım dosyası kullanılamıyor: {error}"
+admin-radius-player: "<red>Yarıçap için bir oyuncunun konumu gerekir; oyun içinde kullan."
+store-ok: "TAMAM"

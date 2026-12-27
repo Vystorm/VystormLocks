@@ -1,0 +1,18 @@
+title: 'Locks'
+pages:
+  - title: '自動で保護'
+    feature: AUTO_PROTECT
+    text: |
+      置いたチェスト、樽、シュルカーボックス、かまど、ホッパーはすぐに保護されます。
+  - title: '/vlock'
+    feature: MANUAL
+    text: |
+      /vlock は見ているコンテナの所有者を表示します。/vlock off で保護を解除します。
+  - title: '/chestbuddy'
+    feature: BUDDIES
+    text: |
+      Locks で「仲間を追加」を選ぶと、友達があなたの保護コンテナをすべて開けられます。
+  - title: '/vlock'
+    feature: PASSWORDS
+    text: |
+      自分のコンテナを見て「パスワードを設定」を選びます。訪問者は「パスワードを入力」を選ぶと、ログアウトするまで開けられます。

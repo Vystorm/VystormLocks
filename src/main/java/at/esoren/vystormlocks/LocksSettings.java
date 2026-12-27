@@ -76,7 +76,7 @@ final class LocksSettings {
             var config = runtime.core().settings().config();
             config.register(runtime.host(), "config.yml", runtime::loadSettings);
             declareSwitches(config, runtime.host(), runtime.lang());
-        } catch (RuntimeException failure) { runtime.getLogger().fine("Config editor not registered: " + failure); }
+        } catch (RuntimeException failure) { runtime.getLogger().warning("Config editor not registered: " + failure); }
     }
 
     /** Every switch in /vadmin features with its readable name and one-line description in the admin's language. */

@@ -1,0 +1,18 @@
+title: 'Locks'
+pages:
+  - title: 'Otomatik korunur'
+    feature: AUTO_PROTECT
+    text: |
+      Yerleştirdiğin sandıklar, fıçılar, shulker kutuları, fırınlar ve huniler hemen korunur.
+  - title: '/vlock'
+    feature: MANUAL
+    text: |
+      /vlock baktığın kabın sahibini gösterir; /vlock off korumayı kaldırır.
+  - title: '/chestbuddy'
+    feature: BUDDIES
+    text: |
+      Bir arkadaşın tüm korumalı kaplarını açabilsin diye Locks'ta “Arkadaş ekle”yi seç.
+  - title: '/vlock'
+    feature: PASSWORDS
+    text: |
+      Kabına bak ve “Parola belirle”yi seç. Ziyaretçiler çıkış yapana kadar açmak için “Parolayı gir”i seçebilir.

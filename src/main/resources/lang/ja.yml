@@ -1,0 +1,273 @@
+public-remaining: "公開設置 · {seconds}秒"
+auto-both: "保護されました。/vlock でチェストの仲間やパスワードで共有できます。"
+auto-password: "保護されました。/vlock でパスワードを設定できます。"
+repair-required: "ロックの保存領域はスタッフによる修復が必要です。"
+reserved: "公開用に予約済みです。"
+remembered: "{minutes}分間ロック解除しました。"
+remember-setting: "アクセスを記憶 (分、0 = セッション中): {minutes}"
+selected: "選択中のロック: {count}。/vlock select"
+share-result: "選択中のロック: {count}。{player}: {allowed}"
+transfer-title: "これらのロックを譲渡しますか？"
+hopper-output: "ホッパー出力 {from} → {to}: {allowed} 公開の出力、または同じ所有者の出力は許可されます。"
+store-status: "ロック: {count}。保存状態: {state}"
+material-preview: "このリスト外の保存済みロック: {count}。未読込または不明: {unknown}。"
+repair-part-preview: "{part} から {count} 個のロックを復元します。"
+repair-preview: "ロックと仲間を locks.repaired.yml で置き換えます ({count} 個のロック)。"
+restore-title: "確認済みのロックを復元しますか？"
+placement-count: "保護中のコンテナ: {count}"
+public-placement: "5分間の公開設置です。/vlock public で早く終了できます。"
+public-ended: "自動保護を再開しました。"
+shared-by: "共有された相手: {players}"
+unsaved: "メモリ上のロックに未保存の変更があります。"
+area-inactive: "ロックを保存しました。エリアのルールでこのコンテナを開けたり壊したりできます。"
+auto-protected: "<gray>🔒 保護されました。開けられるのはあなたとチェストの仲間だけです。 <dark_gray>(/vlock)"
+protected: "<green>🔒 このコンテナを保護しました。"
+unprotected: "<yellow>🔓 保護を解除しました。"
+already-yours: "<gray>このコンテナはすでにあなたが保護しています。"
+locked: "<red>🔒 <yellow>{owner}</yellow> がロック中。"
+locked-password: "<red>🔒 <yellow>{owner}</yellow> がロック中。 <gray>/vlock を開いて「パスワードを入力」を選んでください。"
+not-yours: "<red>このコンテナは <yellow>{owner}</yellow> のものです。"
+no-target: "<red>チェストなどのコンテナを見てください (最大6ブロック)。"
+info-free: "<gray>このコンテナは保護されていません。 <dark_gray>{command}"
+info: "<gold>🔒 所有者: <yellow>{owner}</yellow> <gray>· パスワード: {password} · チェストの仲間: {buddies}"
+"yes": "はい"
+"no": "いいえ"
+password-set: "<green>パスワードを設定しました。他の人はログアウトするまで {command} で開けられます。"
+password-cleared: "<yellow>パスワードを削除しました。"
+password-length: "<red>パスワードは3～64文字にしてください。"
+no-password: "<red>このコンテナにパスワードはありません。"
+wrong-password: "<red>パスワードが違います。"
+unlocked: "<green>🔓 ログアウトするまでロック解除しました。"
+unknown-player: "<red>不明なプレイヤー: {player}"
+buddy-self: "<red>自分のコンテナはいつでも開けられます。"
+buddy-limit: "<red>チェストの仲間は最大 {max} 人までです。"
+buddy-added: "<green>{player} があなたの保護コンテナをすべて開けられるようになりました。"
+buddy-added-you: "<green>{player} があなたをチェストの仲間に追加しました。保護コンテナを開けられます。"
+buddy-already: "<gray>{player} はすでにチェストの仲間です。"
+buddy-removed: "<yellow>{player} はチェストの仲間ではなくなりました。"
+buddy-missing: "<red>{player} はチェストの仲間ではありません。"
+buddy-none: "<gray>チェストの仲間はまだいません。{command}"
+buddy-list: "<gold>チェストの仲間: <white>{players}"
+save-failed: "<red>保存に失敗しました。サーバーログを確認してください。"
+feature-off: "<red>この機能はこのサーバーでは無効です。"
+area-flag:
+  lock-explosions: "爆発からの保護"
+  lock-explosions-desc: "ここで上書きしない限り、ワールド全体の保護設定を引き継ぎます。"
+  lock-pistons: "ピストンからの保護"
+  lock-pistons-desc: "ここで上書きしない限り、ワールド全体の保護設定を引き継ぎます。"
+  lock-fire: "火炎耐性"
+  lock-fire-desc: "ここで上書きしない限り、ワールド全体の保護設定を引き継ぎます。"
+  lock-mobs: "モブからの保護"
+  lock-mobs-desc: "ここで上書きしない限り、ワールド全体の保護設定を引き継ぎます。"
+  lock-hoppers: "ホッパーからの保護"
+  lock-hoppers-desc: "ここで上書きしない限り、ワールド全体の保護設定を引き継ぎます。"
+  container-locks: "コンテナロック"
+  container-locks-desc: "このフラグを拒否すると、ロック済みコンテナを開けたり壊したり、チェストを連結できます。"
+  auto-lock: "自動ロック"
+  auto-lock-desc: "このフラグを拒否すると、新しく置いたコンテナはロックされません。"
+  lock-world-protection: "ワールド効果からのコンテナ保護"
+  lock-world-protection-desc: "このフラグを拒否すると、爆発、ピストン、ウィザー、火がロック済みコンテナに影響し、ホッパーが中身を取り出せます。"
+commands:
+  vlockadmin:
+    description: "スタッフ用ロックツール"
+    sub:
+      status:
+        description: "ロック保存領域の状態を表示"
+      materials:
+        description: "該当するブロックとロック数を表示"
+      review:
+        description: "近くの所有者不明のコンテナを探す"
+      assign:
+        description: "このコンテナを所有者に割り当てる"
+      reserve:
+        description: "この公開用地を予約または解除"
+      history:
+        description: "最近のロック履歴を検索"
+      find:
+        description: "所有者でコンテナを検索"
+      transfer:
+        description: "該当するコンテナを譲渡"
+      validate:
+        description: "locks.repaired.yml を確認"
+      restore:
+        description: "確認済みのデータベースを復元"
+  vlock:
+    description: "Locks を開き、選択したコンテナとチェストの仲間を管理"
+    aliases: []
+    sub:
+      access:
+        name: access
+        aliases: []
+        description: "他人にできること: private、deposit、view"
+        args:
+          mode: "MODE"
+      remember:
+        description: "パスワードでのアクセスを一定時間保持"
+      select:
+        description: "このコンテナを選択/選択解除"
+      grant:
+        description: "選択したコンテナへのアクセスを付与"
+      revoke:
+        description: "選択したコンテナへのアクセスを取り消し"
+      public:
+        name: public
+        description: "5分間の公開設置。/vlock public で早く終了できます。"
+      info:
+        name: info
+        aliases: []
+        description: "見ているコンテナの所有者"
+      "on":
+        name: "on"
+        aliases: []
+        description: "見ているコンテナを保護"
+      "off":
+        name: "off"
+        aliases: []
+        description: "ロックとパスワードの削除を確認"
+      password:
+        name: password
+        aliases: []
+        description: "パスワード欄を開く、パスワードを設定、または clear で削除"
+        args:
+          password: PASSWORD
+      unlock:
+        name: unlock
+        aliases: []
+        description: "パスワードでコンテナを開く"
+        args:
+          password: PASSWORD
+  chestbuddy:
+    description: "仲間の管理を開く、アクセス付与、仲間の一覧"
+    aliases: []
+    sub:
+      add:
+        name: add
+        aliases: []
+        description: "チェストの仲間を追加"
+        args:
+          player: PLAYER
+      remove:
+        name: remove
+        aliases: []
+        description: "チェストの仲間を削除"
+        args:
+          player: PLAYER
+      list:
+        name: list
+        aliases: []
+        description: "あなたのチェストの仲間"
+feature-needs: "<red>「{name}」({switch}) が必要ですが、このサーバーでは無効です。"
+switches:
+  doors: "ドア、トラップドア、フェンスゲートをロックできる"
+  access-modes: "所有者はコンテナを入れるだけ/見るだけに設定できる"
+  limits: "ランク別のプレイヤーごとのロック上限 (lock-limits)"
+  listed-only: "オフにすると、リストから外した素材でも保存済みのロックが有効のままになります。"
+  locks: "プラグイン全体: コンテナ保護"
+  auto-protect: "設置時にコンテナを保護"
+  manual: "/vlock で手動で保護/解除"
+  buddies: "チェストの仲間"
+  passwords: "コンテナのパスワード"
+  hoppers: "ホッパーが他人のコンテナから取り出せない"
+  explosions: "爆発が保護コンテナを壊さない"
+  pistons: "ピストンが保護コンテナを動かせない"
+  withers: "ウィザーやモブが保護コンテナを壊せない"
+  fire: "火が保護コンテナを燃やさない"
+  rankings: "ボードとプレースホルダー用ランキング locks:containers (Vystorm Core 0.67.0 が必要)"
+  tutorial: "メインメニューのチュートリアル"
+placeholder:
+  buddies_count: "プレイヤーのチェストの仲間"
+  locks_count: "プレイヤーが保護したコンテナ"
+  locks_total: "サーバー上の保護ブロック"
+switch-names:
+  doors: "ドアロック"
+  access-modes: "入れるだけ/見るだけ"
+  limits: "ロック上限"
+  listed-only: "素材リストを強制"
+  locks: "コンテナ保護"
+  auto-protect: "自動保護"
+  manual: "手動操作"
+  buddies: "チェストの仲間"
+  passwords: "パスワード"
+  hoppers: "ホッパー保護"
+  explosions: "爆発保護"
+  pistons: "ピストン保護"
+  withers: "ウィザー/モブ保護"
+  fire: "火炎耐性"
+  rankings: "ランキング"
+  tutorial: "チュートリアル"
+rankings:
+  containers:
+    label: "保護コンテナ"
+    description: "プレイヤーが保護したコンテナ"
+menu:
+  access-private: "他人: アクセス不可"
+  access-deposit: "他人: 入れるだけ"
+  access-view: "他人: 見るだけ"
+  access-hint: "クリック: アクセス不可 → 入れるだけ → 見るだけ"
+  title: "Locks"
+  vmenu-desc: "チェストの仲間と見ているコンテナ"
+  container: "コンテナ"
+  no-target: "コンテナを見て /vlock と入力。"
+  free: "保護されていません。"
+  owner: "所有者: {owner} · パスワードなし"
+  owner-password: "所有者: {owner} · パスワードあり"
+  protect: "保護する"
+  unprotect: "保護を解除"
+  unprotect-title: "保護を解除しますか？"
+  unprotect-text: "{target} のロックを解除しますか？再度ロックしてもパスワードは戻りません。"
+  password: "パスワードを設定"
+  password-hint: "3～64文字。他の人はログアウトするまでパスワードで開けます。"
+  clear-password: "パスワードを削除"
+  unlock: "パスワードを入力"
+  unlock-hint: "ログアウトするまで開けられます。"
+  password-short: "3～64文字"
+  unlock-short: "パスワード"
+  public-start: "ロックなしで設置"
+  public-start-hint: "今後5分間に置いたコンテナはロックされません。"
+  public-stop: "新規はロック"
+  public-stop-hint: "置いたコンテナが再びロックされます。"
+  buddies: "チェストの仲間 ({count})"
+  add-buddy: "仲間を追加"
+  add-buddy-hint: "チェストの仲間は保護コンテナをすべて開けられます。"
+  buddies-none: "チェストの仲間はまだいません。"
+  buddy-remove-hint: "クリックで削除"
+  buddy-remove-title: "チェストの仲間を削除しますか？"
+  buddy-remove-text: "{player} は保護コンテナを開けなくなります。"
+  pick-title: "チェストの仲間を追加"
+  pick-subtitle: "保護コンテナをすべて開けられます"
+  prompt-buddy-title: "チェストの仲間を追加"
+  prompt-buddy: "プレイヤー名"
+  prompt-failed: "<red>ここでは入力画面を使えません。代わりにコマンドを入力: <white>{command}"
+  chest-title: "Locks"
+  chest-buddy: "クリックで {player} を削除"
+  chest-buddy-armed: "もう一度クリックで {player} を削除"
+  area-inactive: "ここではエリアのルールがロックを無視します。"
+  owner-only: "所有者: {owner}"
+  back: "メニュー"
+  previous: "前のページ"
+  next: "次のページ"
+  unavailable: "メニューを利用できません。{commands}"
+  entry-add: "{player} をチェストの仲間に追加"
+  entry-add-lore: "{player} は保護コンテナをすべて開けられます"
+  entry-remove: "{player} をチェストの仲間から外す"
+  entry-remove-lore: "{player} は今、保護コンテナを開けられます"
+limited-deposit: "<gold>入れるだけ: アイテムを入れられますが、取り出せません。"
+limited-view: "<gold>見るだけ: 中を見られますが、何も変更できません。"
+limit-reached: "<red>ロックを {count} 個所有していて、上限は {max} です。これはロックされませんでした。"
+info-access: "<gray>他人ができること: {mode} · このコンテナで許可: {guests}"
+access-set: "<green>他の全員ができること: {mode}"
+access-unknown: "<red>private、deposit、view のいずれかを選んでください。"
+access-containers-only: "<red>アクセスモードがあるのはコンテナだけです。ドアは非公開のままです。"
+access:
+  private: "なし (非公開)"
+  deposit: "入れることのみ"
+  view: "中を見ることのみ"
+access-word:
+  private: "非公開"
+  deposit: "入れる"
+  view: "見る"
+admin-count: "× {count}"
+admin-history-failed: "<red>ロック履歴を読み込めません: {error}"
+admin-repair-failed: "<red>修復ファイルを使えません: {error}"
+admin-radius-player: "<red>範囲にはプレイヤーの位置が必要です。ゲーム内で使ってください。"
+store-ok: "OK"

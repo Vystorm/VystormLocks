@@ -1,0 +1,273 @@
+public-remaining: "공개 설치 · {seconds}초"
+auto-both: "보호되었습니다. /vlock으로 상자 친구나 비밀번호로 공유하세요."
+auto-password: "보호되었습니다. /vlock으로 비밀번호를 설정하세요."
+repair-required: "잠금 저장소는 운영진의 복구가 필요합니다."
+reserved: "공개 사용을 위해 예약됨."
+remembered: "{minutes}분 동안 잠금 해제됨."
+remember-setting: "접근 기억 (분, 0 = 세션): {minutes}"
+selected: "선택한 잠금: {count}. /vlock select"
+share-result: "선택한 잠금: {count}. {player}: {allowed}"
+transfer-title: "이 잠금들을 양도할까요?"
+hopper-output: "깔때기 출력 {from} → {to}: {allowed} 공개 출력이나 같은 소유자의 출력은 허용됩니다."
+store-status: "잠금: {count}. 저장 상태: {state}"
+material-preview: "이 목록 밖의 저장된 잠금: {count}. 미로딩 또는 알 수 없음: {unknown}."
+repair-part-preview: "{part}에서 잠금 {count}개를 복원합니다."
+repair-preview: "locks.repaired.yml로 잠금과 친구를 교체합니다 (잠금 {count}개)."
+restore-title: "검토한 잠금을 복원할까요?"
+placement-count: "보호된 보관함: {count}"
+public-placement: "5분간 공개 설치. /vlock public으로 일찍 끝낼 수 있습니다."
+public-ended: "자동 보호가 다시 시작되었습니다."
+shared-by: "나와 공유한 사람: {players}"
+unsaved: "메모리의 잠금에 저장되지 않은 변경 사항이 있습니다."
+area-inactive: "잠금을 저장했습니다. 구역 규칙상 이 보관함을 열거나 부술 수 있습니다."
+auto-protected: "<gray>🔒 보호되었습니다. 나와 상자 친구만 열 수 있습니다. <dark_gray>(/vlock)"
+protected: "<green>🔒 이 보관함이 이제 보호됩니다."
+unprotected: "<yellow>🔓 보호를 해제했습니다."
+already-yours: "<gray>이 보관함은 이미 내가 보호하고 있습니다."
+locked: "<red>🔒 <yellow>{owner}</yellow>님이 잠갔습니다."
+locked-password: "<red>🔒 <yellow>{owner}</yellow>님이 잠갔습니다. <gray>/vlock을 열고 “비밀번호 입력”을 고르세요."
+not-yours: "<red>이 보관함은 <yellow>{owner}</yellow>님의 것입니다."
+no-target: "<red>상자나 다른 보관함을 보세요 (최대 6블록)."
+info-free: "<gray>이 보관함은 보호되지 않았습니다. <dark_gray>{command}"
+info: "<gold>🔒 소유자: <yellow>{owner}</yellow> <gray>· 비밀번호: {password} · 상자 친구: {buddies}"
+"yes": "예"
+"no": "아니요"
+password-set: "<green>비밀번호를 설정했습니다. 다른 사람은 로그아웃할 때까지 {command}로 열 수 있습니다."
+password-cleared: "<yellow>비밀번호를 삭제했습니다."
+password-length: "<red>비밀번호는 3–64자로 입력하세요."
+no-password: "<red>이 보관함에는 비밀번호가 없습니다."
+wrong-password: "<red>비밀번호가 틀렸습니다."
+unlocked: "<green>🔓 로그아웃할 때까지 잠금이 해제됩니다."
+unknown-player: "<red>알 수 없는 플레이어: {player}"
+buddy-self: "<red>내 보관함은 언제든 열 수 있습니다."
+buddy-limit: "<red>상자 친구는 최대 {max}명까지 둘 수 있습니다."
+buddy-added: "<green>{player}님이 이제 내 보호된 보관함을 모두 열 수 있습니다."
+buddy-added-you: "<green>{player}님이 나를 상자 친구로 추가했습니다. 그 보호된 보관함을 열 수 있습니다."
+buddy-already: "<gray>{player}님은 이미 내 상자 친구입니다."
+buddy-removed: "<yellow>{player}님은 더 이상 내 상자 친구가 아닙니다."
+buddy-missing: "<red>{player}님은 내 상자 친구가 아닙니다."
+buddy-none: "<gray>아직 상자 친구가 없습니다. {command}"
+buddy-list: "<gold>상자 친구: <white>{players}"
+save-failed: "<red>저장에 실패했습니다. 서버 로그를 확인하세요."
+feature-off: "<red>이 기능은 이 서버에서 꺼져 있습니다."
+area-flag:
+  lock-explosions: "폭발 보호"
+  lock-explosions-desc: "여기서 재정의하지 않으면 통합 월드 보호 설정을 따릅니다."
+  lock-pistons: "피스톤 보호"
+  lock-pistons-desc: "여기서 재정의하지 않으면 통합 월드 보호 설정을 따릅니다."
+  lock-fire: "화염으로부터 보호"
+  lock-fire-desc: "여기서 재정의하지 않으면 통합 월드 보호 설정을 따릅니다."
+  lock-mobs: "몹 보호"
+  lock-mobs-desc: "여기서 재정의하지 않으면 통합 월드 보호 설정을 따릅니다."
+  lock-hoppers: "깔때기 보호"
+  lock-hoppers-desc: "여기서 재정의하지 않으면 통합 월드 보호 설정을 따릅니다."
+  container-locks: "보관함 잠금"
+  container-locks-desc: "이 플래그를 거부하면 플레이어가 잠긴 보관함을 열거나 부수고 상자를 이을 수 있습니다."
+  auto-lock: "자동 잠금"
+  auto-lock-desc: "이 플래그를 거부하면 새로 놓은 보관함이 잠기지 않습니다."
+  lock-world-protection: "월드 효과로부터 보관함 보호"
+  lock-world-protection-desc: "이 플래그를 거부하면 폭발, 피스톤, 위더, 불이 잠긴 보관함에 영향을 주고 깔때기가 내용물을 빼낼 수 있습니다."
+commands:
+  vlockadmin:
+    description: "운영진용 잠금 도구"
+    sub:
+      status:
+        description: "잠금 저장소 상태 보기"
+      materials:
+        description: "해당 블록과 잠금 수 보기"
+      review:
+        description: "근처의 주인 없는 보관함 찾기"
+      assign:
+        description: "이 보관함을 소유자에게 지정"
+      reserve:
+        description: "이 공개 구역 예약 또는 해제"
+      history:
+        description: "최근 잠금 기록 검색"
+      find:
+        description: "소유자로 보관함 찾기"
+      transfer:
+        description: "해당 보관함 양도"
+      validate:
+        description: "locks.repaired.yml 확인"
+      restore:
+        description: "검토한 데이터베이스 복원"
+  vlock:
+    description: "Locks를 열어 선택한 보관함과 상자 친구를 관리"
+    aliases: []
+    sub:
+      access:
+        name: access
+        aliases: []
+        description: "다른 사람이 할 수 있는 것: private, deposit, view"
+        args:
+          mode: "MODE"
+      remember:
+        description: "비밀번호 접근을 제한된 시간 동안 유지"
+      select:
+        description: "이 보관함 선택 또는 선택 해제"
+      grant:
+        description: "선택한 보관함에 접근 권한 부여"
+      revoke:
+        description: "선택한 보관함의 접근 권한 회수"
+      public:
+        name: public
+        description: "5분간 공개 설치. /vlock public으로 일찍 끝낼 수 있습니다."
+      info:
+        name: info
+        aliases: []
+        description: "보고 있는 보관함의 소유자"
+      "on":
+        name: "on"
+        aliases: []
+        description: "보고 있는 보관함 보호"
+      "off":
+        name: "off"
+        aliases: []
+        description: "잠금과 비밀번호 삭제 확인"
+      password:
+        name: password
+        aliases: []
+        description: "비밀번호 칸 열기, 비밀번호 설정, 또는 clear로 삭제"
+        args:
+          password: PASSWORD
+      unlock:
+        name: unlock
+        aliases: []
+        description: "비밀번호로 보관함 열기"
+        args:
+          password: PASSWORD
+  chestbuddy:
+    description: "친구 관리 열기, 접근 권한 부여, 상자 친구 목록"
+    aliases: []
+    sub:
+      add:
+        name: add
+        aliases: []
+        description: "상자 친구 추가"
+        args:
+          player: PLAYER
+      remove:
+        name: remove
+        aliases: []
+        description: "상자 친구 제거"
+        args:
+          player: PLAYER
+      list:
+        name: list
+        aliases: []
+        description: "내 상자 친구"
+feature-needs: "<red>“{name}”({switch})이(가) 필요하지만 이 서버에서 꺼져 있습니다."
+switches:
+  doors: "문, 다락문, 울타리 문을 잠글 수 있음"
+  access-modes: "소유자가 보관함을 넣기 전용이나 보기 전용으로 설정할 수 있음"
+  limits: "등급별 플레이어당 최대 잠금 수 (lock-limits)"
+  listed-only: "끄면 목록에서 제거한 재료에도 저장된 잠금이 계속 유효합니다."
+  locks: "플러그인 전체: 보관함 보호"
+  auto-protect: "설치할 때 보관함 보호"
+  manual: "/vlock으로 직접 보호/해제"
+  buddies: "상자 친구"
+  passwords: "보관함 비밀번호"
+  hoppers: "깔때기가 다른 플레이어의 보관함에서 빼내지 못함"
+  explosions: "폭발이 보호된 보관함을 건드리지 않음"
+  pistons: "피스톤이 보호된 보관함을 옮기지 못함"
+  withers: "위더와 몹이 보호된 보관함을 부수지 못함"
+  fire: "불이 보호된 보관함을 태우지 않음"
+  rankings: "보드와 플레이스홀더용 순위 locks:containers (Vystorm Core 0.67.0 필요)"
+  tutorial: "메인 메뉴의 튜토리얼"
+placeholder:
+  buddies_count: "플레이어의 상자 친구"
+  locks_count: "플레이어가 보호한 보관함"
+  locks_total: "서버의 보호된 블록"
+switch-names:
+  doors: "문 잠금"
+  access-modes: "넣기 전용과 보기 전용"
+  limits: "잠금 한도"
+  listed-only: "재료 목록 강제"
+  locks: "보관함 보호"
+  auto-protect: "자동 보호"
+  manual: "수동 조작"
+  buddies: "상자 친구"
+  passwords: "비밀번호"
+  hoppers: "깔때기 보호"
+  explosions: "폭발 보호"
+  pistons: "피스톤 보호"
+  withers: "위더/몹 보호"
+  fire: "화염으로부터 보호"
+  rankings: "순위"
+  tutorial: "튜토리얼"
+rankings:
+  containers:
+    label: "보호된 보관함"
+    description: "플레이어가 보호한 보관함"
+menu:
+  access-private: "다른 사람: 접근 불가"
+  access-deposit: "다른 사람: 넣기만"
+  access-view: "다른 사람: 보기만"
+  access-hint: "클릭: 접근 불가 → 넣기만 → 보기만"
+  title: "Locks"
+  vmenu-desc: "상자 친구와 보고 있는 보관함"
+  container: "보관함"
+  no-target: "보관함을 보고 /vlock을 입력하세요."
+  free: "보호되지 않음."
+  owner: "소유자: {owner} · 비밀번호 없음"
+  owner-password: "소유자: {owner} · 비밀번호 있음"
+  protect: "보호"
+  unprotect: "보호 해제"
+  unprotect-title: "보호를 해제할까요?"
+  unprotect-text: "{target}의 잠금을 해제할까요? 다시 잠가도 비밀번호는 돌아오지 않습니다."
+  password: "비밀번호 설정"
+  password-hint: "3~64자. 다른 사람은 로그아웃할 때까지 비밀번호로 열 수 있습니다."
+  clear-password: "비밀번호 삭제"
+  unlock: "비밀번호 입력"
+  unlock-hint: "로그아웃할 때까지 열 수 있습니다."
+  password-short: "3~64자"
+  unlock-short: "비밀번호"
+  public-start: "잠금 없이 설치"
+  public-start-hint: "앞으로 5분 동안 놓은 보관함은 잠기지 않습니다."
+  public-stop: "새 것은 잠금"
+  public-stop-hint: "놓은 보관함이 다시 잠깁니다."
+  buddies: "상자 친구 ({count})"
+  add-buddy: "친구 추가"
+  add-buddy-hint: "상자 친구는 내 보호된 보관함을 모두 열 수 있습니다."
+  buddies-none: "아직 상자 친구가 없습니다."
+  buddy-remove-hint: "클릭하여 제거"
+  buddy-remove-title: "상자 친구를 제거할까요?"
+  buddy-remove-text: "{player}님은 더 이상 내 보호된 보관함을 열 수 없습니다."
+  pick-title: "상자 친구 추가"
+  pick-subtitle: "내 보호된 보관함을 모두 열 수 있습니다"
+  prompt-buddy-title: "상자 친구 추가"
+  prompt-buddy: "플레이어 이름"
+  prompt-failed: "<red>여기서는 입력 창을 쓸 수 없습니다. 대신 명령어를 입력하세요: <white>{command}"
+  chest-title: "Locks"
+  chest-buddy: "클릭하여 {player} 제거"
+  chest-buddy-armed: "다시 클릭하면 {player} 제거"
+  area-inactive: "여기서는 구역 규칙이 잠금을 무시합니다."
+  owner-only: "소유자: {owner}"
+  back: "메뉴"
+  previous: "이전 페이지"
+  next: "다음 페이지"
+  unavailable: "메뉴를 사용할 수 없습니다. {commands}"
+  entry-add: "{player}님을 상자 친구로 추가"
+  entry-add-lore: "{player}님이 내 보호된 보관함을 모두 열 수 있습니다"
+  entry-remove: "{player}님을 상자 친구에서 제거"
+  entry-remove-lore: "{player}님은 지금 내 보호된 보관함을 열 수 있습니다"
+limited-deposit: "<gold>넣기 전용: 아이템을 넣을 수 있지만 꺼낼 수는 없습니다."
+limited-view: "<gold>보기 전용: 안을 볼 수 있지만 아무것도 바꿀 수 없습니다."
+limit-reached: "<red>잠금을 {count}개 가지고 있고 한도는 {max}개입니다. 이 보관함은 잠기지 않았습니다."
+info-access: "<gray>다른 사람이 할 수 있는 것: {mode} · 이 보관함에 허용: {guests}"
+access-set: "<green>이제 다른 모든 사람이 할 수 있는 것: {mode}"
+access-unknown: "<red>private, deposit, view 중에서 고르세요."
+access-containers-only: "<red>접근 모드는 보관함에만 있습니다. 문은 비공개로 유지됩니다."
+access:
+  private: "없음 (비공개)"
+  deposit: "아이템 넣기만"
+  view: "안 보기만"
+access-word:
+  private: "비공개"
+  deposit: "넣기"
+  view: "보기"
+admin-count: "× {count}"
+admin-history-failed: "<red>잠금 기록을 읽을 수 없습니다: {error}"
+admin-repair-failed: "<red>복구 파일을 사용할 수 없습니다: {error}"
+admin-radius-player: "<red>반경에는 플레이어의 위치가 필요합니다. 게임 안에서 사용하세요."
+store-ok: "OK"

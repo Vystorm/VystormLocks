@@ -1,0 +1,18 @@
+title: 'Locks'
+pages:
+  - title: 'Dilindungi otomatis'
+    feature: AUTO_PROTECT
+    text: |
+      Peti, tong, shulker box, tungku, dan hopper yang kamu pasang langsung dilindungi.
+  - title: '/vlock'
+    feature: MANUAL
+    text: |
+      /vlock menunjukkan siapa pemilik wadah yang kamu lihat; /vlock off menghapus perlindungan.
+  - title: '/chestbuddy'
+    feature: BUDDIES
+    text: |
+      Di Locks, pilih “Tambah teman” agar seorang teman bisa membuka semua wadah terlindungimu.
+  - title: '/vlock'
+    feature: PASSWORDS
+    text: |
+      Lihat wadahmu dan pilih “Atur kata sandi”. Pengunjung bisa memilih “Masukkan kata sandi” untuk membukanya sampai mereka keluar.

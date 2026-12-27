@@ -1,0 +1,273 @@
+public-remaining: "Openbaar plaatsen · {seconds}s"
+auto-both: "Beschermd. Gebruik /vlock om te delen via kistvrienden of wachtwoord."
+auto-password: "Beschermd. Gebruik /vlock om een wachtwoord in te stellen."
+repair-required: "De slotopslag moet door staf worden hersteld."
+reserved: "Gereserveerd voor openbaar gebruik."
+remembered: "Ontgrendeld voor {minutes} minuten."
+remember-setting: "Toegang onthouden (minuten, 0 = sessie): {minutes}"
+selected: "Geselecteerde sloten: {count}. /vlock select"
+share-result: "Geselecteerde sloten: {count}. {player}: {allowed}"
+transfer-title: "Deze sloten overdragen?"
+hopper-output: "Trechteruitvoer {from} → {to}: {allowed} Een openbare uitvoer of een met dezelfde eigenaar is toegestaan."
+store-status: "Sloten: {count}. Opslagstatus: {state}"
+material-preview: "Opgeslagen sloten buiten deze lijst: {count}. Niet geladen of onbekend: {unknown}."
+repair-part-preview: "{count} sloten herstellen uit {part}."
+repair-preview: "Sloten en vrienden vervangen door locks.repaired.yml ({count} sloten)."
+restore-title: "Gecontroleerde sloten herstellen?"
+placement-count: "Beschermde containers: {count}"
+public-placement: "Openbaar plaatsen gedurende vijf minuten. /vlock public beëindigt het eerder."
+public-ended: "Automatische bescherming hervat."
+shared-by: "Met jou gedeeld: {players}"
+unsaved: "Sloten in het geheugen hebben niet-opgeslagen wijzigingen."
+area-inactive: "Slot opgeslagen. De gebiedsregels staan het openen of breken van deze container toe."
+auto-protected: "<gray>🔒 Beschermd. Alleen jij en je kistvrienden kunnen hem openen. <dark_gray>(/vlock)"
+protected: "<green>🔒 Deze container is nu beschermd."
+unprotected: "<yellow>🔓 Bescherming verwijderd."
+already-yours: "<gray>Deze container is al door jou beschermd."
+locked: "<red>🔒 Vergrendeld door <yellow>{owner}</yellow>."
+locked-password: "<red>🔒 Vergrendeld door <yellow>{owner}</yellow>. <gray>Open /vlock en kies “Wachtwoord invoeren”."
+not-yours: "<red>Deze container is van <yellow>{owner}</yellow>."
+no-target: "<red>Kijk naar een kist of een andere container (max. 6 blokken)."
+info-free: "<gray>Deze container is niet beschermd. <dark_gray>{command}"
+info: "<gold>🔒 Eigenaar: <yellow>{owner}</yellow> <gray>· Wachtwoord: {password} · Kistvrienden: {buddies}"
+"yes": "ja"
+"no": "nee"
+password-set: "<green>Wachtwoord ingesteld. Anderen kunnen het openen met {command} totdat ze uitloggen."
+password-cleared: "<yellow>Wachtwoord verwijderd."
+password-length: "<red>Gebruik 3–64 tekens voor het wachtwoord."
+no-password: "<red>Deze container heeft geen wachtwoord."
+wrong-password: "<red>Verkeerd wachtwoord."
+unlocked: "<green>🔓 Voor jou ontgrendeld totdat je uitlogt."
+unknown-player: "<red>Onbekende speler: {player}"
+buddy-self: "<red>Je kunt je eigen containers altijd openen."
+buddy-limit: "<red>Je kunt maximaal {max} kistvrienden hebben."
+buddy-added: "<green>{player} kan nu al je beschermde containers openen."
+buddy-added-you: "<green>{player} heeft je als kistvriend toegevoegd: je kunt zijn beschermde containers openen."
+buddy-already: "<gray>{player} is al je kistvriend."
+buddy-removed: "<yellow>{player} is niet langer je kistvriend."
+buddy-missing: "<red>{player} is niet je kistvriend."
+buddy-none: "<gray>Nog geen kistvrienden. {command}"
+buddy-list: "<gold>Kistvrienden: <white>{players}"
+save-failed: "<red>Opslaan mislukt; zie het serverlog."
+feature-off: "<red>Deze functie is op deze server uitgeschakeld."
+area-flag:
+  lock-explosions: "Explosiebescherming"
+  lock-explosions-desc: "Neem de gecombineerde wereldbeschermingsinstelling over, tenzij hier anders ingesteld."
+  lock-pistons: "Zuigerbescherming"
+  lock-pistons-desc: "Neem de gecombineerde wereldbeschermingsinstelling over, tenzij hier anders ingesteld."
+  lock-fire: "Vuurbescherming"
+  lock-fire-desc: "Neem de gecombineerde wereldbeschermingsinstelling over, tenzij hier anders ingesteld."
+  lock-mobs: "Mobbescherming"
+  lock-mobs-desc: "Neem de gecombineerde wereldbeschermingsinstelling over, tenzij hier anders ingesteld."
+  lock-hoppers: "Trechterbescherming"
+  lock-hoppers-desc: "Neem de gecombineerde wereldbeschermingsinstelling over, tenzij hier anders ingesteld."
+  container-locks: "Containersloten"
+  container-locks-desc: "Als je deze vlag weigert, kunnen spelers vergrendelde containers openen of breken en er kisten aan koppelen."
+  auto-lock: "Automatisch vergrendelen"
+  auto-lock-desc: "Als je deze vlag weigert, blijven nieuw geplaatste containers ontgrendeld."
+  lock-world-protection: "Containerbescherming tegen wereldeffecten"
+  lock-world-protection-desc: "Als je deze vlag weigert, kunnen explosies, zuigers, withers en vuur vergrendelde containers beïnvloeden en kunnen trechters hun items eruit halen."
+commands:
+  vlockadmin:
+    description: "Staftools voor sloten"
+    sub:
+      status:
+        description: "Toon de status van de slotopslag"
+      materials:
+        description: "Toon overeenkomende blokken en slotaantallen"
+      review:
+        description: "Vind niet-geclaimde containers in de buurt"
+      assign:
+        description: "Wijs deze container aan een eigenaar toe"
+      reserve:
+        description: "Reserveer of geef deze openbare plek vrij"
+      history:
+        description: "Doorzoek de recente slotgeschiedenis"
+      find:
+        description: "Zoek containers op eigenaar"
+      transfer:
+        description: "Draag overeenkomende containers over"
+      validate:
+        description: "Controleer locks.repaired.yml"
+      restore:
+        description: "Herstel de gecontroleerde database"
+  vlock:
+    description: "Open Locks om de geselecteerde container en kistvrienden te beheren"
+    aliases: []
+    sub:
+      access:
+        name: access
+        aliases: []
+        description: "Wat anderen mogen doen: private, deposit of view"
+        args:
+          mode: "MODE"
+      remember:
+        description: "Houd wachtwoordtoegang een beperkte tijd vast"
+      select:
+        description: "Selecteer of deselecteer deze container"
+      grant:
+        description: "Geef toegang tot geselecteerde containers"
+      revoke:
+        description: "Trek toegang tot geselecteerde containers in"
+      public:
+        name: public
+        description: "Openbaar plaatsen gedurende vijf minuten. /vlock public beëindigt het eerder."
+      info:
+        name: info
+        aliases: []
+        description: "Wie eigenaar is van de container waar je naar kijkt"
+      "on":
+        name: "on"
+        aliases: []
+        description: "Bescherm de container waar je naar kijkt"
+      "off":
+        name: "off"
+        aliases: []
+        description: "Bevestig het verwijderen van het slot en zijn wachtwoord"
+      password:
+        name: password
+        aliases: []
+        description: "Open het wachtwoordveld, stel een wachtwoord in, of gebruik clear om het te verwijderen"
+        args:
+          password: PASSWORD
+      unlock:
+        name: unlock
+        aliases: []
+        description: "Open een container met zijn wachtwoord"
+        args:
+          password: PASSWORD
+  chestbuddy:
+    description: "Open kistvriendbeheer, geef toegang of toon kistvrienden"
+    aliases: []
+    sub:
+      add:
+        name: add
+        aliases: []
+        description: "Voeg een kistvriend toe"
+        args:
+          player: PLAYER
+      remove:
+        name: remove
+        aliases: []
+        description: "Verwijder een kistvriend"
+        args:
+          player: PLAYER
+      list:
+        name: list
+        aliases: []
+        description: "Je kistvrienden"
+feature-needs: "<red>Hiervoor is “{name}” ({switch}) nodig, dat op deze server is uitgeschakeld."
+switches:
+  doors: "Deuren, luiken en hekpoortjes kunnen worden vergrendeld"
+  access-modes: "Eigenaars kunnen containers op alleen-inleggen of alleen-bekijken zetten"
+  limits: "Maximaal aantal sloten per speler per rang (lock-limits)"
+  listed-only: "Schakel uit om opgeslagen sloten actief te houden op materialen die uit de lijst zijn gehaald."
+  locks: "De hele plugin: containerbescherming"
+  auto-protect: "Containers beschermen zodra ze worden geplaatst"
+  manual: "Met de hand beschermen en beveiliging opheffen met /vlock"
+  buddies: "Kistvrienden"
+  passwords: "Wachtwoorden op containers"
+  hoppers: "Trechters kunnen niets uit de containers van andere spelers halen"
+  explosions: "Explosies laten beschermde containers met rust"
+  pistons: "Zuigers kunnen beschermde containers niet verplaatsen"
+  withers: "Withers en mobs kunnen beschermde containers niet breken"
+  fire: "Vuur verbrandt beschermde containers niet"
+  rankings: "Ranglijst locks:containers voor borden en placeholders (vereist Vystorm Core 0.67.0)"
+  tutorial: "Tutorial in het hoofdmenu"
+placeholder:
+  buddies_count: "Kistvrienden van de speler"
+  locks_count: "Containers die de speler beschermde"
+  locks_total: "Beschermde blokken op de server"
+switch-names:
+  doors: "Deursloten"
+  access-modes: "Alleen inleggen en bekijken"
+  limits: "Slotlimieten"
+  listed-only: "Materiaallijst afdwingen"
+  locks: "Containerbescherming"
+  auto-protect: "Automatische bescherming"
+  manual: "Handmatige bediening"
+  buddies: "Kistvrienden"
+  passwords: "Wachtwoorden"
+  hoppers: "Trechterbescherming"
+  explosions: "Explosiebescherming"
+  pistons: "Zuigerbescherming"
+  withers: "Wither- en mobbescherming"
+  fire: "Vuurbescherming"
+  rankings: "Ranglijsten"
+  tutorial: "Tutorial"
+rankings:
+  containers:
+    label: "Beschermde containers"
+    description: "Containers die een speler beschermde"
+menu:
+  access-private: "Anderen: geen toegang"
+  access-deposit: "Anderen: alleen inleggen"
+  access-view: "Anderen: alleen bekijken"
+  access-hint: "Klik: geen toegang → alleen inleggen → alleen bekijken"
+  title: "Locks"
+  vmenu-desc: "Kistvrienden en de container waar je naar kijkt"
+  container: "Container"
+  no-target: "Kijk naar een container en typ /vlock."
+  free: "Niet beschermd."
+  owner: "Eigenaar: {owner} · geen wachtwoord"
+  owner-password: "Eigenaar: {owner} · met wachtwoord"
+  protect: "Beschermen"
+  unprotect: "Bescherming verwijderen"
+  unprotect-title: "Bescherming verwijderen?"
+  unprotect-text: "Het slot op {target} verwijderen? Opnieuw vergrendelen herstelt het wachtwoord niet."
+  password: "Wachtwoord instellen"
+  password-hint: "3 tot 64 tekens. Anderen openen hem met het wachtwoord totdat ze uitloggen."
+  clear-password: "Wachtwoord verwijderen"
+  unlock: "Wachtwoord invoeren"
+  unlock-hint: "Opent hem voor jou totdat je uitlogt."
+  password-short: "3 tot 64 tekens"
+  unlock-short: "Wachtwoord"
+  public-start: "Ontgrendeld plaatsen"
+  public-start-hint: "Containers die je de komende 5 minuten plaatst, blijven ontgrendeld."
+  public-stop: "Nieuwe vergrendelen"
+  public-stop-hint: "Containers die je plaatst, worden weer vergrendeld."
+  buddies: "Kistvrienden ({count})"
+  add-buddy: "Vriend toevoegen"
+  add-buddy-hint: "Een kistvriend mag al je beschermde containers openen."
+  buddies-none: "Nog geen kistvrienden."
+  buddy-remove-hint: "Klik om te verwijderen"
+  buddy-remove-title: "Kistvriend verwijderen?"
+  buddy-remove-text: "{player} kan je beschermde containers niet meer openen."
+  pick-title: "Een kistvriend toevoegen"
+  pick-subtitle: "Hij of zij mag al je beschermde containers openen"
+  prompt-buddy-title: "Een kistvriend toevoegen"
+  prompt-buddy: "Naam van de speler"
+  prompt-failed: "<red>Hier is geen invoervenster. Typ in plaats daarvan het commando: <white>{command}"
+  chest-title: "Locks"
+  chest-buddy: "Klik om {player} te verwijderen"
+  chest-buddy-armed: "Klik nogmaals om {player} te verwijderen"
+  area-inactive: "Gebiedsregels negeren hier sloten."
+  owner-only: "Eigenaar: {owner}"
+  back: "Menu"
+  previous: "Vorige pagina"
+  next: "Volgende pagina"
+  unavailable: "Menu niet beschikbaar. {commands}"
+  entry-add: "{player} als kistvriend toevoegen"
+  entry-add-lore: "{player} mag al je beschermde containers openen"
+  entry-remove: "{player} als kistvriend verwijderen"
+  entry-remove-lore: "{player} kan je beschermde containers nu openen"
+limited-deposit: "<gold>Alleen inleggen: je kunt items erin leggen, maar er niet uit halen."
+limited-view: "<gold>Alleen bekijken: je kunt erin kijken, maar niets veranderen."
+limit-reached: "<red>Je bezit {count} sloten en je limiet is {max}. Deze is niet vergrendeld."
+info-access: "<gray>Anderen mogen: {mode} · Toegestaan voor deze: {guests}"
+access-set: "<green>Iedereen anders mag nu: {mode}"
+access-unknown: "<red>Kies private, deposit of view."
+access-containers-only: "<red>Alleen containers hebben een toegangsmodus; deuren blijven privé."
+access:
+  private: "niets (privé)"
+  deposit: "alleen items erin leggen"
+  view: "alleen erin kijken"
+access-word:
+  private: "privé"
+  deposit: "inleggen"
+  view: "bekijken"
+admin-count: "× {count}"
+admin-history-failed: "<red>De slotgeschiedenis kan niet worden gelezen: {error}"
+admin-repair-failed: "<red>Het herstelbestand kan niet worden gebruikt: {error}"
+admin-radius-player: "<red>Een straal heeft de positie van een speler nodig; gebruik het in het spel."
+store-ok: "OK"

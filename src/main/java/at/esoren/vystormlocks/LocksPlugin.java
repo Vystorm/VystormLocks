@@ -122,7 +122,24 @@ public final class LocksPlugin {
     /** How often changed locks are written to locks.yml (100 ticks = 5 seconds; 1.3.2). */
     static final long SAVE_TICKS = 100;
 
+    /** Whether an open inventory is one of this plugin's chest menus: its holder is a class of this plugin. Internal, not API. */
+    public static boolean ownMenu(Object holder) {
+        return holder != null && holder.getClass().getName().startsWith("at.esoren.vystormlocks.");
+    }
+
+    /** Closes this plugin's chest menus, so no icon can be taken out of a menu whose clicks nobody handles any more. */
+    void closeMenus() {
+        var inventory = core == null ? null : core.compat().inventory();
+        if (inventory == null || host == null || host.getServer() == null) return;
+        for (Player player : List.copyOf(host.getServer().getOnlinePlayers())) {
+            if (Vystorm.vystorm_core.schedule.TaskGroup.regionThreaded() && !Vystorm.vystorm_core.schedule.TaskGroup.owns(player)) continue;   // Folia: players are kicked before plugins stop
+            try { if (ownMenu(inventory.top(player.getOpenInventory()).getHolder())) player.closeInventory(); }
+            catch (RuntimeException failure) { getLogger().fine("Menu of " + player.getName() + " could not close: " + failure); }
+        }
+    }
+
     void onDisable() {
+        closeMenus();
         if (tasks != null) tasks.close();
         if (store != null) store.close(); // a clean stop writes every change
     }
@@ -374,7 +391,7 @@ public final class LocksPlugin {
             getLogger().warning("Locks menu not registered, /vlock shows the info line: " + failure);
         }
         try { LocksMenuEntries.register(this, core, lang); }
-        catch (RuntimeException | LinkageError failure) { getLogger().fine("Player menu entry not registered: " + failure); }
+        catch (RuntimeException | LinkageError failure) { getLogger().warning("Player menu entry not registered: " + failure); }
     }
 
     /** Registers /vlock and /chestbuddy once; their nodes follow the switches by themselves. */

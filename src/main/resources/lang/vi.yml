@@ -1,0 +1,273 @@
+public-remaining: "Đặt công khai · {seconds} giây"
+auto-both: "Đã bảo vệ. Dùng /vlock để chia sẻ qua bạn rương hoặc mật khẩu."
+auto-password: "Đã bảo vệ. Dùng /vlock để đặt mật khẩu."
+repair-required: "Kho lưu khóa cần nhân viên sửa chữa."
+reserved: "Dành riêng cho sử dụng công khai."
+remembered: "Đã mở khóa trong {minutes} phút."
+remember-setting: "Nhớ quyền truy cập (phút, 0 = phiên): {minutes}"
+selected: "Khóa đã chọn: {count}. /vlock select"
+share-result: "Khóa đã chọn: {count}. {player}: {allowed}"
+transfer-title: "Chuyển nhượng các khóa này?"
+hopper-output: "Đầu ra phễu {from} → {to}: {allowed} Cho phép đầu ra công khai hoặc đầu ra cùng chủ."
+store-status: "Khóa: {count}. Trạng thái lưu: {state}"
+material-preview: "Khóa đã lưu ngoài danh sách này: {count}. Chưa tải hoặc không rõ: {unknown}."
+repair-part-preview: "Khôi phục {count} khóa từ {part}."
+repair-preview: "Thay khóa và bạn bè bằng locks.repaired.yml ({count} khóa)."
+restore-title: "Khôi phục các khóa đã xem xét?"
+placement-count: "Vật chứa được bảo vệ: {count}"
+public-placement: "Đặt công khai trong năm phút. /vlock public kết thúc sớm."
+public-ended: "Đã tiếp tục bảo vệ tự động."
+shared-by: "Được chia sẻ với bạn: {players}"
+unsaved: "Các khóa trong bộ nhớ có thay đổi chưa lưu."
+area-inactive: "Đã lưu khóa. Quy tắc khu vực cho phép mở hoặc phá vật chứa này."
+auto-protected: "<gray>🔒 Đã bảo vệ. Chỉ bạn và bạn rương của bạn mới mở được. <dark_gray>(/vlock)"
+protected: "<green>🔒 Vật chứa này giờ đã được bảo vệ."
+unprotected: "<yellow>🔓 Đã gỡ bảo vệ."
+already-yours: "<gray>Vật chứa này đã được bạn bảo vệ."
+locked: "<red>🔒 Bị khóa bởi <yellow>{owner}</yellow>."
+locked-password: "<red>🔒 Bị khóa bởi <yellow>{owner}</yellow>. <gray>Mở /vlock và chọn “Nhập mật khẩu”."
+not-yours: "<red>Vật chứa này thuộc về <yellow>{owner}</yellow>."
+no-target: "<red>Hãy nhìn vào một rương hoặc vật chứa khác (tối đa 6 khối)."
+info-free: "<gray>Vật chứa này chưa được bảo vệ. <dark_gray>{command}"
+info: "<gold>🔒 Chủ sở hữu: <yellow>{owner}</yellow> <gray>· Mật khẩu: {password} · Bạn rương: {buddies}"
+"yes": "có"
+"no": "không"
+password-set: "<green>Đã đặt mật khẩu. Người khác có thể mở bằng {command} cho đến khi họ đăng xuất."
+password-cleared: "<yellow>Đã gỡ mật khẩu."
+password-length: "<red>Mật khẩu dùng 3–64 ký tự."
+no-password: "<red>Vật chứa này không có mật khẩu."
+wrong-password: "<red>Sai mật khẩu."
+unlocked: "<green>🔓 Đã mở khóa cho bạn cho đến khi bạn đăng xuất."
+unknown-player: "<red>Người chơi không rõ: {player}"
+buddy-self: "<red>Bạn luôn mở được vật chứa của chính mình."
+buddy-limit: "<red>Bạn chỉ có thể có tối đa {max} bạn rương."
+buddy-added: "<green>{player} giờ có thể mở mọi vật chứa được bảo vệ của bạn."
+buddy-added-you: "<green>{player} đã thêm bạn làm bạn rương: bạn có thể mở các vật chứa được bảo vệ của họ."
+buddy-already: "<gray>{player} đã là bạn rương của bạn."
+buddy-removed: "<yellow>{player} không còn là bạn rương của bạn."
+buddy-missing: "<red>{player} không phải bạn rương của bạn."
+buddy-none: "<gray>Chưa có bạn rương nào. {command}"
+buddy-list: "<gold>Bạn rương: <white>{players}"
+save-failed: "<red>Lưu thất bại; xem log máy chủ."
+feature-off: "<red>Tính năng này đã bị tắt trên máy chủ này."
+area-flag:
+  lock-explosions: "Bảo vệ khỏi vụ nổ"
+  lock-explosions-desc: "Kế thừa cài đặt bảo vệ thế giới chung trừ khi bị ghi đè ở đây."
+  lock-pistons: "Bảo vệ khỏi piston"
+  lock-pistons-desc: "Kế thừa cài đặt bảo vệ thế giới chung trừ khi bị ghi đè ở đây."
+  lock-fire: "Bảo vệ khỏi lửa"
+  lock-fire-desc: "Kế thừa cài đặt bảo vệ thế giới chung trừ khi bị ghi đè ở đây."
+  lock-mobs: "Bảo vệ khỏi quái"
+  lock-mobs-desc: "Kế thừa cài đặt bảo vệ thế giới chung trừ khi bị ghi đè ở đây."
+  lock-hoppers: "Bảo vệ khỏi phễu"
+  lock-hoppers-desc: "Kế thừa cài đặt bảo vệ thế giới chung trừ khi bị ghi đè ở đây."
+  container-locks: "Khóa vật chứa"
+  container-locks-desc: "Từ chối cờ này cho phép người chơi mở hoặc phá vật chứa bị khóa và nối rương vào chúng."
+  auto-lock: "Khóa tự động"
+  auto-lock-desc: "Từ chối cờ này để các vật chứa mới đặt không bị khóa."
+  lock-world-protection: "Bảo vệ vật chứa khỏi hiệu ứng thế giới"
+  lock-world-protection-desc: "Từ chối cờ này cho phép vụ nổ, piston, wither và lửa ảnh hưởng vật chứa bị khóa và phễu lấy vật phẩm của chúng."
+commands:
+  vlockadmin:
+    description: "Công cụ khóa dành cho nhân viên"
+    sub:
+      status:
+        description: "Hiện trạng thái kho lưu khóa"
+      materials:
+        description: "Hiện các khối phù hợp và số khóa"
+      review:
+        description: "Tìm vật chứa chưa có chủ ở gần"
+      assign:
+        description: "Gán vật chứa này cho một chủ sở hữu"
+      reserve:
+        description: "Đặt trước hoặc thả vị trí công khai này"
+      history:
+        description: "Tìm lịch sử khóa gần đây"
+      find:
+        description: "Tìm vật chứa theo chủ sở hữu"
+      transfer:
+        description: "Chuyển nhượng các vật chứa phù hợp"
+      validate:
+        description: "Kiểm tra locks.repaired.yml"
+      restore:
+        description: "Khôi phục cơ sở dữ liệu đã xem xét"
+  vlock:
+    description: "Mở Locks để quản lý vật chứa đã chọn và bạn rương"
+    aliases: []
+    sub:
+      access:
+        name: access
+        aliases: []
+        description: "Người khác được làm gì: private, deposit hoặc view"
+        args:
+          mode: "MODE"
+      remember:
+        description: "Giữ quyền truy cập bằng mật khẩu trong một thời gian giới hạn"
+      select:
+        description: "Chọn hoặc bỏ chọn vật chứa này"
+      grant:
+        description: "Cấp quyền truy cập vào các vật chứa đã chọn"
+      revoke:
+        description: "Thu hồi quyền truy cập vào các vật chứa đã chọn"
+      public:
+        name: public
+        description: "Đặt công khai trong năm phút. /vlock public kết thúc sớm."
+      info:
+        name: info
+        aliases: []
+        description: "Ai sở hữu vật chứa bạn đang nhìn"
+      "on":
+        name: "on"
+        aliases: []
+        description: "Bảo vệ vật chứa bạn đang nhìn"
+      "off":
+        name: "off"
+        aliases: []
+        description: "Xác nhận gỡ khóa và mật khẩu của nó"
+      password:
+        name: password
+        aliases: []
+        description: "Mở ô mật khẩu, đặt mật khẩu, hoặc dùng clear để gỡ"
+        args:
+          password: PASSWORD
+      unlock:
+        name: unlock
+        aliases: []
+        description: "Mở vật chứa bằng mật khẩu của nó"
+        args:
+          password: PASSWORD
+  chestbuddy:
+    description: "Mở điều khiển bạn bè, cấp quyền hoặc liệt kê bạn rương"
+    aliases: []
+    sub:
+      add:
+        name: add
+        aliases: []
+        description: "Thêm một bạn rương"
+        args:
+          player: PLAYER
+      remove:
+        name: remove
+        aliases: []
+        description: "Gỡ một bạn rương"
+        args:
+          player: PLAYER
+      list:
+        name: list
+        aliases: []
+        description: "Các bạn rương của bạn"
+feature-needs: "<red>Việc này cần “{name}” ({switch}), đang bị tắt trên máy chủ này."
+switches:
+  doors: "Cửa, cửa sập và cổng hàng rào có thể bị khóa"
+  access-modes: "Chủ sở hữu có thể đặt vật chứa chỉ-bỏ-vào hoặc chỉ-xem"
+  limits: "Số khóa tối đa mỗi người chơi theo cấp bậc (lock-limits)"
+  listed-only: "Tắt để giữ các khóa đã lưu còn hiệu lực trên vật liệu bị xóa khỏi danh sách."
+  locks: "Toàn bộ plugin: bảo vệ vật chứa"
+  auto-protect: "Bảo vệ vật chứa khi đặt"
+  manual: "Tự bảo vệ và gỡ bảo vệ bằng /vlock"
+  buddies: "Bạn rương"
+  passwords: "Mật khẩu cho vật chứa"
+  hoppers: "Phễu không thể lấy từ vật chứa của người chơi khác"
+  explosions: "Vụ nổ không đụng tới vật chứa được bảo vệ"
+  pistons: "Piston không thể di chuyển vật chứa được bảo vệ"
+  withers: "Wither và quái không thể phá vật chứa được bảo vệ"
+  fire: "Lửa không đốt vật chứa được bảo vệ"
+  rankings: "Bảng xếp hạng locks:containers cho bảng và placeholder (cần Vystorm Core 0.67.0)"
+  tutorial: "Hướng dẫn trong menu chính"
+placeholder:
+  buddies_count: "Bạn rương của người chơi"
+  locks_count: "Vật chứa người chơi đã bảo vệ"
+  locks_total: "Khối được bảo vệ trên máy chủ"
+switch-names:
+  doors: "Khóa cửa"
+  access-modes: "Chỉ bỏ vào và chỉ xem"
+  limits: "Giới hạn khóa"
+  listed-only: "Bắt buộc danh sách vật liệu"
+  locks: "Bảo vệ vật chứa"
+  auto-protect: "Bảo vệ tự động"
+  manual: "Điều khiển thủ công"
+  buddies: "Bạn rương"
+  passwords: "Mật khẩu"
+  hoppers: "Bảo vệ khỏi phễu"
+  explosions: "Bảo vệ khỏi vụ nổ"
+  pistons: "Bảo vệ khỏi piston"
+  withers: "Bảo vệ khỏi wither và quái"
+  fire: "Bảo vệ khỏi lửa"
+  rankings: "Bảng xếp hạng"
+  tutorial: "Hướng dẫn"
+rankings:
+  containers:
+    label: "Vật chứa được bảo vệ"
+    description: "Vật chứa mà người chơi đã bảo vệ"
+menu:
+  access-private: "Người khác: không truy cập"
+  access-deposit: "Người khác: chỉ bỏ vào"
+  access-view: "Người khác: chỉ xem"
+  access-hint: "Nhấp: không truy cập → chỉ bỏ vào → chỉ xem"
+  title: "Locks"
+  vmenu-desc: "Bạn rương và vật chứa bạn đang nhìn"
+  container: "Vật chứa"
+  no-target: "Hãy nhìn vào một vật chứa và gõ /vlock."
+  free: "Chưa được bảo vệ."
+  owner: "Chủ sở hữu: {owner} · không mật khẩu"
+  owner-password: "Chủ sở hữu: {owner} · có mật khẩu"
+  protect: "Bảo vệ"
+  unprotect: "Gỡ bảo vệ"
+  unprotect-title: "Gỡ bảo vệ?"
+  unprotect-text: "Gỡ khóa trên {target}? Khóa lại sẽ không khôi phục mật khẩu của nó."
+  password: "Đặt mật khẩu"
+  password-hint: "3 đến 64 ký tự. Người khác mở bằng mật khẩu cho đến khi họ đăng xuất."
+  clear-password: "Gỡ mật khẩu"
+  unlock: "Nhập mật khẩu"
+  unlock-hint: "Mở cho bạn cho đến khi bạn đăng xuất."
+  password-short: "3 đến 64 ký tự"
+  unlock-short: "Mật khẩu"
+  public-start: "Đặt không khóa"
+  public-start-hint: "Vật chứa bạn đặt trong 5 phút tới sẽ không bị khóa."
+  public-stop: "Khóa cái mới"
+  public-stop-hint: "Vật chứa bạn đặt lại bị khóa."
+  buddies: "Bạn rương ({count})"
+  add-buddy: "Thêm bạn"
+  add-buddy-hint: "Bạn rương có thể mở mọi vật chứa được bảo vệ của bạn."
+  buddies-none: "Chưa có bạn rương nào."
+  buddy-remove-hint: "Nhấp để gỡ"
+  buddy-remove-title: "Gỡ bạn rương?"
+  buddy-remove-text: "{player} sẽ không còn mở được các vật chứa được bảo vệ của bạn."
+  pick-title: "Thêm một bạn rương"
+  pick-subtitle: "Họ có thể mở mọi vật chứa được bảo vệ của bạn"
+  prompt-buddy-title: "Thêm một bạn rương"
+  prompt-buddy: "Tên người chơi"
+  prompt-failed: "<red>Ở đây không có cửa sổ nhập liệu. Hãy gõ lệnh thay thế: <white>{command}"
+  chest-title: "Locks"
+  chest-buddy: "Nhấp để gỡ {player}"
+  chest-buddy-armed: "Nhấp lần nữa để gỡ {player}"
+  area-inactive: "Quy tắc khu vực bỏ qua khóa ở đây."
+  owner-only: "Chủ sở hữu: {owner}"
+  back: "Menu"
+  previous: "Trang trước"
+  next: "Trang sau"
+  unavailable: "Menu không khả dụng. {commands}"
+  entry-add: "Thêm {player} làm bạn rương"
+  entry-add-lore: "{player} có thể mở mọi vật chứa được bảo vệ của bạn"
+  entry-remove: "Gỡ {player} khỏi bạn rương"
+  entry-remove-lore: "{player} hiện có thể mở các vật chứa được bảo vệ của bạn"
+limited-deposit: "<gold>Chỉ bỏ vào: bạn có thể bỏ vật phẩm vào, không lấy ra được."
+limited-view: "<gold>Chỉ xem: bạn có thể nhìn bên trong, không thay đổi được gì."
+limit-reached: "<red>Bạn sở hữu {count} khóa và giới hạn của bạn là {max}. Cái này không bị khóa."
+info-access: "<gray>Người khác được: {mode} · Cho phép với cái này: {guests}"
+access-set: "<green>Mọi người khác giờ được: {mode}"
+access-unknown: "<red>Hãy chọn private, deposit hoặc view."
+access-containers-only: "<red>Chỉ vật chứa mới có chế độ truy cập; cửa vẫn riêng tư."
+access:
+  private: "không gì cả (riêng tư)"
+  deposit: "chỉ bỏ vật phẩm vào"
+  view: "chỉ nhìn bên trong"
+access-word:
+  private: "riêng tư"
+  deposit: "bỏ vào"
+  view: "xem"
+admin-count: "× {count}"
+admin-history-failed: "<red>Không đọc được lịch sử khóa: {error}"
+admin-repair-failed: "<red>Không dùng được tệp sửa chữa: {error}"
+admin-radius-player: "<red>Bán kính cần vị trí của một người chơi; hãy dùng trong game."
+store-ok: "OK"

@@ -1,3 +1,9 @@
+## 1.12.0 — 2026-12-27
+
+- New languages: Dutch, Polish, Indonesian, Japanese, Korean, Turkish, Vietnamese and Greek. All texts are translated, 16 languages in total. Players get the language of their Minecraft client automatically or pick one with `/language`. Vystorm Core 0.92.0 has the same languages for its own menus and the language selection.
+- The tip after the first lock is shown once per player, not again in every session.
+- The locks menu closes when the plugin is disabled; the console warns when the config editor or the menu entry cannot be registered.
+
 ## 1.11.0 — 2026-12-26
 
 - Needs Vystorm Core 0.91.0 or newer.

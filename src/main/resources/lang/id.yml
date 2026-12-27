@@ -1,0 +1,273 @@
+public-remaining: "Penempatan publik · {seconds}d"
+auto-both: "Terlindungi. Gunakan /vlock untuk berbagi lewat teman peti atau kata sandi."
+auto-password: "Terlindungi. Gunakan /vlock untuk mengatur kata sandi."
+repair-required: "Penyimpanan kunci perlu diperbaiki oleh staf."
+reserved: "Dicadangkan untuk penggunaan publik."
+remembered: "Dibuka selama {minutes} menit."
+remember-setting: "Ingat akses (menit, 0 = sesi): {minutes}"
+selected: "Kunci terpilih: {count}. /vlock select"
+share-result: "Kunci terpilih: {count}. {player}: {allowed}"
+transfer-title: "Pindahkan kunci ini?"
+hopper-output: "Keluaran hopper {from} → {to}: {allowed} Keluaran publik atau yang berpemilik sama diizinkan."
+store-status: "Kunci: {count}. Status penyimpanan: {state}"
+material-preview: "Kunci tersimpan di luar daftar ini: {count}. Belum dimuat atau tidak dikenal: {unknown}."
+repair-part-preview: "Pulihkan {count} kunci dari {part}."
+repair-preview: "Ganti kunci dan teman dengan locks.repaired.yml ({count} kunci)."
+restore-title: "Pulihkan kunci yang sudah ditinjau?"
+placement-count: "Wadah terlindungi: {count}"
+public-placement: "Penempatan publik selama lima menit. /vlock public mengakhirinya lebih awal."
+public-ended: "Perlindungan otomatis dilanjutkan."
+shared-by: "Dibagikan kepadamu: {players}"
+unsaved: "Kunci di memori punya perubahan yang belum disimpan."
+area-inactive: "Kunci tersimpan. Aturan area mengizinkan membuka atau menghancurkan wadah ini."
+auto-protected: "<gray>🔒 Terlindungi. Hanya kamu dan teman petimu yang bisa membukanya. <dark_gray>(/vlock)"
+protected: "<green>🔒 Wadah ini sekarang terlindungi."
+unprotected: "<yellow>🔓 Perlindungan dihapus."
+already-yours: "<gray>Wadah ini sudah kamu lindungi."
+locked: "<red>🔒 Dikunci oleh <yellow>{owner}</yellow>."
+locked-password: "<red>🔒 Dikunci oleh <yellow>{owner}</yellow>. <gray>Buka /vlock dan pilih “Masukkan kata sandi”."
+not-yours: "<red>Wadah ini milik <yellow>{owner}</yellow>."
+no-target: "<red>Lihat sebuah peti atau wadah lain (maks. 6 blok)."
+info-free: "<gray>Wadah ini tidak terlindungi. <dark_gray>{command}"
+info: "<gold>🔒 Pemilik: <yellow>{owner}</yellow> <gray>· Kata sandi: {password} · Teman peti: {buddies}"
+"yes": "ya"
+"no": "tidak"
+password-set: "<green>Kata sandi diatur. Orang lain bisa membukanya dengan {command} sampai mereka keluar."
+password-cleared: "<yellow>Kata sandi dihapus."
+password-length: "<red>Gunakan 3–64 karakter untuk kata sandi."
+no-password: "<red>Wadah ini tidak punya kata sandi."
+wrong-password: "<red>Kata sandi salah."
+unlocked: "<green>🔓 Dibuka untukmu sampai kamu keluar."
+unknown-player: "<red>Pemain tidak dikenal: {player}"
+buddy-self: "<red>Kamu selalu bisa membuka wadahmu sendiri."
+buddy-limit: "<red>Kamu bisa punya paling banyak {max} teman peti."
+buddy-added: "<green>{player} sekarang bisa membuka semua wadah terlindungimu."
+buddy-added-you: "<green>{player} menambahkanmu sebagai teman peti: kamu bisa membuka wadah terlindunginya."
+buddy-already: "<gray>{player} sudah menjadi teman petimu."
+buddy-removed: "<yellow>{player} bukan lagi teman petimu."
+buddy-missing: "<red>{player} bukan teman petimu."
+buddy-none: "<gray>Belum ada teman peti. {command}"
+buddy-list: "<gold>Teman peti: <white>{players}"
+save-failed: "<red>Penyimpanan gagal; lihat log server."
+feature-off: "<red>Fitur ini dimatikan di server ini."
+area-flag:
+  lock-explosions: "Perlindungan ledakan"
+  lock-explosions-desc: "Warisi pengaturan perlindungan dunia gabungan kecuali ditimpa di sini."
+  lock-pistons: "Perlindungan piston"
+  lock-pistons-desc: "Warisi pengaturan perlindungan dunia gabungan kecuali ditimpa di sini."
+  lock-fire: "Perlindungan api"
+  lock-fire-desc: "Warisi pengaturan perlindungan dunia gabungan kecuali ditimpa di sini."
+  lock-mobs: "Perlindungan mob"
+  lock-mobs-desc: "Warisi pengaturan perlindungan dunia gabungan kecuali ditimpa di sini."
+  lock-hoppers: "Perlindungan hopper"
+  lock-hoppers-desc: "Warisi pengaturan perlindungan dunia gabungan kecuali ditimpa di sini."
+  container-locks: "Kunci wadah"
+  container-locks-desc: "Menolak flag ini memungkinkan pemain membuka atau menghancurkan wadah terkunci dan menyambungkan peti ke wadah itu."
+  auto-lock: "Penguncian otomatis"
+  auto-lock-desc: "Menolak flag ini membiarkan wadah yang baru dipasang tidak terkunci."
+  lock-world-protection: "Perlindungan wadah dari efek dunia"
+  lock-world-protection-desc: "Menolak flag ini mengizinkan ledakan, piston, wither, dan api memengaruhi wadah terkunci serta hopper mengambil itemnya."
+commands:
+  vlockadmin:
+    description: "Alat staf untuk kunci"
+    sub:
+      status:
+        description: "Tampilkan status penyimpanan kunci"
+      materials:
+        description: "Tampilkan blok yang cocok dan jumlah kunci"
+      review:
+        description: "Temukan wadah tak bertuan di sekitar"
+      assign:
+        description: "Tetapkan wadah ini kepada seorang pemilik"
+      reserve:
+        description: "Cadangkan atau lepaskan lokasi publik ini"
+      history:
+        description: "Cari riwayat kunci terbaru"
+      find:
+        description: "Cari wadah berdasarkan pemilik"
+      transfer:
+        description: "Pindahkan wadah yang cocok"
+      validate:
+        description: "Periksa locks.repaired.yml"
+      restore:
+        description: "Pulihkan basis data yang sudah ditinjau"
+  vlock:
+    description: "Buka Locks untuk mengelola wadah terpilih dan teman peti"
+    aliases: []
+    sub:
+      access:
+        name: access
+        aliases: []
+        description: "Apa yang boleh dilakukan orang lain: private, deposit, atau view"
+        args:
+          mode: "MODE"
+      remember:
+        description: "Pertahankan akses kata sandi untuk waktu terbatas"
+      select:
+        description: "Pilih atau batalkan pilihan wadah ini"
+      grant:
+        description: "Beri akses ke wadah terpilih"
+      revoke:
+        description: "Cabut akses ke wadah terpilih"
+      public:
+        name: public
+        description: "Penempatan publik selama lima menit. /vlock public mengakhirinya lebih awal."
+      info:
+        name: info
+        aliases: []
+        description: "Siapa pemilik wadah yang kamu lihat"
+      "on":
+        name: "on"
+        aliases: []
+        description: "Lindungi wadah yang kamu lihat"
+      "off":
+        name: "off"
+        aliases: []
+        description: "Konfirmasi penghapusan kunci dan kata sandinya"
+      password:
+        name: password
+        aliases: []
+        description: "Buka kolom kata sandi, atur kata sandi, atau pakai clear untuk menghapusnya"
+        args:
+          password: PASSWORD
+      unlock:
+        name: unlock
+        aliases: []
+        description: "Buka wadah dengan kata sandinya"
+        args:
+          password: PASSWORD
+  chestbuddy:
+    description: "Buka kontrol teman, beri akses, atau daftar teman peti"
+    aliases: []
+    sub:
+      add:
+        name: add
+        aliases: []
+        description: "Tambah teman peti"
+        args:
+          player: PLAYER
+      remove:
+        name: remove
+        aliases: []
+        description: "Hapus teman peti"
+        args:
+          player: PLAYER
+      list:
+        name: list
+        aliases: []
+        description: "Teman petimu"
+feature-needs: "<red>Ini membutuhkan “{name}” ({switch}), yang dimatikan di server ini."
+switches:
+  doors: "Pintu, pintu kolong, dan gerbang pagar bisa dikunci"
+  access-modes: "Pemilik bisa menjadikan wadah hanya-setor atau hanya-lihat"
+  limits: "Jumlah kunci terbanyak per pemain menurut peringkat (lock-limits)"
+  listed-only: "Matikan agar kunci tersimpan tetap aktif pada material yang dihapus dari daftar."
+  locks: "Seluruh plugin: perlindungan wadah"
+  auto-protect: "Lindungi wadah saat dipasang"
+  manual: "Lindungi dan cabut perlindungan dengan tangan lewat /vlock"
+  buddies: "Teman peti"
+  passwords: "Kata sandi pada wadah"
+  hoppers: "Hopper tidak bisa mengambil dari wadah pemain lain"
+  explosions: "Ledakan tidak merusak wadah terlindungi"
+  pistons: "Piston tidak bisa menggeser wadah terlindungi"
+  withers: "Wither dan mob tidak bisa menghancurkan wadah terlindungi"
+  fire: "Api tidak membakar wadah terlindungi"
+  rankings: "Peringkat locks:containers untuk papan dan placeholder (memerlukan Vystorm Core 0.67.0)"
+  tutorial: "Tutorial di menu utama"
+placeholder:
+  buddies_count: "Teman peti milik pemain"
+  locks_count: "Wadah yang dilindungi pemain"
+  locks_total: "Blok terlindungi di server"
+switch-names:
+  doors: "Kunci pintu"
+  access-modes: "Hanya setor dan hanya lihat"
+  limits: "Batas kunci"
+  listed-only: "Terapkan daftar material"
+  locks: "Perlindungan wadah"
+  auto-protect: "Perlindungan otomatis"
+  manual: "Kontrol manual"
+  buddies: "Teman peti"
+  passwords: "Kata sandi"
+  hoppers: "Perlindungan hopper"
+  explosions: "Perlindungan ledakan"
+  pistons: "Perlindungan piston"
+  withers: "Perlindungan wither dan mob"
+  fire: "Perlindungan api"
+  rankings: "Peringkat"
+  tutorial: "Tutorial"
+rankings:
+  containers:
+    label: "Wadah terlindungi"
+    description: "Wadah yang dilindungi seorang pemain"
+menu:
+  access-private: "Lainnya: tanpa akses"
+  access-deposit: "Lainnya: hanya setor"
+  access-view: "Lainnya: hanya lihat"
+  access-hint: "Klik: tanpa akses → hanya setor → hanya lihat"
+  title: "Locks"
+  vmenu-desc: "Teman peti dan wadah yang kamu lihat"
+  container: "Wadah"
+  no-target: "Lihat sebuah wadah dan ketik /vlock."
+  free: "Tidak terlindungi."
+  owner: "Pemilik: {owner} · tanpa kata sandi"
+  owner-password: "Pemilik: {owner} · dengan kata sandi"
+  protect: "Lindungi"
+  unprotect: "Hapus perlindungan"
+  unprotect-title: "Hapus perlindungan?"
+  unprotect-text: "Hapus kunci pada {target}? Mengunci lagi tidak akan memulihkan kata sandinya."
+  password: "Atur kata sandi"
+  password-hint: "3 sampai 64 karakter. Orang lain membukanya dengan kata sandi sampai mereka keluar."
+  clear-password: "Hapus kata sandi"
+  unlock: "Masukkan kata sandi"
+  unlock-hint: "Membukanya untukmu sampai kamu keluar."
+  password-short: "3 sampai 64 karakter"
+  unlock-short: "Kata sandi"
+  public-start: "Pasang tanpa kunci"
+  public-start-hint: "Wadah yang kamu pasang dalam 5 menit ke depan tetap tidak terkunci."
+  public-stop: "Kunci yang baru"
+  public-stop-hint: "Wadah yang kamu pasang dikunci lagi."
+  buddies: "Teman peti ({count})"
+  add-buddy: "Tambah teman"
+  add-buddy-hint: "Teman peti boleh membuka semua wadah terlindungimu."
+  buddies-none: "Belum ada teman peti."
+  buddy-remove-hint: "Klik untuk menghapus"
+  buddy-remove-title: "Hapus teman peti?"
+  buddy-remove-text: "{player} tidak akan bisa lagi membuka wadah terlindungimu."
+  pick-title: "Tambah teman peti"
+  pick-subtitle: "Mereka boleh membuka semua wadah terlindungimu"
+  prompt-buddy-title: "Tambah teman peti"
+  prompt-buddy: "Nama pemain"
+  prompt-failed: "<red>Tidak ada jendela input di sini. Ketik perintahnya saja: <white>{command}"
+  chest-title: "Locks"
+  chest-buddy: "Klik untuk menghapus {player}"
+  chest-buddy-armed: "Klik lagi untuk menghapus {player}"
+  area-inactive: "Aturan area mengabaikan kunci di sini."
+  owner-only: "Pemilik: {owner}"
+  back: "Menu"
+  previous: "Halaman sebelumnya"
+  next: "Halaman berikutnya"
+  unavailable: "Menu tidak tersedia. {commands}"
+  entry-add: "Tambah {player} sebagai teman peti"
+  entry-add-lore: "{player} boleh membuka semua wadah terlindungimu"
+  entry-remove: "Hapus {player} sebagai teman peti"
+  entry-remove-lore: "{player} sekarang bisa membuka wadah terlindungimu"
+limited-deposit: "<gold>Hanya setor: kamu bisa memasukkan item, tetapi tidak mengambilnya."
+limited-view: "<gold>Hanya lihat: kamu bisa melihat isinya, tetapi tidak mengubah apa pun."
+limit-reached: "<red>Kamu memiliki {count} kunci dan batasmu {max}. Yang ini tidak dikunci."
+info-access: "<gray>Orang lain boleh: {mode} · Diizinkan untuk yang ini: {guests}"
+access-set: "<green>Semua orang lain sekarang boleh: {mode}"
+access-unknown: "<red>Pilih private, deposit, atau view."
+access-containers-only: "<red>Hanya wadah yang punya mode akses; pintu tetap pribadi."
+access:
+  private: "tidak ada (pribadi)"
+  deposit: "hanya memasukkan item"
+  view: "hanya melihat isi"
+access-word:
+  private: "pribadi"
+  deposit: "setor"
+  view: "lihat"
+admin-count: "× {count}"
+admin-history-failed: "<red>Tidak bisa membaca riwayat kunci: {error}"
+admin-repair-failed: "<red>Tidak bisa memakai file perbaikan: {error}"
+admin-radius-player: "<red>Radius membutuhkan posisi pemain; pakai di dalam game."
+store-ok: "OK"
